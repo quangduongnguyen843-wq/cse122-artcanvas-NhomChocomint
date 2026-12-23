@@ -1,1 +1,141 @@
-# cse122-artcanvas-Nh-mChocomint
+# ArtCanvas — Nhật Ký Họa Sĩ & Triển Lãm Nhỏ
+
+Đồ án **CSE122 — Phát triển ứng dụng Web cơ bản**: hệ thống hỗ trợ giảng dạy và học tập
+môn Mỹ thuật (bố cục, màu sắc, phối cảnh) với 4 vai trò **Khách / Học sinh / Giáo viên / Quản trị viên**.
+
+- **Công nghệ:** HTML5, CSS3 thuần, Vanilla JavaScript (ES6+) — không React/Vue/Bootstrap/Tailwind.
+- **Dữ liệu:** JSON Server chạy tại `http://localhost:3000` với file `db.json`.
+- **Phong cách:** Tạp chí / Editorial — giấy ngà `#FAF8F5`, mực `#1C1917`, đỏ son `#C2410C`,
+  xanh chàm `#1E3A5F`, xanh rêu `#3F6212`; tiêu đề Playfair Display, nội dung Inter.
+
+---
+
+## 1. Cấu trúc thư mục
+
+```
+artcanvas/
+├── index.html                    # Tự chuyển hướng sang visitor-art-overview.html
+├── db.json                       # 9 bảng dữ liệu mẫu tiếng Việt (JSON Server)
+├── README.md
+├── css/
+│   └── common.css                # Biến thiết kế, layout, component, 3 trạng thái, flashcard, quiz
+├── js/
+│   ├── api.js                    # apiGet/apiPost/apiPatch/apiDelete + phiên đăng nhập localStorage
+│   └── layout.js                 # Tự render Topbar/Sidebar theo data-role, Demo Switcher, toast, modal
+│
+├── visitor-art-overview.html     # Khách: tổng quan mỹ thuật
+├── visitor-gallery-preview.html  # Khách: triển lãm tiêu biểu (isFeatured)
+├── visitor-art-feedback.html     # Khách: góp ý & cảm nhận (feedbacks)
+│
+├── student-dashboard.html        # HS: góc học tập (flashcard + quiz demo có sẵn)
+├── student-canvas.html           # HS: xưởng vẽ canvas (brushPresets + colorPalettes)
+├── student-gallery.html          # HS: phòng tranh cá nhân (so sánh Trước & Sau)
+├── student-submission.html       # HS: nộp bài & phiên bản
+│
+├── teacher-dashboard.html        # GV: bảng điều khiển
+├── teacher-theory-manage.html    # GV: quản lý lý thuyết (lessons + flashcards + quiz)
+├── teacher-assignment.html       # GV: ra bài tập
+├── teacher-grading.html          # GV: chấm điểm & nhận xét (reviews, isFeatured)
+├── teacher-class-analysis.html   # GV: phân tích lớp học
+│
+├── admin-dashboard.html          # Admin: bảng điều khiển hệ thống
+├── admin-user-management.html    # Admin: quản lý người dùng (khóa mềm)
+└── admin-catalog-config.html     # Admin: cấu hình genres / colorPalettes / brushPresets
+```
+
+## 2. Cài đặt & chạy (2 bước)
+
+**Bước 1 — Bật JSON Server** (cần Node.js; mở terminal tại thư mục dự án):
+
+```bash
+npx json-server@0.17.4 --watch db.json --port 3000
+```
+
+> Ghim bản `0.17.4` vì cú pháp `--watch` thuộc dòng 0.x. Kiểm tra nhanh: mở
+> `http://localhost:3000/users` trên trình duyệt phải thấy JSON.
+
+**Bước 2 — Mở giao diện.** Khuyến nghị dùng tiện ích **Live Server** của VS Code
+(chuột phải `index.html` → *Open with Live Server*, địa chỉ `http://127.0.0.1:5500`).
+Mở trực tiếp file bằng trình duyệt vẫn chạy, nhưng Live Server ổn định hơn cho `fetch`.
+
+`index.html` tự chuyển sang `visitor-art-overview.html`. Mọi trang đều có thanh
+**"Chuyển nhanh vai trò"** (góc dưới Sidebar, hoặc trên Topbar với Khách) để test đủ 4 vai trò.
+
+### Xử lý lỗi thường gặp
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Trang báo "Không kết nối được JSON Server" | Chưa chạy Bước 1, hoặc sai cổng 3000. Bấm **Thử lại** sau khi bật server. |
+| `npx json-server` báo lỗi tham số `--watch` | Bạn đang dùng bản 1.x — chạy đúng lệnh ghim `json-server@0.17.4`. |
+| Cổng 3000 bị chiếm | Đổi `--port 3001` và sửa `API_BASE` trong `js/api.js` cho khớp. |
+
+## 3. Quy ước dữ liệu (`db.json`)
+
+9 bảng: `users`, `genres`, `lessons`, `assignments`, `artworks`, `reviews`, `brushPresets`, `feedbacks`, `colorPalettes`.
+
+- **Khóa ngoại:** `lessons.genreId/teacherId`, `assignments.genreId/teacherId`,
+  `artworks.studentId/assignmentId/paletteId/brushPresetId`, `reviews.artworkId/teacherId`.
+- **Không xóa cứng dữ liệu nghiệp vụ** — dùng trạng thái:
+  - Chung: `status: "active" | "archived" | "disabled"`.
+  - Tác phẩm: `status: "draft" | "submitted" | "graded" | "revised"`.
+- **Trước & Sau sửa:** bản sửa có `parentArtworkId` trỏ về bản gốc và `version` tăng dần.
+- **Triển lãm khách:** chỉ trưng bày tác phẩm `isFeatured: true`, kèm nhận xét từ `reviews`.
+- **Flashcard / Quiz:** nhúng trong `lessons[].flashcards` và `lessons[].quiz`.
+- **Phiên đăng nhập giả lập:** `localStorage` khóa `artcanvas.currentUser`
+  (`getCurrentUser` / `setCurrentUser` / `logout` trong `js/api.js`).
+
+## 4. Quy ước giao diện & khung trang
+
+- Mỗi trang khai báo `<body data-role="visitor|student|teacher|admin" data-page="tên-file" data-resource="bảng" data-query="…">`.
+- `js/layout.js` tự dựng **Topbar gọn + Footer điều hướng** cho Khách, **Sidebar + Header**
+  (mobile có nút ☰ đóng/mở) cho 3 vai trò còn lại, và tự đánh dấu menu `active`.
+- `data-resource` + `data-query`: layout tự gọi API đầu trang và hiển thị đúng
+  **Loading → Empty / Error (có nút Thử lại) / OK** trong `#api-status` — mọi màn hình con phải giữ đủ 3 trạng thái này.
+- Component dùng chung trong `css/common.css`: `.btn`, `.card` / `.frame-card` (khung tranh),
+  `.badge`, `.table-editorial`, `.form-group`, `.modal`, `.toast`, `.state-loading/.state-empty/.state-error`,
+  `.flashcard` (lật 3D), `.quiz`, `.palette` (dải màu).
+- Demo hoạt động của flashcard + trắc nghiệm nằm sẵn trong `student-dashboard.html`.
+
+## 5. Phân công 3 thành viên (mỗi người 5 trang)
+
+| Thành viên | Trang phụ trách | Mảng chính |
+|---|---|---|
+| **Thành viên 1** | `visitor-art-overview`, `visitor-gallery-preview`, `visitor-art-feedback`, `student-dashboard`, `student-gallery` | Khách + phía xem của Học sinh |
+| **Thành viên 2** | `student-canvas`, `student-submission`, `teacher-dashboard`, `teacher-assignment`, `teacher-grading` | Canvas, nộp bài, chấm điểm |
+| **Thành viên 3** | `teacher-theory-manage`, `teacher-class-analysis`, `admin-dashboard`, `admin-user-management`, `admin-catalog-config` | Nội dung, thống kê, Admin |
+
+**File chung** (`css/common.css`, `js/api.js`, `js/layout.js`, `db.json`): chỉ sửa qua
+PR riêng có cả nhóm review — trang của ai người nấy chỉ thêm CSS/JS riêng trong file của mình
+hoặc file `css/<tên-trang>.css`, `js/<tên-trang>.js` mới.
+
+## 6. Quy tắc Git
+
+**Nhánh:**
+
+- `main` — bản ổn định, chỉ nhận merge từ `dev` khi cả nhóm duyệt.
+- `dev` — nhánh tích hợp chung, merge feature vào đây trước.
+- `feature/<tên-trang>` — ví dụ `feature/student-canvas`, `feature/admin-user-management`.
+- `fix/<mô-tả-ngắn>` cho sửa lỗi, `chore/<mô-tả>` cho việc nền (cập nhật db.json, README…).
+
+**Quy trình:** tách nhánh từ `dev` → code → commit → push → mở Pull Request vào `dev`
+→ 1 thành viên khác review → merge. Không push thẳng vào `main`.
+
+**Conventional Commit** (tiếng Việt hoặc Anh đều được, miễn đúng prefix):
+
+```
+feat(student-canvas): thêm bảng chọn preset nét bút
+fix(api): báo lỗi rõ khi JSON Server chưa chạy
+style(common): chỉnh badge trạng thái revised sang đỏ son
+docs(readme): bổ sung hướng dẫn chạy json-server 0.17.4
+chore(db): thêm bản ghi feedbacks mẫu
+refactor(layout): tách hàm render sidebar
+```
+
+## 7. Kịch bản demo nghiệm thu
+
+1. Mở `index.html` → tự vào **Tổng quan Mỹ thuật** (Khách) — thanh API báo đã kết nối.
+2. Footer → **Triển lãm Tiêu biểu**: thấy tranh `isFeatured` kèm nhận xét giáo viên.
+3. Demo Switcher → **Học sinh**: Góc học tập có flashcard lật + trắc nghiệm chạy được.
+4. Demo Switcher → **Giáo viên**: Chấm điểm thấy hàng đợi `status=submitted`.
+5. Demo Switcher → **Admin**: Quản lý người dùng thấy đủ 5 tài khoản, thử khóa mềm 1 tài khoản.
+6. Tắt JSON Server, tải lại trang bất kỳ → trạng thái **Error** hiện hướng dẫn + nút Thử lại.

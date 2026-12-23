@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cấu hình Danh mục — ArtCanvas</title>
+  <meta name="description" content="Admin cấu hình học phần, bộ màu kinh điển và preset nét bút cho Xưởng vẽ Canvas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body data-role="admin" data-page="admin-catalog-config" data-resource="colorPalettes">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Quản trị viên</p>
+      <h1 class="page-title">Cấu hình Danh mục</h1>
+      <p class="page-desc">
+        Kho vật liệu của xưởng vẽ: học phần lý thuyết, bộ màu kinh điển (Monet, Van Gogh,
+        gốm Chu Đậu) và preset nét bút mà học sinh sẽ dùng trên Canvas.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có dữ liệu</p>
+        <p class="state-note">Chưa có bộ màu nào trong kho. Thêm bộ màu đầu tiên để học sinh có vật liệu vẽ.</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được dữ liệu</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card frame-card scaffold-card">
+      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
+      <ul class="task-list">
+        <li>Ba tab danh mục: <strong>genres</strong> (học phần), <strong>colorPalettes</strong> (bộ màu), <strong>brushPresets</strong> (nét bút).</li>
+        <li>Tab học phần: bảng tên, mô tả, thứ tự; kéo thả hoặc nút lên/xuống đổi <code>thuTu</code>; lưu trữ thay vì xóa.</li>
+        <li>Tab bộ màu: thẻ xem trước dải swatch (class <code>.palette</code>), modal thêm/sửa với 4–6 ô color picker, tên và nguồn gốc.</li>
+        <li>Tab nét bút: form thông số <code>params</code> (size, opacity, hardness, flow, spacing) bằng slider, ô vẽ thử nét bút trên canvas nhỏ.</li>
+        <li>Bật/tắt phát hành: <code>status: "active" | "archived" | "disabled"</code> qua <code>apiPatch</code>, toast xác nhận.</li>
+        <li>Đủ 3 trạng thái Loading / Empty / Error cho từng tab.</li>
+      </ul>
+      <div class="data-chips">
+        <span class="chip">GET /genres</span>
+        <span class="chip">GET /colorPalettes</span>
+        <span class="chip">GET /brushPresets</span>
+        <span class="chip">POST /colorPalettes</span>
+        <span class="chip">PATCH /brushPresets/:id</span>
+      </div>
+      <p class="owner-line">
+        <span class="badge badge-moss">Phụ trách: Thành viên 3</span>
+        <span>Nhánh gợi ý: <code>feature/admin-catalog-config</code></span>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>

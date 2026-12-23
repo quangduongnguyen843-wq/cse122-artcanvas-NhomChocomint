@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Lý thuyết — ArtCanvas</title>
+  <meta name="description" content="Giáo viên soạn và quản lý bài học lý thuyết: nội dung, flashcard và trắc nghiệm theo học phần.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body data-role="teacher" data-page="teacher-theory-manage" data-resource="lessons">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Giáo viên</p>
+      <h1 class="page-title">Quản lý Lý thuyết</h1>
+      <p class="page-desc">
+        Tòa soạn của tạp chí: soạn bài lý thuyết theo học phần, đính kèm flashcard
+        lật 3D và trắc nghiệm nhanh, phát hành hoặc lưu trữ bài cũ.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có dữ liệu</p>
+        <p class="state-note">Chưa có bài lý thuyết nào. Soạn bài đầu tiên để học sinh có nội dung ôn tập.</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được dữ liệu</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card frame-card scaffold-card">
+      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
+      <ul class="task-list">
+        <li>Bảng bài học <code>.table-editorial</code>: tiêu đề, học phần, số flashcard, số câu quiz, trạng thái, ngày cập nhật.</li>
+        <li>Lọc theo học phần (<strong>genres</strong>) và trạng thái; tìm kiếm theo tiêu đề.</li>
+        <li>Modal soạn bài: tiêu đề, tóm tắt, nội dung, chọn <code>genreId</code>; <code>teacherId</code> lấy từ phiên.</li>
+        <li>Trình biên tập flashcard (cặp mặt trước / mặt sau) và câu quiz (câu hỏi, 4 lựa chọn, đáp án đúng) — thêm/xóa dòng động.</li>
+        <li>Lưu: <code>apiPost("lessons", …)</code> / <code>apiPatch("lessons/:id", …)</code>; xem thử flashcard bằng class <code>.flashcard</code>.</li>
+        <li>Không xóa cứng: chuyển <code>status: "archived"</code> kèm modal xác nhận.</li>
+        <li>Đủ 3 trạng thái Loading / Empty / Error cho bảng bài học.</li>
+      </ul>
+      <div class="data-chips">
+        <span class="chip">GET /lessons</span>
+        <span class="chip">GET /genres</span>
+        <span class="chip">POST /lessons</span>
+        <span class="chip">PATCH /lessons/:id</span>
+      </div>
+      <p class="owner-line">
+        <span class="badge badge-moss">Phụ trách: Thành viên 3</span>
+        <span>Nhánh gợi ý: <code>feature/teacher-theory-manage</code></span>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>

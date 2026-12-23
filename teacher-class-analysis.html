@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phân tích Lớp học — ArtCanvas</title>
+  <meta name="description" content="Thống kê lớp học: phổ điểm, tiến độ nộp bài, tiêu chí yếu nhất và học sinh cần hỗ trợ.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body data-role="teacher" data-page="teacher-class-analysis" data-resource="reviews">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Giáo viên</p>
+      <h1 class="page-title">Phân tích Lớp học</h1>
+      <p class="page-desc">
+        Trang dữ liệu của tạp chí: phổ điểm theo bài, mặt bằng tiêu chí bố cục — màu sắc —
+        phối cảnh của cả lớp, và danh sách học sinh cần được kèm thêm.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có dữ liệu</p>
+        <p class="state-note">Chưa có nhận xét nào để phân tích. Chấm vài bài trong trang Chấm điểm trước nhé.</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được dữ liệu</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card frame-card scaffold-card">
+      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
+      <ul class="task-list">
+        <li>Bộ lọc: chọn lớp (từ <code>users.lop</code>), chọn bài tập; mọi biểu đồ cập nhật theo bộ lọc.</li>
+        <li>Biểu đồ cột thuần CSS/SVG (không thư viện): phổ điểm từng bài, nhãn số trực tiếp trên cột.</li>
+        <li>Điểm trung bình 3 tiêu chí từ <code>reviews[].tieuChi</code> — mỗi tiêu chí một màu riêng (chàm / son / rêu) kèm chú giải.</li>
+        <li>Tỷ lệ nộp bài: đã nộp / đúng hạn / trễ hạn / chưa nộp, tính từ <code>artworks</code> + <code>hanNop</code>.</li>
+        <li>Bảng "Cần hỗ trợ": học sinh có điểm tiêu chí dưới 6 hoặc chưa nộp, sắp xếp tăng dần.</li>
+        <li>Đủ 3 trạng thái Loading / Empty / Error cho toàn trang dữ liệu.</li>
+      </ul>
+      <div class="data-chips">
+        <span class="chip">GET /reviews</span>
+        <span class="chip">GET /artworks</span>
+        <span class="chip">GET /assignments</span>
+        <span class="chip">GET /users?role=student</span>
+      </div>
+      <p class="owner-line">
+        <span class="badge badge-moss">Phụ trách: Thành viên 3</span>
+        <span>Nhánh gợi ý: <code>feature/teacher-class-analysis</code></span>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>

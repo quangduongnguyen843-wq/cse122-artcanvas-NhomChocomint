@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Người dùng — ArtCanvas</title>
+  <meta name="description" content="Admin quản lý tài khoản Học sinh, Giáo viên, Quản trị viên: tạo, sửa, khóa bằng trạng thái mềm.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body data-role="admin" data-page="admin-user-management" data-resource="users">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Quản trị viên</p>
+      <h1 class="page-title">Quản lý Người dùng</h1>
+      <p class="page-desc">
+        Sổ bộ của nhà trường: danh sách tài khoản theo vai trò, thêm mới, chỉnh sửa
+        thông tin và khóa tài khoản bằng trạng thái mềm — tuyệt đối không xóa cứng.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có dữ liệu</p>
+        <p class="state-note">Chưa có tài khoản nào khớp bộ lọc hiện tại. Thử đổi vai trò hoặc từ khóa tìm kiếm.</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được dữ liệu</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card frame-card scaffold-card">
+      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
+      <ul class="task-list">
+        <li>Bảng <code>.table-editorial</code>: họ tên, email, vai trò (badge màu), lớp / chuyên môn, trạng thái, ngày tạo.</li>
+        <li>Tìm theo tên / email (debounce), lọc vai trò + trạng thái, sắp xếp theo cột.</li>
+        <li>Modal thêm / sửa: validate email duy nhất (<code>users?email=…</code>), trường động theo vai trò (lớp ↔ chuyên môn).</li>
+        <li>Khóa / mở khóa: <code>apiPatch("users/:id", { status: "disabled" | "active" })</code> + modal xác nhận + toast.</li>
+        <li>Không có nút xóa cứng — mọi thao tác nghiệp vụ đi qua trạng thái.</li>
+        <li>Đủ 3 trạng thái Loading / Empty / Error cho bảng người dùng.</li>
+      </ul>
+      <div class="data-chips">
+        <span class="chip">GET /users</span>
+        <span class="chip">GET /users?email=…</span>
+        <span class="chip">POST /users</span>
+        <span class="chip">PATCH /users/:id</span>
+      </div>
+      <p class="owner-line">
+        <span class="badge badge-moss">Phụ trách: Thành viên 3</span>
+        <span>Nhánh gợi ý: <code>feature/admin-user-management</code></span>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>

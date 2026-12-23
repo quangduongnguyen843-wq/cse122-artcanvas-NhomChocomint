@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Góp ý & Cảm nhận — ArtCanvas</title>
+  <meta name="description" content="Khách gửi cảm nhận về triển lãm và nội dung học tập; góp ý được lưu vào bảng feedbacks.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body data-role="visitor" data-page="visitor-art-feedback" data-resource="feedbacks" data-query="status=active">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Dành cho Khách</p>
+      <h1 class="page-title">Góp ý &amp; Cảm nhận</h1>
+      <p class="page-desc">
+        Sổ lưu bút của triển lãm: khách để lại cảm nhận về tranh, nội dung lý thuyết
+        và giao diện. Mỗi góp ý là một bản ghi trong bảng <code>feedbacks</code>.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có dữ liệu</p>
+        <p class="state-note">Sổ lưu bút còn trống — hãy là người đầu tiên gửi cảm nhận về triển lãm.</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được dữ liệu</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card frame-card scaffold-card">
+      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
+      <ul class="task-list">
+        <li>Form gửi góp ý: họ tên, email, chủ đề (select), nội dung (textarea), đánh giá 1–5 sao.</li>
+        <li>Validate phía client (bắt buộc họ tên + nội dung, email đúng định dạng) với <code>.form-error</code>.</li>
+        <li>Gửi bằng <code>apiPost("feedbacks", …)</code> với <code>status: "active"</code>, báo thành công bằng toast.</li>
+        <li>Danh sách cảm nhận đã duyệt bên dưới (lọc <code>status=active</code>), hiển thị sao và chủ đề bằng badge.</li>
+        <li>Đủ 3 trạng thái Loading / Empty / Error cho danh sách góp ý.</li>
+      </ul>
+      <div class="data-chips">
+        <span class="chip">GET /feedbacks?status=active</span>
+        <span class="chip">POST /feedbacks</span>
+      </div>
+      <p class="owner-line">
+        <span class="badge badge-indigo">Phụ trách: Thành viên 1</span>
+        <span>Nhánh gợi ý: <code>feature/visitor-art-feedback</code></span>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>
