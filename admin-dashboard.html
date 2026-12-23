@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng điều khiển Admin — ArtCanvas</title>
+  <meta name="description" content="Tổng quan hệ thống cho Quản trị viên: người dùng, tác phẩm, góp ý mới và sức khỏe dữ liệu.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body data-role="admin" data-page="admin-dashboard" data-resource="users">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Quản trị viên</p>
+      <h1 class="page-title">Bảng điều khiển</h1>
+      <p class="page-desc">
+        Trang nhất của ban quản trị: nhịp hoạt động toàn hệ thống — tài khoản, tác phẩm,
+        góp ý của khách — và những mục cấu hình đang chờ duyệt.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có dữ liệu</p>
+        <p class="state-note">Hệ thống chưa có tài khoản nào. Khởi tạo dữ liệu mẫu trong db.json.</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được dữ liệu</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card frame-card scaffold-card">
+      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
+      <ul class="task-list">
+        <li>Thẻ số liệu toàn hệ: tổng người dùng theo vai trò, tác phẩm theo trạng thái, góp ý chưa xử lý.</li>
+        <li>Biểu đồ nhỏ thuần CSS: tỷ lệ draft / submitted / graded / revised của <strong>artworks</strong>.</li>
+        <li>Góp ý mới nhất từ khách (<code>feedbacks?status=active</code>), nút chuyển xử lý / lưu trữ.</li>
+        <li>Mục chờ duyệt: bộ màu và preset đang <code>archived</code> / <code>disabled</code> cần kích hoạt lại.</li>
+        <li>Lối tắt: Quản lý người dùng, Cấu hình danh mục; nhật ký thay đổi gần đây theo <code>updatedAt</code>.</li>
+        <li>Đủ 3 trạng thái Loading / Empty / Error cho từng khối số liệu.</li>
+      </ul>
+      <div class="data-chips">
+        <span class="chip">GET /users</span>
+        <span class="chip">GET /artworks</span>
+        <span class="chip">GET /feedbacks?status=active</span>
+        <span class="chip">GET /colorPalettes</span>
+        <span class="chip">GET /brushPresets</span>
+      </div>
+      <p class="owner-line">
+        <span class="badge badge-moss">Phụ trách: Thành viên 3</span>
+        <span>Nhánh gợi ý: <code>feature/admin-dashboard</code></span>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>

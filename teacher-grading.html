@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chấm điểm & Nhận xét — ArtCanvas</title>
+  <meta name="description" content="Giáo viên chấm tác phẩm theo tiêu chí bố cục, màu sắc, phối cảnh; viết nhận xét và gắn cờ tiêu biểu.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body data-role="teacher" data-page="teacher-grading" data-resource="artworks" data-query="status=submitted">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Giáo viên</p>
+      <h1 class="page-title">Chấm điểm &amp; Nhận xét</h1>
+      <p class="page-desc">
+        Phòng giám tuyển: xem từng tác phẩm đã nộp, chấm theo ba tiêu chí bố cục —
+        màu sắc — phối cảnh, viết lời phê như nhãn tranh và chọn tác phẩm treo triển lãm.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có dữ liệu</p>
+        <p class="state-note">Hàng đợi chấm đang trống — chưa có học sinh nào nộp bài mới.</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được dữ liệu</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card frame-card scaffold-card">
+      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
+      <ul class="task-list">
+        <li>Hàng đợi bài nộp: <code>artworks?status=submitted</code> (kể cả <code>revised</code>), lọc theo bài tập / lớp.</li>
+        <li>Khung xem tranh lớn bên trái, phiếu chấm bên phải (bố cục sticky khi cuộn).</li>
+        <li>Phiếu chấm: 3 thanh điểm tiêu chí (bố cục, màu sắc, phối cảnh), điểm tổng tự tính, textarea nhận xét.</li>
+        <li>Lưu nhận xét: <code>apiPost("reviews", { artworkId, teacherId, tieuChi, … })</code> + <code>apiPatch("artworks/:id", { status: "graded", diem })</code>.</li>
+        <li>Công tắc "Tiêu biểu": <code>apiPatch("artworks/:id", { isFeatured: true })</code> — tranh lên triển lãm khách.</li>
+        <li>Với bản <code>revised</code>: hiển thị so sánh với bản gốc qua <code>parentArtworkId</code> trước khi chấm lại.</li>
+        <li>Đủ 3 trạng thái Loading / Empty / Error cho hàng đợi chấm.</li>
+      </ul>
+      <div class="data-chips">
+        <span class="chip">GET /artworks?status=submitted</span>
+        <span class="chip">GET /assignments/:id</span>
+        <span class="chip">GET /users/:id</span>
+        <span class="chip">POST /reviews</span>
+        <span class="chip">PATCH /artworks/:id</span>
+      </div>
+      <p class="owner-line">
+        <span class="badge badge-vermilion">Phụ trách: Thành viên 2</span>
+        <span>Nhánh gợi ý: <code>feature/teacher-grading</code></span>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ra bài tập — ArtCanvas</title>
+  <meta name="description" content="Giáo viên tạo và quản lý bài tập vẽ theo học phần, lớp, hạn nộp và thang điểm.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body data-role="teacher" data-page="teacher-assignment" data-resource="assignments">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Giáo viên</p>
+      <h1 class="page-title">Ra bài tập</h1>
+      <p class="page-desc">
+        Xưởng đề bài: giao bài vẽ theo học phần và lớp, đặt yêu cầu bố cục — màu sắc —
+        phối cảnh cụ thể, hẹn ngày nộp và theo dõi số bài đã về.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có dữ liệu</p>
+        <p class="state-note">Chưa có bài tập nào được giao. Bấm "Ra bài mới" để mở đề đầu tiên.</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được dữ liệu</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card frame-card scaffold-card">
+      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
+      <ul class="task-list">
+        <li>Danh sách bài tập dạng thẻ: tiêu đề, học phần, lớp, hạn nộp, thang điểm, số bài đã nộp / đã chấm.</li>
+        <li>Modal tạo / sửa bài: tiêu đề, yêu cầu, chọn <code>genreId</code>, lớp, <code>hanNop</code> (datetime-local), thang điểm.</li>
+        <li>Validate: hạn nộp phải sau hôm nay, tiêu đề và yêu cầu bắt buộc; <code>teacherId</code> lấy từ phiên.</li>
+        <li>Đếm bài nộp theo từng bài: <code>artworks?assignmentId=…</code> gom theo trạng thái.</li>
+        <li>Đóng bài (hết hạn / xong): chuyển <code>status: "archived"</code>, không xóa cứng.</li>
+        <li>Đủ 3 trạng thái Loading / Empty / Error cho danh sách bài tập.</li>
+      </ul>
+      <div class="data-chips">
+        <span class="chip">GET /assignments</span>
+        <span class="chip">GET /genres?status=active</span>
+        <span class="chip">GET /artworks?assignmentId=…</span>
+        <span class="chip">POST /assignments</span>
+        <span class="chip">PATCH /assignments/:id</span>
+      </div>
+      <p class="owner-line">
+        <span class="badge badge-vermilion">Phụ trách: Thành viên 2</span>
+        <span>Nhánh gợi ý: <code>feature/teacher-assignment</code></span>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>

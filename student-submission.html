@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nộp bài & Phiên bản — ArtCanvas</title>
+  <meta name="description" content="Học sinh nộp tác phẩm theo bài tập, quản lý phiên bản nháp — nộp — sửa lại và theo dõi hạn nộp.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body data-role="student" data-page="student-submission" data-resource="assignments" data-query="status=active">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Học sinh</p>
+      <h1 class="page-title">Nộp bài &amp; Phiên bản</h1>
+      <p class="page-desc">
+        Bàn giao tác phẩm: chọn bài tập, chọn bản vẽ từ xưởng, nộp chính thức và
+        theo dõi vòng đời phiên bản — nháp, đã nộp, được chấm, sửa lại theo nhận xét.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có dữ liệu</p>
+        <p class="state-note">Chưa có bài tập đang mở. Khi giáo viên ra bài mới, bài sẽ xuất hiện ở đây.</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được dữ liệu</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card frame-card scaffold-card">
+      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
+      <ul class="task-list">
+        <li>Danh sách bài tập đang mở (<code>assignments?status=active</code>) kèm đếm ngược hạn nộp <code>hanNop</code>.</li>
+        <li>Chọn bản nháp của mình cho từng bài (<code>artworks?studentId=…&assignmentId=…&status=draft</code>).</li>
+        <li>Nộp bài: <code>apiPatch("artworks/:id", { status: "submitted" })</code> + toast xác nhận, chặn nộp sau hạn.</li>
+        <li>Sửa lại theo nhận xét: tạo bản mới <code>version + 1</code>, <code>parentArtworkId</code> trỏ bản cũ, <code>status: "revised"</code>.</li>
+        <li>Bảng lịch sử phiên bản dùng <code>.table-editorial</code>: phiên bản, trạng thái, ngày, điểm, nhận xét.</li>
+        <li>Đủ 3 trạng thái Loading / Empty / Error cho danh sách bài tập và lịch sử nộp.</li>
+      </ul>
+      <div class="data-chips">
+        <span class="chip">GET /assignments?status=active</span>
+        <span class="chip">GET /artworks?studentId=…&assignmentId=…</span>
+        <span class="chip">PATCH /artworks/:id</span>
+        <span class="chip">POST /artworks</span>
+        <span class="chip">GET /reviews?artworkId=…</span>
+      </div>
+      <p class="owner-line">
+        <span class="badge badge-vermilion">Phụ trách: Thành viên 2</span>
+        <span>Nhánh gợi ý: <code>feature/student-submission</code></span>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>

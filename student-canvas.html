@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xưởng vẽ Canvas — ArtCanvas</title>
+  <meta name="description" content="Xưởng vẽ của Học sinh: canvas HTML5 với bộ màu kinh điển và preset nét bút do Admin cấu hình.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body data-role="student" data-page="student-canvas" data-resource="brushPresets" data-query="status=active">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Học sinh</p>
+      <h1 class="page-title">Xưởng vẽ Canvas</h1>
+      <p class="page-desc">
+        Giá vẽ số: thẻ <code>&lt;canvas&gt;</code> HTML5 với bộ màu kinh điển (Monet, Van Gogh,
+        gốm Chu Đậu) và preset nét bút lấy từ cấu hình của Admin — lưu nháp bất cứ lúc nào.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có dữ liệu</p>
+        <p class="state-note">Chưa có preset nét bút khả dụng. Admin kích hoạt trong trang Cấu hình Danh mục.</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được dữ liệu</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card frame-card scaffold-card">
+      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
+      <ul class="task-list">
+        <li>Canvas vẽ bằng chuột / cảm ứng (Pointer Events), một vòng <code>requestAnimationFrame</code> duy nhất.</li>
+        <li>Bảng công cụ luôn hiển thị: cỡ nét, độ mờ, độ cứng, màu đang chọn, undo/redo, xóa khung, lưới bố cục 3×3.</li>
+        <li>Nạp preset từ <code>brushPresets?status=active</code> — áp <code>params</code> (size, opacity, hardness, flow) vào nét vẽ.</li>
+        <li>Thư viện bộ màu từ <code>colorPalettes?status=active</code> — dải swatch dùng class <code>.palette</code>.</li>
+        <li>Lưu nháp: <code>apiPost("artworks", { status: "draft", canvasData, paletteId, brushPresetId, … })</code>.</li>
+        <li>Mở lại tranh nháp theo <code>?artworkId=…</code> và tiếp tục vẽ (PATCH bản ghi).</li>
+        <li>Đủ 3 trạng thái Loading / Empty / Error khi nạp preset và bộ màu.</li>
+      </ul>
+      <div class="data-chips">
+        <span class="chip">GET /brushPresets?status=active</span>
+        <span class="chip">GET /colorPalettes?status=active</span>
+        <span class="chip">GET /artworks/:id</span>
+        <span class="chip">POST /artworks</span>
+        <span class="chip">PATCH /artworks/:id</span>
+      </div>
+      <p class="owner-line">
+        <span class="badge badge-vermilion">Phụ trách: Thành viên 2</span>
+        <span>Nhánh gợi ý: <code>feature/student-canvas</code></span>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>

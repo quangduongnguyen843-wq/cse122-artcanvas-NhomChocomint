@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tổng quan Mỹ thuật — ArtCanvas</title>
+  <meta name="description" content="Trang mở đầu cho Khách: giới thiệu ArtCanvas và ba học phần Bố cục, Màu sắc, Phối cảnh.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body data-role="visitor" data-page="visitor-art-overview" data-resource="genres" data-query="status=active">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Dành cho Khách</p>
+      <h1 class="page-title">Tổng quan Mỹ thuật</h1>
+      <p class="page-desc">
+        Trang bìa của tạp chí ArtCanvas: giới thiệu hệ thống học Mỹ thuật và ba học phần
+        nền tảng — Bố cục, Màu sắc, Phối cảnh — trước khi mời khách bước vào triển lãm.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có dữ liệu</p>
+        <p class="state-note">Bảng dữ liệu của màn hình này đang trống. Thêm bản ghi mẫu vào db.json rồi tải lại trang.</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được dữ liệu</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card frame-card scaffold-card">
+      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
+      <ul class="task-list">
+        <li>Hero kiểu bìa tạp chí: tiêu đề lớn Playfair Display, ảnh tranh sáng, lời dẫn vào triển lãm.</li>
+        <li>Hiển thị các học phần từ bảng <strong>genres</strong> (lọc <code>status=active</code>) dạng thẻ khung tranh.</li>
+        <li>Điểm qua 2–3 tác phẩm tiêu biểu (<code>artworks?isFeatured=true</code>) dẫn sang trang Triển lãm.</li>
+        <li>Nút kêu gọi hành động: "Vào triển lãm" (đỏ son) và "Gửi góp ý" (viền mực).</li>
+        <li>Đủ 3 trạng thái Loading / Empty / Error khi tải genres và artworks.</li>
+      </ul>
+      <div class="data-chips">
+        <span class="chip">GET /genres?status=active</span>
+        <span class="chip">GET /artworks?isFeatured=true</span>
+        <span class="chip">GET /lessons?status=active</span>
+      </div>
+      <p class="owner-line">
+        <span class="badge badge-indigo">Phụ trách: Thành viên 1</span>
+        <span>Nhánh gợi ý: <code>feature/visitor-art-overview</code></span>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>
