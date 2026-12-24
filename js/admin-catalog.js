@@ -114,10 +114,9 @@
 
   /* ---------- Tải dữ liệu ---------- */
 
-  async function loadCatalogData() {
-    const tab = state.activeTab;
+  async function loadCatalogData(tab = state.activeTab) {
     tabStates[tab] = { mode: "loading" };
-    syncTabApiStatus();
+    if (tab === state.activeTab) syncTabApiStatus();
     const panel = document.getElementById(`panel-${tab}`);
     panel.querySelectorAll("button").forEach((button) => { button.disabled = true; });
     try {
@@ -130,7 +129,7 @@
     } catch (error) {
       tabStates[tab] = { mode: "error", message: error.message };
     }
-    syncTabApiStatus();
+    if (tab === state.activeTab) syncTabApiStatus();
   }
 
   function updateTabCounts() {
@@ -159,7 +158,7 @@
     document.getElementById("panel-genres").hidden = tabName !== "genres";
     document.getElementById("panel-palettes").hidden = tabName !== "palettes";
     document.getElementById("panel-brushes").hidden = tabName !== "brushes";
-    if (!tabStates[tabName]) loadCatalogData();
+    if (!tabStates[tabName]) loadCatalogData(tabName);
     else syncTabApiStatus();
   }
 
@@ -168,7 +167,7 @@
   function getSortedGenres() {
     return [...state.genres].sort((a, b) => {
       const diff = Number(a.thuTu || 0) - Number(b.thuTu || 0);
-      return diff !== 0 ? diff : Number(a.id) - Number(b.id);
+      return diff !== 0 ? diff : String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
     });
   }
 
@@ -261,7 +260,7 @@
     if (!item) return;
     const nextStatus = item.status === "active" ? "archived" : "active";
     try {
-      const updated = await apiPatch(`genres/${item.id}`, { status: nextStatus });
+      const updated = await apiPatch(`genres/${encodeURIComponent(item.id)}`, { status: nextStatus });
       state.genres = state.genres.map((g) => (String(g.id) === String(item.id) ? updated : g));
       renderGenres();
       showToast(
@@ -318,7 +317,7 @@
     btn.disabled = true;
     try {
       if (id) {
-        const updated = await apiPatch(`genres/${id}`, { ten, thuTu, moTa });
+        const updated = await apiPatch(`genres/${encodeURIComponent(id)}`, { ten, thuTu, moTa });
         state.genres = state.genres.map((g) => (String(g.id) === String(id) ? updated : g));
         showToast(`Đã cập nhật học phần "${ten}".`, "success");
       } else {
@@ -439,7 +438,7 @@
     if (!item) return;
     const nextStatus = item.status === "active" ? "archived" : "active";
     try {
-      const updated = await apiPatch(`colorPalettes/${item.id}`, { status: nextStatus });
+      const updated = await apiPatch(`colorPalettes/${encodeURIComponent(item.id)}`, { status: nextStatus });
       state.palettes = state.palettes.map((p) => (String(p.id) === String(item.id) ? updated : p));
       renderPalettes();
       showToast(
@@ -484,7 +483,7 @@
     btn.disabled = true;
     try {
       if (id) {
-        const updated = await apiPatch(`colorPalettes/${id}`, { ten, nguonGoc, moTa, colors });
+        const updated = await apiPatch(`colorPalettes/${encodeURIComponent(id)}`, { ten, nguonGoc, moTa, colors });
         state.palettes = state.palettes.map((p) => (String(p.id) === String(id) ? updated : p));
         showToast(`Đã cập nhật bộ màu "${ten}".`, "success");
       } else {
@@ -718,7 +717,7 @@
     if (!item) return;
     const nextStatus = item.status === "active" ? "disabled" : "active";
     try {
-      const updated = await apiPatch(`brushPresets/${item.id}`, { status: nextStatus });
+      const updated = await apiPatch(`brushPresets/${encodeURIComponent(item.id)}`, { status: nextStatus });
       state.brushes = state.brushes.map((b) => (String(b.id) === String(item.id) ? updated : b));
       renderBrushes();
       showToast(
@@ -755,7 +754,7 @@
     btn.disabled = true;
     try {
       if (id) {
-        const updated = await apiPatch(`brushPresets/${id}`, { ten, loai, moTa, params });
+        const updated = await apiPatch(`brushPresets/${encodeURIComponent(id)}`, { ten, loai, moTa, params });
         state.brushes = state.brushes.map((b) => (String(b.id) === String(id) ? updated : b));
         showToast(`Đã cập nhật nét bút "${ten}".`, "success");
       } else {
@@ -795,7 +794,7 @@
     });
 
     const retryBtn = document.querySelector("#api-status [data-retry]");
-    if (retryBtn) retryBtn.addEventListener("click", loadCatalogData);
+    if (retryBtn) retryBtn.addEventListener("click", () => loadCatalogData(state.activeTab));
 
     // Tab 1: Học phần
     document.getElementById("btn-add-genre").addEventListener("click", () => openGenreModal(null));
@@ -880,6 +879,6 @@
   document.addEventListener("DOMContentLoaded", () => {
     document.body.dataset.resource = resource;
     bindEvents();
-    loadCatalogData();
+    Promise.all(["genres", "palettes", "brushes"].map((tab) => loadCatalogData(tab)));
   });
 })();

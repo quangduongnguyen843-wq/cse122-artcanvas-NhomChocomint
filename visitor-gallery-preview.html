@@ -4,67 +4,40 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Triển lãm Tiêu biểu — ArtCanvas</title>
-  <meta name="description" content="Khu triển lãm công khai: các tác phẩm học sinh được gắn cờ isFeatured kèm nhận xét của giáo viên.">
+  <meta name="description" content="Xem các tác phẩm học sinh do giáo viên chọn, cùng câu chuyện về bố cục, màu sắc và phối cảnh.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/visitor.css">
 </head>
-<body data-role="visitor" data-page="visitor-gallery-preview" data-resource="artworks" data-query="isFeatured=true">
-
-  <main id="app-main">
-    <header class="page-head">
-      <p class="kicker">ArtCanvas · Dành cho Khách</p>
-      <h1 class="page-title">Triển lãm Tiêu biểu</h1>
-      <p class="page-desc">
-        Phòng trưng bày công khai những tác phẩm được giáo viên gắn cờ "Tiêu biểu"
-        (<code>isFeatured: true</code>), treo cùng lời nhận xét như nhãn tranh trong bảo tàng.
-      </p>
+<body data-role="visitor" data-page="visitor-gallery-preview">
+  <main id="app-main" class="visitor-editorial">
+    <nav class="editorial-crumb" aria-label="Vị trí trang"><a href="visitor-art-overview.html">Tổng quan</a><span aria-current="page">Triển lãm</span></nav>
+    <header class="editorial-masthead gallery-masthead">
+      <div><p class="folio"><span>02</span> Phòng tranh mở</p><h1>Triển lãm <em>Tiêu biểu.</em></h1><p>Mỗi tác phẩm là một cách nhìn. Khám phá những bài vẽ được giáo viên chọn và đọc lời nhận xét để hiểu hơn về quá trình thực hành của học sinh.</p></div>
+      <img src="assets/visitor/ceramic.png" width="1536" height="1024" alt="Tranh minh họa bình gốm men lam bên khung cửa đón nắng">
     </header>
-
-    <section id="api-status" class="api-status" aria-live="polite">
-      <div class="state-loading" data-state="loading">
-        <span class="spinner" aria-hidden="true"></span>
-        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+    <section class="editorial-section" aria-labelledby="gallery-title">
+      <div class="editorial-heading"><div><p class="kicker">Tác phẩm được chọn</p><h2 id="gallery-title">Trên tường triển lãm</h2></div></div>
+      <div class="gallery-toolbar" id="gallery-toolbar" hidden>
+        <div class="form-group"><label for="gallery-genre">Học phần</label><select class="form-control" id="gallery-genre"><option value="">Tất cả học phần</option></select></div>
+        <div class="form-group"><label for="gallery-sort">Sắp xếp</label><select class="form-control" id="gallery-sort"><option value="recent">Mới cập nhật</option><option value="score">Điểm cao trước</option></select></div>
+        <p class="small muted" id="gallery-count" aria-live="polite"></p>
       </div>
-      <div class="state-empty" data-state="empty" hidden>
-        <span class="state-icon" aria-hidden="true">◌</span>
-        <p class="state-title">Chưa có dữ liệu</p>
-        <p class="state-note">Chưa có tác phẩm tiêu biểu nào được treo. Giáo viên gắn cờ isFeatured trong trang Chấm điểm để trưng bày.</p>
-      </div>
-      <div class="state-error" data-state="error" hidden>
-        <span class="state-icon" aria-hidden="true">✕</span>
-        <p class="state-title">Không tải được dữ liệu</p>
-        <p class="state-note" data-error-message></p>
-        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
-      </div>
-      <p class="api-ok" data-state="ok" hidden></p>
+      <div class="editorial-grid art-grid" id="visitor-gallery" aria-live="polite"></div>
     </section>
-
-    <section class="card frame-card scaffold-card">
-      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
-      <ul class="task-list">
-        <li>Lưới tác phẩm kiểu tường triển lãm: khung tranh hai lớp, nhãn đề tựa, tên học sinh, bộ màu đã dùng.</li>
-        <li>Tải <code>artworks?isFeatured=true</code>, nối sang <strong>users</strong> (tên học sinh) và <strong>colorPalettes</strong>.</li>
-        <li>Mỗi tranh kèm trích nhận xét giáo viên từ bảng <strong>reviews</strong> (theo <code>artworkId</code>).</li>
-        <li>Modal xem tranh lớn: ảnh canvas, thông tin bài tập, trọn vẹn nhận xét và thang điểm tiêu chí.</li>
-        <li>Bộ lọc theo học phần (genre của assignment) và sắp xếp theo ngày treo / điểm số.</li>
-        <li>Đủ 3 trạng thái Loading / Empty / Error cho lưới tranh.</li>
-      </ul>
-      <div class="data-chips">
-        <span class="chip">GET /artworks?isFeatured=true</span>
-        <span class="chip">GET /reviews?artworkId=…</span>
-        <span class="chip">GET /users/:id</span>
-        <span class="chip">GET /colorPalettes/:id</span>
-      </div>
-      <p class="owner-line">
-        <span class="badge badge-indigo">Phụ trách: Thành viên 1</span>
-        <span>Nhánh gợi ý: <code>feature/visitor-gallery-preview</code></span>
-      </p>
+    <section class="editorial-invitation" aria-labelledby="gallery-invitation">
+      <div><p class="kicker">Rời phòng tranh</p><h2 id="gallery-invitation">Để lại đôi dòng cho người vẽ</h2><p>Kể về bức tranh khiến bạn dừng lại lâu nhất.</p></div>
+      <a class="btn btn-outline" href="visitor-art-feedback.html">Viết cảm nhận <span aria-hidden="true">↗</span></a>
     </section>
+    <dialog class="visitor-dialog" id="artwork-dialog" aria-labelledby="artwork-dialog-title">
+      <form method="dialog" class="dialog-toolbar"><button class="btn btn-outline btn-sm" autofocus>Đóng <span aria-hidden="true">×</span></button></form>
+      <div id="artwork-details"></div>
+    </dialog>
   </main>
-
   <script src="js/api.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/visitor.js"></script>
 </body>
 </html>

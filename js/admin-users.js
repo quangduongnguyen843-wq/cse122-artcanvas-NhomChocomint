@@ -137,7 +137,7 @@
       saving = true;
       try {
         const updated = await apiPatch(`users/${encodeURIComponent(id)}`, { status });
-        users = users.map((item) => item === user ? updated : item);
+        users = users.map((item) => (String(item.id) === String(updated.id) ? updated : item));
         render();
         showToast(status === "active" ? "Đã mở khóa tài khoản." : "Đã khóa tài khoản.", "success");
       } catch (error) {
@@ -178,7 +178,9 @@
         const saved = current
           ? await apiPatch(`users/${encodeURIComponent(current.id)}`, payload)
           : await apiPost("users", { ...payload, status: "active", createdAt: new Date().toISOString() });
-        users = [...latestUsers.filter((user) => String(user.id) !== String(saved.id)), saved];
+        users = current
+          ? latestUsers.map((user) => (String(user.id) === String(saved.id) ? saved : user))
+          : [...latestUsers, saved];
         closeModal("user-modal");
         render();
         (opener?.isConnected ? opener : add).focus();
