@@ -3,65 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Góp ý & Cảm nhận — ArtCanvas</title>
-  <meta name="description" content="Khách gửi cảm nhận về triển lãm và nội dung học tập; góp ý được lưu vào bảng feedbacks.">
+  <title>Sổ lưu bút — ArtCanvas</title>
+  <meta name="description" content="Gửi cảm nhận về triển lãm, bài học và trải nghiệm sử dụng ArtCanvas.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/visitor.css">
 </head>
-<body data-role="visitor" data-page="visitor-art-feedback" data-resource="feedbacks" data-query="status=active">
-
-  <main id="app-main">
-    <header class="page-head">
-      <p class="kicker">ArtCanvas · Dành cho Khách</p>
-      <h1 class="page-title">Góp ý &amp; Cảm nhận</h1>
-      <p class="page-desc">
-        Sổ lưu bút của triển lãm: khách để lại cảm nhận về tranh, nội dung lý thuyết
-        và giao diện. Mỗi góp ý là một bản ghi trong bảng <code>feedbacks</code>.
-      </p>
+<body data-role="visitor" data-page="visitor-art-feedback">
+  <main id="app-main" class="visitor-editorial">
+    <nav class="editorial-crumb" aria-label="Vị trí trang"><a href="visitor-art-overview.html">Tổng quan</a><span aria-current="page">Sổ lưu bút</span></nav>
+    <header class="editorial-masthead guestbook-masthead">
+      <p class="folio"><span>03</span> Dành cho khách tham quan</p>
+      <h1>Sổ <em>lưu bút.</em></h1>
+      <p>Một màu sắc làm bạn nhớ mãi, một chi tiết bạn thích, hay một góp ý nhỏ cho buổi triển lãm tiếp theo? Hãy để lại đôi dòng cho ArtCanvas.</p>
     </header>
-
-    <section id="api-status" class="api-status" aria-live="polite">
-      <div class="state-loading" data-state="loading">
-        <span class="spinner" aria-hidden="true"></span>
-        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
-      </div>
-      <div class="state-empty" data-state="empty" hidden>
-        <span class="state-icon" aria-hidden="true">◌</span>
-        <p class="state-title">Chưa có dữ liệu</p>
-        <p class="state-note">Sổ lưu bút còn trống — hãy là người đầu tiên gửi cảm nhận về triển lãm.</p>
-      </div>
-      <div class="state-error" data-state="error" hidden>
-        <span class="state-icon" aria-hidden="true">✕</span>
-        <p class="state-title">Không tải được dữ liệu</p>
-        <p class="state-note" data-error-message></p>
-        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
-      </div>
-      <p class="api-ok" data-state="ok" hidden></p>
-    </section>
-
-    <section class="card frame-card scaffold-card">
-      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
-      <ul class="task-list">
-        <li>Form gửi góp ý: họ tên, email, chủ đề (select), nội dung (textarea), đánh giá 1–5 sao.</li>
-        <li>Validate phía client (bắt buộc họ tên + nội dung, email đúng định dạng) với <code>.form-error</code>.</li>
-        <li>Gửi bằng <code>apiPost("feedbacks", …)</code> với <code>status: "active"</code>, báo thành công bằng toast.</li>
-        <li>Danh sách cảm nhận đã duyệt bên dưới (lọc <code>status=active</code>), hiển thị sao và chủ đề bằng badge.</li>
-        <li>Đủ 3 trạng thái Loading / Empty / Error cho danh sách góp ý.</li>
-      </ul>
-      <div class="data-chips">
-        <span class="chip">GET /feedbacks?status=active</span>
-        <span class="chip">POST /feedbacks</span>
-      </div>
-      <p class="owner-line">
-        <span class="badge badge-indigo">Phụ trách: Thành viên 1</span>
-        <span>Nhánh gợi ý: <code>feature/visitor-art-feedback</code></span>
-      </p>
-    </section>
+    <div class="guestbook-layout editorial-section">
+      <section class="card frame-card guestbook-form" aria-labelledby="feedback-title">
+        <p class="kicker">Trang viết của bạn</p><h2 id="feedback-title">Gửi cảm nhận</h2>
+        <p class="muted small">Các trường có dấu * là bắt buộc.</p>
+        <form id="visitor-feedback-form" novalidate>
+          <div class="form-row">
+            <div class="form-group"><label for="guest-name">Họ và tên *</label><input class="form-control" id="guest-name" name="hoTen" autocomplete="name" maxlength="80" required aria-describedby="guest-name-error"><p class="form-error" id="guest-name-error" hidden></p></div>
+            <div class="form-group"><label for="guest-email">Email (không bắt buộc)</label><input class="form-control" id="guest-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="guest-email-error"><p class="form-error" id="guest-email-error" hidden></p></div>
+          </div>
+          <div class="form-group"><label for="guest-topic">Chủ đề *</label><select class="form-control" name="chuDe" id="guest-topic" required aria-describedby="guest-topic-error"><option value="">Chọn chủ đề góp ý</option><option>Triển lãm tiêu biểu</option><option>Nội dung lý thuyết</option><option>Giao diện</option><option>Góp ý khác</option></select><p class="form-error" id="guest-topic-error" hidden></p></div>
+          <fieldset class="rating-field" aria-describedby="guest-rating-error">
+            <legend>Đánh giá trải nghiệm *</legend>
+            <div class="rating-options">
+              <label><input type="radio" name="danhGia" value="1" required><span>1 sao</span></label>
+              <label><input type="radio" name="danhGia" value="2"><span>2 sao</span></label>
+              <label><input type="radio" name="danhGia" value="3"><span>3 sao</span></label>
+              <label><input type="radio" name="danhGia" value="4"><span>4 sao</span></label>
+              <label><input type="radio" name="danhGia" value="5"><span>5 sao</span></label>
+            </div>
+            <p class="form-error" id="guest-rating-error" hidden></p>
+          </fieldset>
+          <div class="form-group"><label for="guest-note">Nội dung *</label><textarea class="form-control" id="guest-note" name="noiDung" rows="5" maxlength="600" required placeholder="Mình ấn tượng nhất với…" aria-describedby="guest-note-error guest-count"></textarea><p class="form-hint" id="guest-count">0 / 600 ký tự</p><p class="form-error" id="guest-note-error" hidden></p></div>
+          <div class="editorial-actions"><button class="btn btn-primary" type="submit">Gửi cảm nhận <span aria-hidden="true">↗</span></button><p class="muted small">Cảm nhận được gửi đến nhóm quản trị, không hiển thị trên trang này.</p></div>
+          <p id="feedback-result" class="submission-result" role="status" hidden></p>
+        </form>
+      </section>
+      <aside class="guestbook-aside" aria-labelledby="prompt-title">
+        <figure><img src="assets/visitor/ceramic.png" width="1536" height="1024" loading="lazy" alt="Minh họa bình gốm bên cửa sổ"><figcaption>Minh họa / Góc xưởng vẽ</figcaption></figure>
+        <p class="kicker">Gợi ý nhỏ</p><h2 id="prompt-title">Bắt đầu từ điều bạn thấy</h2>
+        <ul><li>Bức tranh nào khiến bạn dừng lại lâu nhất?</li><li>Bạn muốn xem thêm về màu sắc, bố cục hay phối cảnh?</li><li>Có điều gì khiến bạn khó tìm hoặc khó đọc trên trang?</li></ul>
+        <a class="text-link" href="visitor-gallery-preview.html">Quay lại triển lãm <span aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
   </main>
-
   <script src="js/api.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/visitor.js"></script>
 </body>
 </html>

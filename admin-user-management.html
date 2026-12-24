@@ -41,30 +41,58 @@
       <p class="api-ok" data-state="ok" hidden></p>
     </section>
 
-    <section class="card frame-card scaffold-card">
-      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
-      <ul class="task-list">
-        <li>Bảng <code>.table-editorial</code>: họ tên, email, vai trò (badge màu), lớp / chuyên môn, trạng thái, ngày tạo.</li>
-        <li>Tìm theo tên / email (debounce), lọc vai trò + trạng thái, sắp xếp theo cột.</li>
-        <li>Modal thêm / sửa: validate email duy nhất (<code>users?email=…</code>), trường động theo vai trò (lớp ↔ chuyên môn).</li>
-        <li>Khóa / mở khóa: <code>apiPatch("users/:id", { status: "disabled" | "active" })</code> + modal xác nhận + toast.</li>
-        <li>Không có nút xóa cứng — mọi thao tác nghiệp vụ đi qua trạng thái.</li>
-        <li>Đủ 3 trạng thái Loading / Empty / Error cho bảng người dùng.</li>
-      </ul>
-      <div class="data-chips">
-        <span class="chip">GET /users</span>
-        <span class="chip">GET /users?email=…</span>
-        <span class="chip">POST /users</span>
-        <span class="chip">PATCH /users/:id</span>
+    <section id="users-workspace" aria-label="Danh sách tài khoản">
+      <div class="admin-toolbar">
+        <div class="admin-filters">
+          <input class="form-control admin-search" id="user-search" type="search" aria-label="Tìm theo họ tên hoặc email" placeholder="Tìm theo họ tên hoặc email">
+          <select class="form-control" id="user-role-filter" aria-label="Lọc theo vai trò">
+            <option value="">Tất cả vai trò</option><option value="student">Học sinh</option>
+            <option value="teacher">Giáo viên</option><option value="admin">Quản trị viên</option>
+          </select>
+          <select class="form-control" id="user-status-filter" aria-label="Lọc theo trạng thái">
+            <option value="">Tất cả trạng thái</option><option value="active">Hoạt động</option>
+            <option value="disabled">Đã khóa</option><option value="archived">Đã lưu trữ</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="user-add" type="button" disabled>+ Thêm tài khoản</button>
       </div>
-      <p class="owner-line">
-        <span class="badge badge-moss">Phụ trách: Thành viên 3</span>
-        <span>Nhánh gợi ý: <code>feature/admin-user-management</code></span>
-      </p>
+      <div class="table-wrap" id="users-table" tabindex="0" role="region" aria-label="Bảng tài khoản có thể cuộn ngang" hidden>
+        <table class="table-editorial">
+          <thead><tr><th scope="col">ID</th><th scope="col">Họ tên / Email</th><th scope="col">Vai trò</th><th scope="col">Lớp / Chuyên môn</th><th scope="col">Trạng thái</th><th scope="col">Ngày tạo</th><th scope="col">Thao tác</th></tr></thead>
+          <tbody id="users-rows"></tbody>
+        </table>
+      </div>
+      <div class="modal-overlay" id="user-modal" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
+        <div class="modal">
+          <div class="modal-head">
+            <h3 id="user-modal-title">Thêm tài khoản</h3>
+            <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+          </div>
+          <form id="user-form" novalidate>
+            <div class="modal-body">
+              <div class="form-group"><label for="user-name">Họ tên *</label><input class="form-control" id="user-name" name="hoTen" required></div>
+              <div class="form-group"><label for="user-email">Email *</label><input class="form-control" id="user-email" name="email" type="email" required></div>
+              <div class="form-group">
+                <label for="user-role">Vai trò *</label>
+                <select class="form-control" id="user-role" name="role">
+                  <option value="student">Học sinh</option><option value="teacher">Giáo viên</option><option value="admin">Quản trị viên</option>
+                </select>
+              </div>
+              <div class="form-group"><label for="user-meta" id="user-meta-label">Lớp</label><input class="form-control" id="user-meta" name="meta"></div>
+              <p class="form-error" id="user-form-error" role="alert" hidden></p>
+            </div>
+            <div class="modal-foot">
+              <button class="btn btn-outline" type="button" data-modal-close>Hủy</button>
+              <button class="btn btn-primary" type="submit">Lưu tài khoản</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </section>
   </main>
 
   <script src="js/api.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/admin-users.js"></script>
 </body>
 </html>

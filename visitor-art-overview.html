@@ -3,66 +3,55 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tổng quan Mỹ thuật — ArtCanvas</title>
-  <meta name="description" content="Trang mở đầu cho Khách: giới thiệu ArtCanvas và ba học phần Bố cục, Màu sắc, Phối cảnh.">
+  <title>ArtCanvas — Nhật ký họa sĩ &amp; Triển lãm nhỏ</title>
+  <meta name="description" content="Khám phá Bố cục, Màu sắc và Phối cảnh cùng ArtCanvas, rồi ghé xem tác phẩm của học sinh.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/visitor.css">
 </head>
-<body data-role="visitor" data-page="visitor-art-overview" data-resource="genres" data-query="status=active">
-
-  <main id="app-main">
-    <header class="page-head">
-      <p class="kicker">ArtCanvas · Dành cho Khách</p>
-      <h1 class="page-title">Tổng quan Mỹ thuật</h1>
-      <p class="page-desc">
-        Trang bìa của tạp chí ArtCanvas: giới thiệu hệ thống học Mỹ thuật và ba học phần
-        nền tảng — Bố cục, Màu sắc, Phối cảnh — trước khi mời khách bước vào triển lãm.
-      </p>
-    </header>
-
-    <section id="api-status" class="api-status" aria-live="polite">
-      <div class="state-loading" data-state="loading">
-        <span class="spinner" aria-hidden="true"></span>
-        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+<body data-role="visitor" data-page="visitor-art-overview">
+  <main id="app-main" class="visitor-editorial">
+    <section class="editorial-cover" aria-labelledby="cover-title">
+      <div class="cover-copy">
+        <p class="folio"><span>01</span> Nhật ký họa sĩ</p>
+        <h1 id="cover-title">Nhìn thế giới<br> <em>bằng màu sắc.</em></h1>
+        <p>Từ nét chì đầu tiên đến bức tranh hoàn chỉnh, ArtCanvas giúp bạn học cách nhìn, phối màu và kể câu chuyện của riêng mình.</p>
+        <div class="editorial-actions">
+          <a class="btn btn-primary" href="visitor-gallery-preview.html">Vào triển lãm <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#hoc-phan">Khám phá học phần <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
-      <div class="state-empty" data-state="empty" hidden>
-        <span class="state-icon" aria-hidden="true">◌</span>
-        <p class="state-title">Chưa có dữ liệu</p>
-        <p class="state-note">Bảng dữ liệu của màn hình này đang trống. Thêm bản ghi mẫu vào db.json rồi tải lại trang.</p>
-      </div>
-      <div class="state-error" data-state="error" hidden>
-        <span class="state-icon" aria-hidden="true">✕</span>
-        <p class="state-title">Không tải được dữ liệu</p>
-        <p class="state-note" data-error-message></p>
-        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
-      </div>
-      <p class="api-ok" data-state="ok" hidden></p>
+      <figure class="cover-art">
+        <img src="assets/visitor/pond.png" width="1536" height="1024" fetchpriority="high" alt="Tranh minh họa ao súng, với hoa hồng nhạt trên nền nước xanh lúc bình minh">
+        <figcaption><span>Hình 01 / Mặt nước buổi sớm</span><span>Minh họa ArtCanvas</span></figcaption>
+      </figure>
     </section>
 
-    <section class="card frame-card scaffold-card">
-      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
-      <ul class="task-list">
-        <li>Hero kiểu bìa tạp chí: tiêu đề lớn Playfair Display, ảnh tranh sáng, lời dẫn vào triển lãm.</li>
-        <li>Hiển thị các học phần từ bảng <strong>genres</strong> (lọc <code>status=active</code>) dạng thẻ khung tranh.</li>
-        <li>Điểm qua 2–3 tác phẩm tiêu biểu (<code>artworks?isFeatured=true</code>) dẫn sang trang Triển lãm.</li>
-        <li>Nút kêu gọi hành động: "Vào triển lãm" (đỏ son) và "Gửi góp ý" (viền mực).</li>
-        <li>Đủ 3 trạng thái Loading / Empty / Error khi tải genres và artworks.</li>
-      </ul>
-      <div class="data-chips">
-        <span class="chip">GET /genres?status=active</span>
-        <span class="chip">GET /artworks?isFeatured=true</span>
-        <span class="chip">GET /lessons?status=active</span>
+    <section class="editorial-section" id="hoc-phan" aria-labelledby="study-title">
+      <div class="editorial-heading">
+        <div><p class="kicker">Trong xưởng vẽ</p><h2 id="study-title">Ba cách để nhìn một bức tranh</h2></div>
+        <p>Bắt đầu từ cách đặt hình, chọn màu rồi dựng chiều sâu cho khung tranh.</p>
       </div>
-      <p class="owner-line">
-        <span class="badge badge-indigo">Phụ trách: Thành viên 1</span>
-        <span>Nhánh gợi ý: <code>feature/visitor-art-overview</code></span>
-      </p>
+      <div class="editorial-grid study-grid" id="visitor-genres" aria-live="polite"></div>
+    </section>
+
+    <section class="editorial-section" aria-labelledby="preview-title">
+      <div class="editorial-heading">
+        <div><p class="kicker">Góc giám tuyển</p><h2 id="preview-title">Từ xưởng vẽ ra triển lãm</h2></div>
+        <a class="text-link" href="visitor-gallery-preview.html">Xem toàn bộ triển lãm <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="editorial-grid art-grid" id="visitor-preview" aria-live="polite"></div>
+    </section>
+
+    <section class="editorial-invitation" aria-labelledby="invitation-title">
+      <div><p class="kicker">Một trang dành cho bạn</p><h2 id="invitation-title">Điều gì ở lại sau khi xem tranh?</h2><p>Ghi lại một chi tiết bạn thích hay một góp ý để ArtCanvas làm tốt hơn.</p></div>
+      <a class="btn btn-outline" href="visitor-art-feedback.html">Mở sổ lưu bút <span aria-hidden="true">↗</span></a>
     </section>
   </main>
-
   <script src="js/api.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/visitor.js"></script>
 </body>
 </html>

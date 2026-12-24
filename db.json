@@ -1,7 +1,7 @@
 {
   "users": [
     {
-      "id": 1,
+      "id": "1",
       "hoTen": "Lê Văn An",
       "email": "an.le@artcanvas.vn",
       "role": "admin",
@@ -10,7 +10,7 @@
       "createdAt": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": 2,
+      "id": "2",
       "hoTen": "Nguyễn Thu Hà",
       "email": "ha.nguyen@artcanvas.vn",
       "role": "teacher",
@@ -19,7 +19,7 @@
       "createdAt": "2026-10-02T08:30:00.000Z"
     },
     {
-      "id": 3,
+      "id": "3",
       "hoTen": "Phạm Quốc Bảo",
       "email": "bao.pham@artcanvas.vn",
       "role": "teacher",
@@ -28,7 +28,7 @@
       "createdAt": "2026-10-02T09:00:00.000Z"
     },
     {
-      "id": 4,
+      "id": "4",
       "hoTen": "Trần Mai Chi",
       "email": "chi.tran@student.artcanvas.vn",
       "role": "student",
@@ -37,39 +37,49 @@
       "createdAt": "2026-10-05T10:00:00.000Z"
     },
     {
-      "id": 5,
+      "id": "5",
       "hoTen": "Đỗ Hoàng Nam",
       "email": "nam.do@student.artcanvas.vn",
       "role": "student",
       "lop": "MT12A",
       "status": "active",
       "createdAt": "2026-10-05T10:15:00.000Z"
+    },
+    {
+      "hoTen": "Nguyễn Quang Dương",
+      "email": "quangduongnguyen843@gmail.com",
+      "role": "admin",
+      "lop": null,
+      "status": "active",
+      "createdAt": "2026-12-24T03:07:26.178Z",
+      "id": "AP8UAMtEKiQ",
+      "chucVu": "ADMIN"
     }
   ],
   "genres": [
     {
-      "id": 1,
+      "id": "1",
       "ten": "Bố cục",
       "moTa": "Nguyên lý sắp đặt hình khối, đường dẫn mắt và điểm nhấn trong khuôn khổ tranh.",
       "thuTu": 1,
       "status": "active"
     },
     {
-      "id": 2,
+      "id": "2",
       "ten": "Màu sắc",
       "moTa": "Vòng thuần sắc, hòa sắc tương đồng – tương phản và tâm lý màu trong hội họa.",
       "thuTu": 2,
       "status": "active"
     },
     {
-      "id": 3,
+      "id": "3",
       "ten": "Phối cảnh",
       "moTa": "Đường chân trời, điểm tụ và cách tạo chiều sâu không gian trên mặt phẳng.",
       "thuTu": 3,
       "status": "active"
     },
     {
-      "id": 4,
+      "id": "4",
       "ten": "Hình họa cơ bản",
       "moTa": "Dựng hình khối kỷ hà, tỷ lệ và sắc độ trước khi lên màu.",
       "thuTu": 4,
@@ -78,26 +88,45 @@
   ],
   "lessons": [
     {
-      "id": 1,
+      "id": "1",
       "genreId": 1,
       "teacherId": 2,
       "tieuDe": "Quy tắc một phần ba trong bố cục tranh",
       "tomTat": "Chia khung tranh thành lưới 3×3 và đặt chủ thể vào giao điểm để bố cục tự nhiên, có nhịp.",
       "noiDung": "Lưới một phần ba chia bức tranh thành 9 ô bằng nhau. Đặt đường chân trời ở vạch ngang trên hoặc dưới, đặt chủ thể chính tại một trong bốn giao điểm. Tránh đặt chủ thể chính giữa trừ khi muốn nhấn mạnh tính đối xứng trang trọng.",
       "flashcards": [
-        { "matTruoc": "Quy tắc một phần ba là gì?", "matSau": "Chia khung tranh thành lưới 3×3, đặt chủ thể tại giao điểm các đường." },
-        { "matTruoc": "Đường chân trời nên đặt ở đâu?", "matSau": "Ở vạch ngang 1/3 trên hoặc dưới, không đặt chính giữa khung." },
-        { "matTruoc": "Khi nào được đặt chủ thể chính giữa?", "matSau": "Khi cần bố cục đối xứng, trang trọng có chủ đích." }
+        {
+          "matTruoc": "Quy tắc một phần ba là gì?",
+          "matSau": "Chia khung tranh thành lưới 3×3, đặt chủ thể tại giao điểm các đường."
+        },
+        {
+          "matTruoc": "Đường chân trời nên đặt ở đâu?",
+          "matSau": "Ở vạch ngang 1/3 trên hoặc dưới, không đặt chính giữa khung."
+        },
+        {
+          "matTruoc": "Khi nào được đặt chủ thể chính giữa?",
+          "matSau": "Khi cần bố cục đối xứng, trang trọng có chủ đích."
+        }
       ],
       "quiz": [
         {
           "cauHoi": "Chủ thể chính nên đặt ở vị trí nào theo quy tắc một phần ba?",
-          "luaChon": ["Chính giữa khung tranh", "Tại giao điểm các đường chia ba", "Sát mép dưới khung tranh", "Bất kỳ vị trí nào"],
+          "luaChon": [
+            "Chính giữa khung tranh",
+            "Tại giao điểm các đường chia ba",
+            "Sát mép dưới khung tranh",
+            "Bất kỳ vị trí nào"
+          ],
           "dapAnDung": 1
         },
         {
           "cauHoi": "Lưới một phần ba chia bức tranh thành bao nhiêu ô?",
-          "luaChon": ["4 ô", "6 ô", "9 ô", "12 ô"],
+          "luaChon": [
+            "4 ô",
+            "6 ô",
+            "9 ô",
+            "12 ô"
+          ],
           "dapAnDung": 2
         }
       ],
@@ -105,21 +134,35 @@
       "updatedAt": "2026-12-10T14:00:00.000Z"
     },
     {
-      "id": 2,
+      "id": "2",
       "genreId": 2,
       "teacherId": 3,
       "tieuDe": "Vòng thuần sắc & hòa sắc tương đồng",
       "tomTat": "Đọc vòng thuần sắc, chọn 3 màu cạnh nhau để dựng hòa sắc dịu như tranh Monet.",
       "noiDung": "Hòa sắc tương đồng dùng các màu nằm cạnh nhau trên vòng thuần sắc (ví dụ lam – lam lục – lục). Giữ một màu làm chủ đạo chiếm diện tích lớn, màu còn lại làm phụ và nhấn. Tham khảo bộ màu 'Monet — Ao súng' trong thư viện.",
-      "paletteRefs": [1, 2],
+      "paletteRefs": [
+        1,
+        2
+      ],
       "flashcards": [
-        { "matTruoc": "Hòa sắc tương đồng là gì?", "matSau": "Phối các màu nằm cạnh nhau trên vòng thuần sắc." },
-        { "matTruoc": "Màu chủ đạo nên chiếm bao nhiêu diện tích?", "matSau": "Khoảng 60–70% diện tích tranh, còn lại là phụ và nhấn." }
+        {
+          "matTruoc": "Hòa sắc tương đồng là gì?",
+          "matSau": "Phối các màu nằm cạnh nhau trên vòng thuần sắc."
+        },
+        {
+          "matTruoc": "Màu chủ đạo nên chiếm bao nhiêu diện tích?",
+          "matSau": "Khoảng 60–70% diện tích tranh, còn lại là phụ và nhấn."
+        }
       ],
       "quiz": [
         {
           "cauHoi": "Bộ ba màu nào sau đây là hòa sắc tương đồng?",
-          "luaChon": ["Đỏ – Lục – Lam", "Lam – Lam lục – Lục", "Đỏ – Xanh lục", "Vàng – Tím"],
+          "luaChon": [
+            "Đỏ – Lục – Lam",
+            "Lam – Lam lục – Lục",
+            "Đỏ – Xanh lục",
+            "Vàng – Tím"
+          ],
           "dapAnDung": 1
         }
       ],
@@ -127,20 +170,31 @@
       "updatedAt": "2026-12-12T09:30:00.000Z"
     },
     {
-      "id": 3,
+      "id": "3",
       "genreId": 3,
       "teacherId": 2,
       "tieuDe": "Phối cảnh một điểm tụ",
       "tomTat": "Dựng con phố hội tụ về một điểm trên đường chân trời để tạo chiều sâu.",
       "noiDung": "Vẽ đường chân trời ngang tầm mắt người xem. Chọn một điểm tụ trên đường chân trời; mọi đường song song hướng xa dần đều hội tụ về điểm đó. Vật càng xa càng nhỏ, nhạt và ít chi tiết hơn.",
       "flashcards": [
-        { "matTruoc": "Điểm tụ nằm ở đâu?", "matSau": "Trên đường chân trời, ngang tầm mắt người xem." },
-        { "matTruoc": "Vật ở xa thay đổi thế nào?", "matSau": "Nhỏ hơn, nhạt hơn và ít chi tiết hơn vật ở gần." }
+        {
+          "matTruoc": "Điểm tụ nằm ở đâu?",
+          "matSau": "Trên đường chân trời, ngang tầm mắt người xem."
+        },
+        {
+          "matTruoc": "Vật ở xa thay đổi thế nào?",
+          "matSau": "Nhỏ hơn, nhạt hơn và ít chi tiết hơn vật ở gần."
+        }
       ],
       "quiz": [
         {
           "cauHoi": "Trong phối cảnh một điểm tụ, các đường song song hướng ra xa sẽ thế nào?",
-          "luaChon": ["Giữ nguyên khoảng cách", "Hội tụ về một điểm trên đường chân trời", "Tỏa rộng ra ngoài khung", "Cong lên phía trên"],
+          "luaChon": [
+            "Giữ nguyên khoảng cách",
+            "Hội tụ về một điểm trên đường chân trời",
+            "Tỏa rộng ra ngoài khung",
+            "Cong lên phía trên"
+          ],
           "dapAnDung": 1
         }
       ],
@@ -148,7 +202,7 @@
       "updatedAt": "2026-12-15T16:00:00.000Z"
     },
     {
-      "id": 4,
+      "id": "4",
       "genreId": 4,
       "teacherId": 2,
       "tieuDe": "Dựng hình khối cơ bản",
@@ -162,7 +216,7 @@
   ],
   "assignments": [
     {
-      "id": 1,
+      "id": "1",
       "genreId": 1,
       "teacherId": 2,
       "tieuDe": "Bài 1: Tĩnh vật với quy tắc một phần ba",
@@ -174,7 +228,7 @@
       "createdAt": "2026-12-08T08:00:00.000Z"
     },
     {
-      "id": 2,
+      "id": "2",
       "genreId": 2,
       "teacherId": 3,
       "tieuDe": "Bài 2: Phong cảnh theo bộ màu Monet",
@@ -186,7 +240,7 @@
       "createdAt": "2026-12-12T08:00:00.000Z"
     },
     {
-      "id": 3,
+      "id": "3",
       "genreId": 3,
       "teacherId": 2,
       "tieuDe": "Bài 3: Con phố điểm tụ",
@@ -200,7 +254,7 @@
   ],
   "artworks": [
     {
-      "id": 1,
+      "id": "1",
       "studentId": 4,
       "assignmentId": 1,
       "tieuDe": "Bình gốm bên cửa sổ",
@@ -217,7 +271,7 @@
       "updatedAt": "2026-12-18T15:00:00.000Z"
     },
     {
-      "id": 2,
+      "id": "2",
       "studentId": 4,
       "assignmentId": 1,
       "tieuDe": "Bình gốm bên cửa sổ (bản sửa theo nhận xét)",
@@ -234,7 +288,7 @@
       "updatedAt": "2026-12-20T20:30:00.000Z"
     },
     {
-      "id": 3,
+      "id": "3",
       "studentId": 5,
       "assignmentId": 2,
       "tieuDe": "Ao súng buổi sớm",
@@ -251,7 +305,7 @@
       "updatedAt": "2026-12-21T08:00:00.000Z"
     },
     {
-      "id": 4,
+      "id": "4",
       "studentId": 5,
       "assignmentId": 3,
       "tieuDe": "Phố cổ Hội An (nháp)",
@@ -268,7 +322,7 @@
       "updatedAt": "2026-12-22T21:00:00.000Z"
     },
     {
-      "id": 5,
+      "id": "5",
       "studentId": 4,
       "assignmentId": 2,
       "tieuDe": "Mặt nước mùa thu",
@@ -287,70 +341,106 @@
   ],
   "reviews": [
     {
-      "id": 1,
+      "id": "1",
       "artworkId": 1,
       "teacherId": 2,
       "nhanXet": "Bố cục chắc chắn: bình gốm đặt đúng giao điểm phải, khoảng thở phía trái tốt. Cần làm mềm mép bóng đổ và thêm một nhịp phụ ở tiền cảnh để mắt không trượt khỏi khung.",
-      "tieuChi": { "boCuc": 9, "mauSac": 8, "phoiCanh": 8 },
+      "tieuChi": {
+        "boCuc": 9,
+        "mauSac": 8,
+        "phoiCanh": 8
+      },
       "diemTong": 8.5,
       "createdAt": "2026-12-18T15:00:00.000Z"
     },
     {
-      "id": 2,
+      "id": "2",
       "artworkId": 3,
       "teacherId": 3,
       "nhanXet": "Hòa sắc Monet rất dịu và đúng tinh thần tương đồng. Màu lam lục làm chủ đạo tốt; hoa súng nên nhấn sáng hơn một chút để tách khỏi mặt nước. Đáng trưng bày ở triển lãm tiêu biểu.",
-      "tieuChi": { "boCuc": 8, "mauSac": 9, "phoiCanh": 8 },
+      "tieuChi": {
+        "boCuc": 8,
+        "mauSac": 9,
+        "phoiCanh": 8
+      },
       "diemTong": null,
       "createdAt": "2026-12-21T08:30:00.000Z"
     },
     {
-      "id": 3,
+      "id": "3",
       "artworkId": 2,
       "teacherId": 2,
       "nhanXet": "Bản sửa đã xử lý đúng góp ý về bóng đổ, tiền cảnh có nhịp phụ hợp lý. So với bản 1, chiều sâu tốt hơn rõ rệt — giữ thói quen so sánh trước/sau này.",
-      "tieuChi": { "boCuc": 9, "mauSac": 8, "phoiCanh": 9 },
+      "tieuChi": {
+        "boCuc": 9,
+        "mauSac": 8,
+        "phoiCanh": 9
+      },
       "diemTong": null,
       "createdAt": "2026-12-21T09:00:00.000Z"
     }
   ],
   "brushPresets": [
     {
-      "id": 1,
+      "id": "1",
       "ten": "Chì 2B ký họa",
       "loai": "pencil",
       "moTa": "Nét chì khô, bám giấy, phù hợp dựng hình và đi nét bố cục.",
-      "params": { "size": 2, "opacity": 0.9, "hardness": 0.85, "flow": 0.7, "spacing": 0.08 },
+      "params": {
+        "size": 2,
+        "opacity": 0.9,
+        "hardness": 0.85,
+        "flow": 0.7,
+        "spacing": 0.08
+      },
       "status": "active"
     },
     {
-      "id": 2,
+      "id": "2",
       "ten": "Cọ sơn dầu bản phẳng",
       "loai": "oil",
       "moTa": "Bản cọ phẳng, màu đặc, mép nét dứt khoát theo hướng kéo cọ.",
-      "params": { "size": 14, "opacity": 0.8, "hardness": 0.6, "flow": 0.9, "spacing": 0.05 },
+      "params": {
+        "size": 14,
+        "opacity": 0.8,
+        "hardness": 0.6,
+        "flow": 0.9,
+        "spacing": 0.05
+      },
       "status": "active"
     },
     {
-      "id": 3,
+      "id": "3",
       "ten": "Màu nước loang mềm",
       "loai": "watercolor",
       "moTa": "Nét loang trong trẻo, chồng lớp tạo độ sâu như màu nước thật.",
-      "params": { "size": 22, "opacity": 0.35, "hardness": 0.15, "flow": 0.5, "spacing": 0.04 },
+      "params": {
+        "size": 22,
+        "opacity": 0.35,
+        "hardness": 0.15,
+        "flow": 0.5,
+        "spacing": 0.04
+      },
       "status": "active"
     },
     {
-      "id": 4,
+      "id": "4",
       "ten": "Bút sắt nét mảnh",
       "loai": "ink",
       "moTa": "Nét mực đều, không nhạt theo tốc độ — dùng ký họa bút sắt (tạm ngưng phát hành).",
-      "params": { "size": 1.5, "opacity": 1, "hardness": 1, "flow": 1, "spacing": 0.06 },
+      "params": {
+        "size": 1.5,
+        "opacity": 1,
+        "hardness": 1,
+        "flow": 1,
+        "spacing": 0.06
+      },
       "status": "disabled"
     }
   ],
   "feedbacks": [
     {
-      "id": 1,
+      "id": "1",
       "hoTen": "Nguyễn Hữu Đức",
       "email": "duc.nguyen@gmail.com",
       "chuDe": "Triển lãm tiêu biểu",
@@ -360,17 +450,17 @@
       "createdAt": "2026-12-19T14:20:00.000Z"
     },
     {
-      "id": 2,
+      "id": "2",
       "hoTen": "Lê Thảo Nguyên",
       "email": "nguyen.le@gmail.com",
       "chuDe": "Nội dung lý thuyết",
       "noiDung": "Phần giải thích quy tắc một phần ba dễ hiểu cho người mới. Nếu có thêm ví dụ ảnh so sánh đặt giữa và đặt lệch thì trực quan hơn.",
       "danhGia": 4,
-      "status": "active",
+      "status": "archived",
       "createdAt": "2026-12-20T09:45:00.000Z"
     },
     {
-      "id": 3,
+      "id": "3",
       "hoTen": "Phạm Văn Khoa",
       "email": "khoa.pham@gmail.com",
       "chuDe": "Giao diện",
@@ -382,36 +472,60 @@
   ],
   "colorPalettes": [
     {
-      "id": 1,
+      "id": "1",
       "ten": "Monet — Ao súng",
       "nguonGoc": "Claude Monet, loạt tranh Water Lilies (1897–1926)",
       "moTa": "Hòa sắc tương đồng lam lục dịu, điểm nhấn hồng phấn của hoa súng trên mặt nước.",
-      "colors": ["#6B8F71", "#A3C1AD", "#D9D4C5", "#5C6E91", "#E8B4B8"],
+      "colors": [
+        "#6B8F71",
+        "#FFFFFF",
+        "#D9D4C5",
+        "#5C6E91",
+        "#E8B4B8"
+      ],
       "status": "active"
     },
     {
-      "id": 2,
+      "id": "2",
       "ten": "Van Gogh — Đêm đầy sao",
       "nguonGoc": "Vincent van Gogh, The Starry Night (1889)",
       "moTa": "Lam chàm xoáy cuộn đối chọi vàng hổ phách rực sáng — tương phản nhiệt độ mạnh.",
-      "colors": ["#14213D", "#1E3A5F", "#2E5EAA", "#F2C14E", "#E8D8A0"],
+      "colors": [
+        "#14213D",
+        "#1E3A5F",
+        "#2E5EAA",
+        "#F2C14E",
+        "#E8D8A0"
+      ],
       "status": "active"
     },
     {
-      "id": 3,
+      "id": "3",
       "ten": "Gốm Chu Đậu — Men lam",
       "nguonGoc": "Gốm Chu Đậu thế kỷ XV, Hải Dương",
       "moTa": "Cốt men trắng ngà, vẽ lam chàm trầm, điểm lục rêu và nâu đất nung mộc mạc.",
-      "colors": ["#F5EFE0", "#1E3A5F", "#3F6212", "#C2410C", "#8A6D3B"],
+      "colors": [
+        "#F5EFE0",
+        "#1E3A5F",
+        "#3F6212",
+        "#C2410C",
+        "#8A6D3B"
+      ],
       "status": "active"
     },
     {
-      "id": 4,
+      "id": "4",
       "ten": "Sơn mài Việt — Then đỏ",
       "nguonGoc": "Tranh sơn mài truyền thống Bình Dương",
       "moTa": "Nền then đen thẳm, son đỏ và vàng quỳ rực rỡ — bộ màu đang chờ duyệt phát hành.",
-      "colors": ["#1C1917", "#C2410C", "#D9A441", "#F5EFE0"],
+      "colors": [
+        "#1C1917",
+        "#C2410C",
+        "#D9A441",
+        "#F5EFE0"
+      ],
       "status": "archived"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
