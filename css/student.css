@@ -1,0 +1,714 @@
+/* ============================================================
+   ArtCanvas — student.css
+   Styles dùng riêng cho 4 trang Học sinh.
+   KHÔNG sửa common.css — mọi bổ sung nằm ở đây.
+   ============================================================ */
+
+/* ---------- 1. Dashboard — KPI ---------- */
+.sv-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.sv-kpi {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  position: relative;
+}
+
+.sv-kpi::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--vermilion);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.sv-kpi:nth-child(2)::before { background: var(--indigo); }
+.sv-kpi:nth-child(3)::before { background: var(--moss); }
+.sv-kpi:nth-child(4)::before { background: var(--amber); }
+
+.sv-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin: 0;
+}
+
+.sv-kpi-value {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sv-kpi-sub {
+  font-size: 13px;
+  color: var(--stone);
+  margin: 0;
+}
+
+/* ---------- 2. Dashboard — Lesson list ---------- */
+.sv-lesson-list {
+  display: grid;
+  gap: 14px;
+}
+
+.sv-lesson-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s ease;
+}
+
+.sv-lesson-card:hover {
+  border-color: var(--vermilion);
+}
+
+.sv-lesson-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+
+.sv-lesson-desc {
+  font-size: 14px;
+  color: var(--stone);
+  margin: 0;
+  line-height: 1.55;
+}
+
+.sv-lesson-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- 3. Dashboard — Assignments countdown ---------- */
+.sv-assignment-list {
+  display: grid;
+  gap: 14px;
+}
+
+.sv-assignment-card {
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--vermilion);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.sv-assignment-card.sv-urgent {
+  border-left-color: var(--danger);
+}
+
+.sv-assignment-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.sv-assignment-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.sv-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--moss-tint);
+  color: var(--moss);
+  border: 1px solid var(--moss);
+}
+
+.sv-countdown.sv-urgent {
+  background: var(--danger-tint);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.sv-countdown.sv-expired {
+  background: var(--paper);
+  color: var(--stone);
+  border-color: var(--stone-light);
+}
+
+.sv-assignment-req {
+  font-size: 14px;
+  color: var(--stone);
+  margin: 4px 0 0;
+  line-height: 1.55;
+}
+
+/* ---------- 4. Dashboard — Flashcard nav ---------- */
+.sv-flashcard-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.sv-flashcard-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sv-flashcard-counter {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--stone);
+  min-width: 60px;
+  text-align: center;
+}
+
+/* ---------- 5. Dashboard — Quiz ---------- */
+.sv-quiz-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sv-quiz-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* ---------- 6. Filter bar ---------- */
+.sv-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.sv-filter-bar .form-control {
+  width: auto;
+  min-width: 160px;
+}
+
+.sv-filter-bar .sv-search {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* ---------- 7. Canvas page ---------- */
+.sv-canvas-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.sv-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.sv-tool-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sv-tool-group-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin: 0;
+}
+
+.sv-tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sv-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.sv-tool-btn:hover {
+  background: var(--paper);
+  border-color: var(--indigo);
+}
+
+.sv-tool-btn.is-active {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+}
+
+.sv-canvas-area {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sv-canvas-frame {
+  position: relative;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: #fff;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.sv-canvas-frame canvas {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.sv-canvas-frame #guide-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.sv-canvas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sv-range-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sv-range-row label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--stone);
+  min-width: 56px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.sv-range-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--vermilion);
+  cursor: pointer;
+}
+
+.sv-range-val {
+  font-family: "Consolas", "Menlo", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--indigo);
+  min-width: 30px;
+  text-align: right;
+}
+
+.sv-palette-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.sv-palette-card {
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+
+.sv-palette-card:hover,
+.sv-palette-card.is-selected {
+  box-shadow: var(--shadow-pop);
+}
+
+.sv-palette-card.is-selected {
+  outline: 2px solid var(--vermilion);
+  outline-offset: 1px;
+}
+
+.sv-color-strip {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.sv-color-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.sv-color-dot:hover {
+  transform: scale(1.2);
+}
+
+.sv-color-dot.is-active {
+  border-color: var(--vermilion);
+  box-shadow: 0 0 0 2px var(--vermilion-tint);
+}
+
+/* ---------- 8. Gallery ---------- */
+.sv-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.sv-artwork-card {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sv-artwork-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-pop);
+}
+
+.sv-artwork-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--stone-light);
+  font-size: 40px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+.sv-artwork-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sv-artwork-body {
+  padding: 14px 16px;
+}
+
+.sv-artwork-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+
+.sv-artwork-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.sv-artwork-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ---------- 9. Gallery — Before/After slider ---------- */
+.sv-compare-section {
+  margin-top: 32px;
+}
+
+.sv-compare-pair {
+  margin-bottom: 24px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.sv-compare-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.sv-compare-slider {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  user-select: none;
+  touch-action: none;
+}
+
+.sv-compare-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--stone);
+}
+
+.sv-compare-layer canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sv-compare-after {
+  clip-path: inset(0 0 0 50%);
+}
+
+.sv-compare-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  background: var(--vermilion);
+  cursor: ew-resize;
+  z-index: 2;
+  transform: translateX(-50%);
+}
+
+.sv-compare-handle::after {
+  content: "⟺";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vermilion);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 14px;
+  box-shadow: var(--shadow-pop);
+}
+
+.sv-compare-review {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: var(--paper);
+  border-left: 3px solid var(--indigo);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+.sv-compare-review cite {
+  display: block;
+  font-size: 12px;
+  color: var(--stone);
+  margin-top: 6px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* ---------- 10. Submission ---------- */
+.sv-assignment-grid {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.sv-submit-form {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 28px;
+}
+
+.sv-submit-preview {
+  width: 100%;
+  max-width: 200px;
+  aspect-ratio: 4 / 3;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--stone-light);
+  font-size: 13px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.sv-submit-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sv-version-history {
+  margin-top: 8px;
+}
+
+/* ---------- 11. Perspective simulation ---------- */
+.sv-perspective-steps {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.sv-persp-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--stone);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.sv-persp-step.is-active {
+  background: var(--indigo-tint);
+  border-color: var(--indigo);
+  color: var(--indigo);
+  font-weight: 600;
+}
+
+.sv-persp-step-num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+/* ---------- 12. Responsive ---------- */
+@media (max-width: 1080px) {
+  .sv-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sv-canvas-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sv-toolbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .sv-tool-group {
+    flex: 1;
+    min-width: 140px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sv-gallery-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .sv-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sv-lesson-card {
+    grid-template-columns: 1fr;
+  }
+
+  .sv-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sv-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sv-filter-bar .form-control {
+    width: 100%;
+    min-width: 0;
+  }
+}
