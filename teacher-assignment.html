@@ -1,71 +1,295 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ra bài tập — ArtCanvas</title>
-  <meta name="description" content="Giáo viên tạo và quản lý bài tập vẽ theo học phần, lớp, hạn nộp và thang điểm.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/common.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giao đề vẽ - Giáo viên</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --accent: #e94560; --accent2: #667eea; --accent3: #38a169; --accent4: #f6ad55; --bg: #06060f; --card: rgba(255,255,255,0.03); --border: rgba(255,255,255,0.06); --text: #e8e8f0; --text-dim: rgba(255,255,255,0.35); }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+        .mesh-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
+        .mesh-bg .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.1; animation: orbFloat 20s ease-in-out infinite; }
+        .mesh-bg .orb:nth-child(1) { width: 500px; height: 500px; background: #f6ad55; top: -150px; right: -100px; }
+        .mesh-bg .orb:nth-child(2) { width: 450px; height: 450px; background: #e94560; bottom: -100px; left: -80px; animation-delay: -7s; }
+        .mesh-bg .orb:nth-child(3) { width: 350px; height: 350px; background: #667eea; top: 40%; left: 50%; animation-delay: -14s; }
+        @keyframes orbFloat { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(50px,-30px) scale(1.08)} 66%{transform:translate(-20px,40px) scale(0.95)} }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .particle { position: absolute; border-radius: 50%; animation: particleFloat linear infinite; }
+        @keyframes particleFloat { 0%{transform:translateY(100vh) rotate(0deg);opacity:0} 10%{opacity:1} 90%{opacity:1} 100%{transform:translateY(-10vh) rotate(720deg);opacity:0} }
+        .sidebar { width: 250px; position: fixed; height: 100vh; z-index: 100; background: rgba(10,10,20,0.8); backdrop-filter: blur(20px); border-right: 1px solid var(--border); }
+        .sidebar-brand { padding: 28px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 14px; }
+        .sidebar-brand .logo { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #e94560, #c23152); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 20px rgba(233,69,96,0.4); }
+        .sidebar-brand h2 { font-size: 16px; font-weight: 800; color: #fff; }
+        .sidebar-brand span { font-size: 11px; color: var(--text-dim); }
+        .sidebar nav { padding: 20px 14px; }
+        .sidebar nav a { display: flex; align-items: center; gap: 14px; padding: 13px 18px; color: rgba(255,255,255,0.4); text-decoration: none; font-size: 13.5px; font-weight: 500; border-radius: 12px; transition: all 0.3s ease; margin-bottom: 3px; position: relative; overflow: hidden; }
+        .sidebar nav a::before { content: ''; position: absolute; left: 0; top: 0; width: 3px; height: 100%; background: var(--accent); transform: scaleY(0); transition: transform 0.3s; }
+        .sidebar nav a:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.8); }
+        .sidebar nav a:hover::before { transform: scaleY(1); }
+        .sidebar nav a.active { background: linear-gradient(135deg, rgba(233,69,96,0.12), rgba(233,69,96,0.03)); color: var(--accent); }
+        .sidebar nav a.active::before { transform: scaleY(1); }
+        .sidebar nav a .nav-icon { font-size: 18px; width: 24px; text-align: center; }
+        .main { margin-left: 250px; padding: 36px 44px; position: relative; z-index: 1; }
+        .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 36px; animation: fadeSlideUp 0.6s ease; }
+        .page-header h1 { font-size: 32px; font-weight: 900; color: #fff; letter-spacing: -1px; }
+        .page-header p { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+        @keyframes fadeSlideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+        .btn { padding: 12px 24px; border: none; border-radius: 12px; cursor: pointer; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s cubic-bezier(0.4,0,0.2,1); font-family: 'Inter', sans-serif; position: relative; overflow: hidden; }
+        .btn::after { content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0; background: rgba(255,255,255,0.2); border-radius: 50%; transform: translate(-50%,-50%); transition: width 0.5s, height 0.5s; }
+        .btn:active::after { width: 300px; height: 300px; }
+        .btn-primary { background: linear-gradient(135deg, #e94560, #c23152); color: #fff; box-shadow: 0 4px 20px rgba(233,69,96,0.35); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(233,69,96,0.5); }
+        .btn-ghost { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.08); }
+        .btn-ghost:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .btn-danger { background: rgba(229,62,62,0.1); color: #e53e3e; border: 1px solid rgba(229,62,62,0.15); }
+        .btn-danger:hover { background: rgba(229,62,62,0.2); }
+        .btn-sm { padding: 6px 14px; font-size: 12px; border-radius: 8px; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 30px; margin-bottom: 24px; backdrop-filter: blur(10px); animation: fadeSlideUp 0.6s ease backwards; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .card-header h2 { font-size: 18px; font-weight: 700; color: #fff; }
+        .table-wrap { overflow-x: auto; }
+        .filter-bar { display: flex; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+        .filter-bar input, .filter-bar select { padding: 11px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 13px; font-family: 'Inter', sans-serif; transition: all 0.3s; }
+        .filter-bar input:focus, .filter-bar select:focus { outline: none; border-color: rgba(233,69,96,0.5); box-shadow: 0 0 0 3px rgba(233,69,96,0.1); }
+        .filter-bar input { flex: 1; min-width: 200px; }
+        .filter-bar select option { background: #0a0a18; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px 18px; text-align: left; font-size: 13.5px; }
+        th { color: var(--text-dim); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1px solid var(--border); }
+        td { border-bottom: 1px solid rgba(255,255,255,0.03); color: rgba(255,255,255,0.65); }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+        .assign-name { font-weight: 700; color: #fff; }
+        .genre-tag { display: inline-block; background: rgba(102,126,234,0.12); color: #667eea; padding: 4px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+        .badge { padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block; }
+        .badge.active { background: rgba(56,161,105,0.12); color: #38a169; }
+        .badge.archived { background: rgba(255,255,255,0.05); color: var(--text-dim); }
+        .badge.overdue { background: rgba(233,69,96,0.12); color: #e94560; }
+        .desc-cell { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: rgba(255,255,255,0.4); }
+        .criteria-list { margin: 0; padding-left: 16px; }
+        .criteria-list li { font-size: 12px; color: rgba(255,255,255,0.45); margin-bottom: 3px; list-style-type: disc; }
+        .actions-cell { display: flex; gap: 6px; }
+        .empty-state { text-align: center; padding: 48px; color: var(--text-dim); font-size: 14px; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(12px); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: linear-gradient(145deg, #12121f, #0e0e1a); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; padding: 36px; width: 640px; max-width: 90%; max-height: 90vh; overflow-y: auto; box-shadow: 0 30px 80px rgba(0,0,0,0.6); animation: modalIn 0.35s cubic-bezier(0.4,0,0.2,1); }
+        @keyframes modalIn { from{opacity:0;transform:scale(0.95) translateY(10px)} to{opacity:1;transform:scale(1) translateY(0)} }
+        .modal h2 { margin-bottom: 24px; font-size: 22px; font-weight: 800; color: #fff; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 13px; color: rgba(255,255,255,0.5); }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 13px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 14px; font-family: 'Inter', sans-serif; transition: all 0.3s; }
+        .form-group textarea { min-height: 80px; resize: vertical; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: rgba(233,69,96,0.5); box-shadow: 0 0 0 3px rgba(233,69,96,0.1); }
+        .form-group select option { background: #0a0a18; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); }
+        .row-enter { animation: rowIn 0.4s ease backwards; }
+        @keyframes rowIn { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
+        .level-tag { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 10px; font-weight: 700; margin-left: 8px; }
+        .level-tag.beginner { background: rgba(56,161,105,0.12); color: #38a169; }
+        .level-tag.intermediate { background: rgba(246,173,85,0.12); color: #f6ad55; }
+        .level-tag.advanced { background: rgba(233,69,96,0.12); color: #e94560; }
+        .rubric-preview { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 12px; }
+        .rubric-preview h4 { color: #fff; font-size: 13px; margin-bottom: 10px; }
+        .rubric-criteria { display: flex; flex-direction: column; gap: 8px; }
+        .rubric-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(255,255,255,0.02); border-radius: 8px; font-size: 12px; }
+        .rubric-item .name { color: rgba(255,255,255,0.7); }
+        .rubric-item .points { color: var(--accent); font-weight: 700; }
+        @media (max-width: 900px) { .sidebar { position: static; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); } .sidebar nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; } .sidebar nav a { margin-bottom: 0; padding: 10px 14px; } .main { margin-left: 0; padding: 24px 16px; } .page-header { flex-direction: column; gap: 16px; } .form-row { grid-template-columns: 1fr; } }
+        @media (max-width: 560px) { .card { padding: 16px; } #bankList { grid-template-columns: 1fr !important; } .page-header h1 { font-size: 26px; } .actions-cell { flex-wrap: wrap; } }
+    </style>
 </head>
-<body data-role="teacher" data-page="teacher-assignment" data-resource="assignments">
+<body>
+    <div class="mesh-bg"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+    <div class="particles" id="particles"></div>
+    <div class="sidebar">
+        <div class="sidebar-brand"><div class="logo">🎨</div><div><h2>ArtClass</h2><span>Hệ thống dạy vẽ</span></div></div>
+        <nav>
+            <a href="teacher-dashboard.html"><span class="nav-icon">📊</span> Tổng quan</a>
+            <a href="teacher-theory-manage.html"><span class="nav-icon">📚</span> Bài giảng</a>
+            <a href="teacher-assignment.html" class="active"><span class="nav-icon">📝</span> Đề vẽ</a>
+            <a href="teacher-grading.html"><span class="nav-icon">✅</span> Chấm điểm</a>
+            <a href="teacher-class-analysis.html"><span class="nav-icon">📈</span> Phân tích</a>
+        </nav>
+    </div>
+    <div class="main">
+        <div class="page-header">
+            <div><h1>Giao đề vẽ</h1><p>Tạo và quản lý đề vẽ cho học sinh</p></div>
+            <button class="btn btn-primary" onclick="openModal()">✨ Tạo đề vẽ</button>
+        </div>
 
-  <main id="app-main">
-    <header class="page-head">
-      <p class="kicker">ArtCanvas · Giáo viên</p>
-      <h1 class="page-title">Ra bài tập</h1>
-      <p class="page-desc">
-        Xưởng đề bài: giao bài vẽ theo học phần và lớp, đặt yêu cầu bố cục — màu sắc —
-        phối cảnh cụ thể, hẹn ngày nộp và theo dõi số bài đã về.
-      </p>
-    </header>
+        <!-- Ngân hàng đề vẽ theo cấp độ -->
+        <div class="card" style="animation-delay: 0.15s;">
+            <div class="card-header"><h2>📚 Ngân hàng đề vẽ</h2><button class="btn btn-ghost btn-sm" onclick="loadFromBank()">📥 Chọn từ ngân hàng</button></div>
+            <div class="filter-bar">
+                <select id="bankLevel" onchange="renderBank()">
+                    <option value="">Tất cả cấp độ</option>
+                    <option value="beginner">Cơ bản</option><option value="intermediate">Trung bình</option><option value="advanced">Nâng cao</option>
+                </select>
+                <select id="bankGenre" onchange="renderBank()">
+                    <option value="">Tất cả thể loại</option>
+                    <option value="Phong cảnh">Phong cảnh</option><option value="Chân dung">Chân dung</option>
+                    <option value="Tĩnh vật">Tĩnh vật</option><option value="Trừu tượng">Trừu tượng</option>
+                    <option value="Minh họa">Minh họa</option>
+                </select>
+            </div>
+            <div id="bankList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;"></div>
+        </div>
 
-    <section id="api-status" class="api-status" aria-live="polite">
-      <div class="state-loading" data-state="loading">
-        <span class="spinner" aria-hidden="true"></span>
-        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
-      </div>
-      <div class="state-empty" data-state="empty" hidden>
-        <span class="state-icon" aria-hidden="true">◌</span>
-        <p class="state-title">Chưa có dữ liệu</p>
-        <p class="state-note">Chưa có bài tập nào được giao. Bấm "Ra bài mới" để mở đề đầu tiên.</p>
-      </div>
-      <div class="state-error" data-state="error" hidden>
-        <span class="state-icon" aria-hidden="true">✕</span>
-        <p class="state-title">Không tải được dữ liệu</p>
-        <p class="state-note" data-error-message></p>
-        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
-      </div>
-      <p class="api-ok" data-state="ok" hidden></p>
-    </section>
-
-    <section class="card frame-card scaffold-card">
-      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
-      <ul class="task-list">
-        <li>Danh sách bài tập dạng thẻ: tiêu đề, học phần, lớp, hạn nộp, thang điểm, số bài đã nộp / đã chấm.</li>
-        <li>Modal tạo / sửa bài: tiêu đề, yêu cầu, chọn <code>genreId</code>, lớp, <code>hanNop</code> (datetime-local), thang điểm.</li>
-        <li>Validate: hạn nộp phải sau hôm nay, tiêu đề và yêu cầu bắt buộc; <code>teacherId</code> lấy từ phiên.</li>
-        <li>Đếm bài nộp theo từng bài: <code>artworks?assignmentId=…</code> gom theo trạng thái.</li>
-        <li>Đóng bài (hết hạn / xong): chuyển <code>status: "archived"</code>, không xóa cứng.</li>
-        <li>Đủ 3 trạng thái Loading / Empty / Error cho danh sách bài tập.</li>
-      </ul>
-      <div class="data-chips">
-        <span class="chip">GET /assignments</span>
-        <span class="chip">GET /genres?status=active</span>
-        <span class="chip">GET /artworks?assignmentId=…</span>
-        <span class="chip">POST /assignments</span>
-        <span class="chip">PATCH /assignments/:id</span>
-      </div>
-      <p class="owner-line">
-        <span class="badge badge-vermilion">Phụ trách: Thành viên 2</span>
-        <span>Nhánh gợi ý: <code>feature/teacher-assignment</code></span>
-      </p>
-    </section>
-  </main>
-
-  <script src="js/api.js"></script>
-  <script src="js/layout.js"></script>
+        <div class="card">
+            <div class="filter-bar">
+                <input type="text" id="searchInput" placeholder="🔍 Tìm kiếm đề vẽ..." oninput="renderAssignments()">
+                <select id="filterGenre" onchange="renderAssignments()">
+                    <option value="">Tất cả thể loại</option>
+                    <option value="Phong cảnh">Phong cảnh</option><option value="Chân dung">Chân dung</option>
+                    <option value="Tĩnh vật">Tĩnh vật</option><option value="Trừu tượng">Trừu tượng</option>
+                    <option value="Minh họa">Minh họa</option>
+                </select>
+                <select id="filterStatus" onchange="renderAssignments()">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="active">Đang mở</option><option value="archived">Đã đóng</option>
+                </select>
+            </div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>ID</th><th>Tên đề vẽ</th><th>Thể loại</th><th>Mô tả</th><th>Tiêu chí chấm</th><th>Hạn nộp</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                <tbody id="assignmentsTable"></tbody>
+            </table></div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="assignmentModal">
+        <div class="modal">
+            <h2 id="modalTitle">Tạo đề vẽ mới</h2>
+            <form id="assignmentForm" onsubmit="saveAssignment(event)">
+                <input type="hidden" id="assignmentId">
+                <div class="form-group"><label>Tên đề vẽ *</label><input type="text" id="assignName" required placeholder="VD: Vẽ phong cảnh mùa xuân"></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Thể loại *</label><select id="assignGenre" required><option value="">-- Chọn --</option><option value="Phong cảnh">Phong cảnh</option><option value="Chân dung">Chân dung</option><option value="Tĩnh vật">Tĩnh vật</option><option value="Trừu tượng">Trừu tượng</option><option value="Minh họa">Minh họa</option></select></div>
+                    <div class="form-group"><label>Cấp độ *</label><select id="assignLevel" required><option value="beginner">Cơ bản</option><option value="intermediate">Trung bình</option><option value="advanced">Nâng cao</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Hạn nộp *</label><input type="date" id="assignDeadline" required></div>
+                    <div class="form-group"><label>Trạng thái</label><select id="assignStatus"><option value="active">Đang mở</option><option value="archived">Đã đóng</option></select></div>
+                </div>
+                <div class="form-group"><label>Mô tả yêu cầu *</label><textarea id="assignDescription" required placeholder="Mô tả chi tiết yêu cầu..."></textarea></div>
+                <div class="form-group"><label>Tiêu chí chấm (mỗi dòng một tiêu chí) *</label><textarea id="assignCriteria" required placeholder="Bố cục cân đối&#10;Màu sắc phong phú&#10;Phối cảnh chính xác"></textarea></div>
+                <div class="rubric-preview" id="rubricPreview" style="display:none;"><h4>📊 Preview Rubric</h4><div class="rubric-criteria" id="rubricCriteria"></div></div>
+                <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModal()">Hủy</button><button type="submit" class="btn btn-primary">💾 Lưu đề vẽ</button></div>
+            </form>
+        </div>
+    </div>
+    <script>
+        (function(){const c=document.getElementById('particles');for(let i=0;i<25;i++){const p=document.createElement('div');p.className='particle';p.style.left=Math.random()*100+'%';p.style.animationDuration=(8+Math.random()*15)+'s';p.style.animationDelay=(Math.random()*10)+'s';p.style.width=p.style.height=(2+Math.random()*3)+'px';p.style.background=['rgba(233,69,96,0.2)','rgba(246,173,85,0.2)','rgba(102,126,234,0.15)'][Math.floor(Math.random()*3)];c.appendChild(p);}})();
+        function escapeHtml(str) { return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+        function loadData(key, fb) { try { const d = localStorage.getItem(key); return d ? JSON.parse(d) : fb; } catch { return fb; } }
+        function initMockData() {
+            const defaultAssignments = [
+                { id: 1, name: 'Vẽ phong cảnh mùa xuân', genre: 'Phong cảnh', level: 'beginner', description: 'Vẽ tranh phong cảnh mùa xuân với hoa đào, cây cối xanh tươi. Kích thước A3.', criteria: ['Bố cục cân đối, có điểm nhấn', 'Màu sắc tươi sáng, hài hòa', 'Phối cảnh đúng tỷ lệ'], deadline: '2026-12-20', status: 'active' },
+                { id: 2, name: 'Chân dung tự họa', genre: 'Chân dung', level: 'intermediate', description: 'Vẽ chân dung tự họa bằng bút chì hoặc than chì.', criteria: ['Tỷ lệ khuôn mặt chính xác', 'Ánh sáng và bóng đổ tự nhiên', 'Biểu cảm rõ ràng'], deadline: '2026-12-25', status: 'active' },
+                { id: 3, name: 'Tĩnh vật hoa quả', genre: 'Tĩnh vật', level: 'beginner', description: 'Vẽ tĩnh vật gồm ít nhất 3 loại quả. Sử dụng màu nước.', criteria: ['Hình khối rõ ràng', 'Màu sắc chân thực', 'Bố cục hợp lý'], deadline: '2026-12-15', status: 'archived' },
+                { id: 4, name: 'Minh họa truyện cổ tích', genre: 'Minh họa', level: 'advanced', description: 'Chọn một đoạn truyện cổ tích và minh họa bằng kỹ thuật số.', criteria: ['Sáng tạo và độc đáo', 'Kể chuyện qua hình ảnh', 'Kỹ thuật hoàn thiện'], deadline: '2027-01-10', status: 'active' }
+            ];
+            if (!localStorage.getItem('assignments')) localStorage.setItem('assignments', JSON.stringify(defaultAssignments));
+            if (!localStorage.getItem('artworks')) localStorage.setItem('artworks', JSON.stringify([
+                { id: 1, studentId: 1, studentName: 'Nguyễn Văn An', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-18', status: 'graded', isFeatured: false, imageUrl: '' },
+                { id: 2, studentId: 2, studentName: 'Trần Thị Bình', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-19', status: 'graded', isFeatured: false, imageUrl: '' },
+                { id: 3, studentId: 3, studentName: 'Lê Minh Cường', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-20', status: 'pending', isFeatured: false, imageUrl: '' },
+                { id: 4, studentId: 4, studentName: 'Phạm Thu Dung', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-17', status: 'graded', isFeatured: true, imageUrl: '' },
+                { id: 5, studentId: 5, studentName: 'Hoàng Đức Em', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-21', status: 'graded', isFeatured: false, imageUrl: '' },
+                { id: 6, studentId: 1, studentName: 'Nguyễn Văn An', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-22', status: 'graded', isFeatured: false, imageUrl: '' },
+                { id: 7, studentId: 6, studentName: 'Vũ Thị Phương', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-16', status: 'graded', isFeatured: false, imageUrl: '' },
+                { id: 8, studentId: 2, studentName: 'Trần Thị Bình', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-23', status: 'pending', isFeatured: false, imageUrl: '' },
+                { id: 9, studentId: 3, studentName: 'Lê Minh Cường', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-14', status: 'graded', isFeatured: false, imageUrl: '' },
+                { id: 10, studentId: 4, studentName: 'Phạm Thu Dung', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-21', status: 'graded', isFeatured: true, imageUrl: '' },
+                { id: 11, studentId: 5, studentName: 'Hoàng Đức Em', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-19', status: 'graded', isFeatured: false, imageUrl: '' },
+                { id: 12, studentId: 6, studentName: 'Vũ Thị Phương', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-22', status: 'pending', isFeatured: false, imageUrl: '' }
+            ]));
+            if (!localStorage.getItem('reviews')) localStorage.setItem('reviews', JSON.stringify([
+                { id: 1, artworkId: 1, composition: 8, color: 7, perspective: 8, totalScore: 23, comment: 'Tốt', annotations: [] },
+                { id: 2, artworkId: 2, composition: 9, color: 8, perspective: 7, totalScore: 24, comment: 'Rất tốt', annotations: [] },
+                { id: 3, artworkId: 4, composition: 8, color: 9, perspective: 7, totalScore: 24, comment: 'Xuất sắc', annotations: [] },
+                { id: 4, artworkId: 5, composition: 6, color: 7, perspective: 6, totalScore: 19, comment: 'Khá', annotations: [] },
+                { id: 5, artworkId: 6, composition: 7, color: 8, perspective: 7, totalScore: 22, comment: 'Tốt', annotations: [] },
+                { id: 6, artworkId: 7, composition: 7, color: 7, perspective: 8, totalScore: 22, comment: 'Tốt', annotations: [] },
+                { id: 7, artworkId: 9, composition: 5, color: 6, perspective: 5, totalScore: 16, comment: 'Cần cải thiện', annotations: [] },
+                { id: 8, artworkId: 10, composition: 9, color: 9, perspective: 8, totalScore: 26, comment: 'Xuất sắc', annotations: [] },
+                { id: 9, artworkId: 11, composition: 7, color: 6, perspective: 7, totalScore: 20, comment: 'Khá', annotations: [] }
+            ]));
+            if (!localStorage.getItem('assignmentBank')) localStorage.setItem('assignmentBank', JSON.stringify([{ id: 'b1', name: 'Vẽ tĩnh vật đơn giản', genre: 'Tĩnh vật', level: 'beginner', description: 'Vẽ 2-3 vật thể cơ bản (ly, táo, sách) với ánh sáng từ một hướng.', criteria: ['Hình khối cơ bản', 'Ánh sáng và bóng đổ', 'Tỷ lệ tương đối'], estimatedTime: '2 giờ' },{ id: 'b2', name: 'Chân dung người thân', genre: 'Chân dung', level: 'intermediate', description: 'Vẽ chân dung một người thân trong gia đình, tập trung vào biểu cảm.', criteria: ['Tỷ lệ khuôn mặt', 'Biểu cảm tự nhiên', 'Kỹ thuật tô bóng'], estimatedTime: '3 giờ' },{ id: 'b3', name: 'Phong cảnh đô thị', genre: 'Phong cảnh', level: 'advanced', description: 'Vẽ một góc phố hoặc công trình kiến trúc với phối cảnh phức tạp.', criteria: ['Phối cảnh chính xác', 'Chi tiết kiến trúc', 'Không gian và chiều sâu'], estimatedTime: '5 giờ' },{ id: 'b4', name: 'Trừu tượng cảm xúc', genre: 'Trừu tượng', level: 'intermediate', description: 'Thể hiện một cảm xúc (vui, buồn, giận) qua màu sắc và hình khối trừu tượng.', criteria: ['Sử dụng màu biểu cảm', 'Bố cục động', 'Truyền tải cảm xúc'], estimatedTime: '2 giờ' }]));
+            const storedAssignments = loadData('assignments', []);
+            let migrated = false;
+            storedAssignments.forEach(a => {
+                if (a.description === undefined) { a.description = ''; migrated = true; }
+                if (!a.level) { a.level = 'intermediate'; migrated = true; }
+                if (!Array.isArray(a.criteria)) { a.criteria = []; migrated = true; }
+            });
+            if (migrated) localStorage.setItem('assignments', JSON.stringify(storedAssignments));
+        }
+        function renderBank() {
+            const bank = loadData('assignmentBank', []);
+            const level = document.getElementById('bankLevel').value;
+            const genre = document.getElementById('bankGenre').value;
+            const filtered = bank.filter(b => (!level || b.level === level) && (!genre || b.genre === genre));
+            const list = document.getElementById('bankList');
+            if (!filtered.length) { list.innerHTML = '<div class="empty-state">📭 Không có đề trong ngân hàng</div>'; return; }
+            list.innerHTML = filtered.map(b => `<div class="reference-card" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:14px;padding:16px;cursor:pointer;transition:all 0.3s;" data-bank-id="${escapeHtml(b.id)}" onclick="useBankItem(this.dataset.bankId)"><div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:8px;"><strong style="color:#fff;font-size:14px;">${escapeHtml(b.name)}</strong><span class="level-tag ${escapeHtml(b.level)}">${b.level === 'beginner' ? 'Cơ bản' : b.level === 'intermediate' ? 'Trung bình' : 'Nâng cao'}</span></div><div style="font-size:11px;color:var(--text-dim);margin-bottom:10px;">${escapeHtml(b.genre)} · ⏱️ ${escapeHtml(b.estimatedTime)}</div><div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:12px;">${escapeHtml(b.description)}</div><div style="font-size:11px;color:var(--accent);">📥 Nhấn để sử dụng</div></div>`).join('');
+        }
+        function useBankItem(bankId) {
+            const bank = loadData('assignmentBank', []);
+            const item = bank.find(b => b.id === bankId);
+            if (!item) return;
+            document.getElementById('assignName').value = item.name || '';
+            document.getElementById('assignGenre').value = item.genre || '';
+            document.getElementById('assignLevel').value = item.level || 'intermediate';
+            document.getElementById('assignDescription').value = item.description || '';
+            document.getElementById('assignCriteria').value = (item.criteria || []).join('\n');
+            document.getElementById('assignmentModal').classList.add('active');
+            document.getElementById('modalTitle').textContent = 'Tạo từ ngân hàng: ' + item.name;
+            updateRubricPreview();
+        }
+        function loadFromBank() { renderBank(); const bankEl = document.getElementById('bankList'); bankEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        function openModal(id) {
+            document.getElementById('assignmentForm').reset(); document.getElementById('assignmentId').value = '';
+            document.getElementById('rubricPreview').style.display = 'none';
+            if (id) { const a = loadData('assignments', []).find(x => x.id === id); if (a) { document.getElementById('modalTitle').textContent = 'Chỉnh sửa đề vẽ'; document.getElementById('assignmentId').value = a.id; document.getElementById('assignName').value = a.name || ''; document.getElementById('assignGenre').value = a.genre || ''; document.getElementById('assignLevel').value = a.level || 'intermediate'; document.getElementById('assignDescription').value = a.description || ''; document.getElementById('assignCriteria').value = (a.criteria || []).join('\n'); document.getElementById('assignDeadline').value = a.deadline || ''; document.getElementById('assignStatus').value = a.status || 'active'; updateRubricPreview(); } }
+            else document.getElementById('modalTitle').textContent = 'Tạo đề vẽ mới';
+            document.getElementById('assignmentModal').classList.add('active');
+        }
+        function closeModal() { document.getElementById('assignmentModal').classList.remove('active'); }
+        function updateRubricPreview() {
+            const criteria = document.getElementById('assignCriteria').value.trim().split('\n').filter(c => c.trim());
+            const preview = document.getElementById('rubricPreview');
+            const list = document.getElementById('rubricCriteria');
+            if (!criteria.length) { preview.style.display = 'none'; return; }
+            preview.style.display = 'block';
+            const basePoints = (30 / criteria.length).toFixed(1).replace(/\.0$/, '');
+            list.innerHTML = criteria.map((c, i) => `<div class="rubric-item"><span class="name">${i + 1}. ${escapeHtml(c.trim())}</span><span class="points">${basePoints} điểm</span></div>`).join('');
+        }
+        function saveAssignment(e) {
+            e.preventDefault(); const assignments = loadData('assignments', []); const id = document.getElementById('assignmentId').value;
+            const data = { name: document.getElementById('assignName').value.trim(), genre: document.getElementById('assignGenre').value, level: document.getElementById('assignLevel').value, description: document.getElementById('assignDescription').value.trim(), criteria: document.getElementById('assignCriteria').value.trim().split('\n').map(c => c.trim()).filter(Boolean), deadline: document.getElementById('assignDeadline').value, status: document.getElementById('assignStatus').value };
+            if (id) { const idx = assignments.findIndex(a => a.id === parseInt(id)); if (idx !== -1) assignments[idx] = { ...assignments[idx], ...data }; }
+            else { data.id = (assignments.reduce((m, a) => Math.max(m, a.id), 0) || 0) + 1; assignments.push(data); }
+            localStorage.setItem('assignments', JSON.stringify(assignments)); closeModal(); renderAssignments();
+        }
+        function archiveAssignment(id) { const ls = loadData('assignments', []); const a = ls.find(x => x.id === id); if (a) { a.status = a.status === 'archived' ? 'active' : 'archived'; localStorage.setItem('assignments', JSON.stringify(ls)); renderAssignments(); } }
+        function deleteAssignment(id) { if (!confirm('Xóa đề vẽ?')) return; localStorage.setItem('assignments', JSON.stringify(loadData('assignments', []).filter(a => a.id !== id))); renderAssignments(); }
+        function getStatusBadge(a) { const today = new Date().toISOString().split('T')[0]; if (a.status === 'archived') return '<span class="badge archived">Đã đóng</span>'; if (a.deadline < today) return '<span class="badge overdue">Quá hạn</span>'; return '<span class="badge active">Đang mở</span>'; }
+        function renderAssignments() {
+            const assignments = loadData('assignments', []); const s = document.getElementById('searchInput').value.toLowerCase(); const g = document.getElementById('filterGenre').value; const st = document.getElementById('filterStatus').value;
+            const filtered = assignments.filter(a => ((a.name || '').toLowerCase().includes(s) || (a.description || '').toLowerCase().includes(s)) && (!g || a.genre === g) && (!st || a.status === st));
+            const tbody = document.getElementById('assignmentsTable');
+            if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state">📭 Không có đề vẽ nào</div></td></tr>'; return; }
+            tbody.innerHTML = filtered.map((a, i) => {
+                const desc = a.description || '—';
+                const lvl = a.level || 'intermediate';
+                const lvlLabel = lvl === 'beginner' ? 'Cơ bản' : lvl === 'intermediate' ? 'Trung bình' : 'Nâng cao';
+                return `<tr class="row-enter" style="animation-delay:${i * 0.05}s"><td style="color:var(--text-dim);font-size:12px;">#${escapeHtml(a.id)}</td><td class="assign-name">${escapeHtml(a.name)}<span class="level-tag ${escapeHtml(lvl)}">${lvlLabel}</span></td><td><span class="genre-tag">${escapeHtml(a.genre)}</span></td><td class="desc-cell" title="${escapeHtml(desc)}">${escapeHtml(desc)}</td><td><ul class="criteria-list">${(a.criteria || []).map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul></td><td style="font-size:12.5px;color:rgba(255,255,255,0.5);">${escapeHtml(a.deadline || '—')}</td><td>${getStatusBadge(a)}</td><td><div class="actions-cell"><button class="btn btn-ghost btn-sm" onclick="openModal(${Number(a.id)})">Sửa</button><button class="btn btn-ghost btn-sm" onclick="archiveAssignment(${Number(a.id)})">${a.status === 'archived' ? 'Mở' : 'Đóng'}</button><button class="btn btn-danger btn-sm" onclick="deleteAssignment(${Number(a.id)})">Xóa</button></div></td></tr>`;
+            }).join('');
+        }
+        document.getElementById('assignmentModal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+        document.getElementById('assignCriteria').addEventListener('input', updateRubricPreview);
+        initMockData(); renderAssignments(); renderBank();
+    </script>
 </body>
 </html>

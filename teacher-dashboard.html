@@ -1,70 +1,214 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bảng điều khiển Giáo viên — ArtCanvas</title>
-  <meta name="description" content="Tổng quan công việc Giáo viên: bài chờ chấm, bài tập đang mở, tiến độ lớp và nhận xét gần đây.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/common.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tổng quan lớp học - Giáo viên</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --accent: #e94560; --accent2: #667eea; --accent3: #38a169; --accent4: #f6ad55; --bg: #06060f; --card: rgba(255,255,255,0.03); --border: rgba(255,255,255,0.06); --text: #e8e8f0; --text-dim: rgba(255,255,255,0.35); }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+        .mesh-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
+        .mesh-bg .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.1; animation: orbFloat 20s ease-in-out infinite; }
+        .mesh-bg .orb:nth-child(1) { width: 500px; height: 500px; background: #667eea; top: -150px; right: -100px; }
+        .mesh-bg .orb:nth-child(2) { width: 450px; height: 450px; background: #e94560; bottom: -100px; left: -80px; animation-delay: -7s; }
+        .mesh-bg .orb:nth-child(3) { width: 350px; height: 350px; background: #38a169; top: 40%; left: 50%; animation-delay: -14s; }
+        @keyframes orbFloat { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(50px,-30px) scale(1.08)} 66%{transform:translate(-20px,40px) scale(0.95)} }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .particle { position: absolute; border-radius: 50%; animation: particleFloat linear infinite; }
+        @keyframes particleFloat { 0%{transform:translateY(100vh) rotate(0deg);opacity:0} 10%{opacity:1} 90%{opacity:1} 100%{transform:translateY(-10vh) rotate(720deg);opacity:0} }
+        .sidebar { width: 250px; position: fixed; height: 100vh; z-index: 100; background: rgba(10,10,20,0.8); backdrop-filter: blur(20px); border-right: 1px solid var(--border); }
+        .sidebar-brand { padding: 28px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 14px; }
+        .sidebar-brand .logo { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #e94560, #c23152); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 20px rgba(233,69,96,0.4); }
+        .sidebar-brand h2 { font-size: 16px; font-weight: 800; color: #fff; }
+        .sidebar-brand span { font-size: 11px; color: var(--text-dim); }
+        .sidebar nav { padding: 20px 14px; }
+        .sidebar nav a { display: flex; align-items: center; gap: 14px; padding: 13px 18px; color: rgba(255,255,255,0.4); text-decoration: none; font-size: 13.5px; font-weight: 500; border-radius: 12px; transition: all 0.3s ease; margin-bottom: 3px; position: relative; overflow: hidden; }
+        .sidebar nav a::before { content: ''; position: absolute; left: 0; top: 0; width: 3px; height: 100%; background: var(--accent); transform: scaleY(0); transition: transform 0.3s; }
+        .sidebar nav a:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.8); }
+        .sidebar nav a:hover::before { transform: scaleY(1); }
+        .sidebar nav a.active { background: linear-gradient(135deg, rgba(233,69,96,0.12), rgba(233,69,96,0.03)); color: var(--accent); }
+        .sidebar nav a.active::before { transform: scaleY(1); }
+        .sidebar nav a .nav-icon { font-size: 18px; width: 24px; text-align: center; }
+        .main { margin-left: 250px; padding: 36px 44px; position: relative; z-index: 1; }
+        .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; animation: fadeSlideUp 0.6s ease; }
+        .page-header h1 { font-size: 32px; font-weight: 900; color: #fff; letter-spacing: -1px; }
+        .page-header p { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
+        @keyframes fadeSlideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+        .btn { padding: 12px 24px; border: none; border-radius: 12px; cursor: pointer; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s cubic-bezier(0.4,0,0.2,1); font-family: 'Inter', sans-serif; position: relative; overflow: hidden; }
+        .btn::after { content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0; background: rgba(255,255,255,0.2); border-radius: 50%; transform: translate(-50%,-50%); transition: width 0.5s, height 0.5s; }
+        .btn:active::after { width: 300px; height: 300px; }
+        .btn-primary { background: linear-gradient(135deg, #e94560, #c23152); color: #fff; box-shadow: 0 4px 20px rgba(233,69,96,0.35); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(233,69,96,0.5); }
+        .btn-ghost { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.08); }
+        .btn-ghost:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .btn-sm { padding: 6px 14px; font-size: 12px; border-radius: 8px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-bottom: 36px; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; position: relative; overflow: hidden; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); animation: fadeSlideUp 0.6s ease backwards; }
+        .stat-card:nth-child(1){animation-delay:0.1s} .stat-card:nth-child(2){animation-delay:0.2s} .stat-card:nth-child(3){animation-delay:0.3s} .stat-card:nth-child(4){animation-delay:0.4s}
+        .stat-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.12); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        .stat-card .glow { position: absolute; top: -30px; right: -30px; width: 100px; height: 100px; border-radius: 50%; filter: blur(40px); opacity: 0.15; transition: opacity 0.3s; }
+        .stat-card:hover .glow { opacity: 0.35; }
+        .stat-card:nth-child(1) .glow { background: #667eea; }
+        .stat-card:nth-child(2) .glow { background: #f6ad55; }
+        .stat-card:nth-child(3) .glow { background: #e94560; }
+        .stat-card:nth-child(4) .glow { background: #38a169; }
+        .stat-card .stat-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 18px; position: relative; z-index: 1; }
+        .stat-card:nth-child(1) .stat-icon { background: rgba(102,126,234,0.12); }
+        .stat-card:nth-child(2) .stat-icon { background: rgba(246,173,85,0.12); }
+        .stat-card:nth-child(3) .stat-icon { background: rgba(233,69,96,0.12); }
+        .stat-card:nth-child(4) .stat-icon { background: rgba(56,161,105,0.12); }
+        .stat-card .number { font-size: 40px; font-weight: 900; color: #fff; letter-spacing: -2px; position: relative; z-index: 1; }
+        .stat-card .label { font-size: 13px; color: var(--text-dim); margin-top: 6px; font-weight: 500; position: relative; z-index: 1; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 30px; margin-bottom: 24px; backdrop-filter: blur(10px); animation: fadeSlideUp 0.6s ease backwards; }
+        .card:nth-child(2) { animation-delay: 0.5s; }
+        .card:nth-child(3) { animation-delay: 0.6s; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+        .card-header h2 { font-size: 18px; font-weight: 700; color: #fff; }
+        .card-header .count { font-size: 12px; background: rgba(233,69,96,0.12); color: var(--accent); padding: 5px 12px; border-radius: 20px; font-weight: 700; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px 18px; text-align: left; font-size: 13.5px; }
+        th { color: var(--text-dim); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1px solid var(--border); }
+        td { border-bottom: 1px solid rgba(255,255,255,0.03); color: rgba(255,255,255,0.65); }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+        .badge { padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block; }
+        .badge.urgent { background: rgba(233,69,96,0.12); color: #e94560; }
+        .badge.pending { background: rgba(246,173,85,0.12); color: #f6ad55; }
+        .badge.done { background: rgba(56,161,105,0.12); color: #38a169; }
+        .student-name { font-weight: 700; color: #fff; }
+        .empty-state { text-align: center; padding: 48px; color: var(--text-dim); font-size: 14px; }
+        .announcement-item { padding: 16px; background: rgba(255,255,255,0.02); border-radius: 12px; margin-bottom: 12px; border-left: 3px solid var(--accent); }
+        .announcement-item .title { font-weight: 700; color: #fff; margin-bottom: 6px; }
+        .announcement-item .meta { font-size: 12px; color: var(--text-dim); margin-top: 8px; }
+        .announcement-item .content { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+        .table-wrap { overflow-x: auto; }
+        @media (max-width: 900px) { .sidebar { position: static; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); } .sidebar nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; } .sidebar nav a { margin-bottom: 0; padding: 10px 14px; } .main { margin-left: 0; padding: 24px 16px; } .page-header { flex-direction: column; gap: 16px; } .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 560px) { .stats-grid { grid-template-columns: 1fr; } .card { padding: 16px; } .page-header h1 { font-size: 26px; } .card-header { flex-wrap: wrap; gap: 12px; } }
+    </style>
 </head>
-<body data-role="teacher" data-page="teacher-dashboard" data-resource="assignments" data-query="teacherId=2">
+<body>
+    <div class="mesh-bg"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+    <div class="particles" id="particles"></div>
+    <div class="sidebar">
+        <div class="sidebar-brand"><div class="logo">🎨</div><div><h2>ArtClass</h2><span>Hệ thống dạy vẽ</span></div></div>
+        <nav>
+            <a href="teacher-dashboard.html" class="active"><span class="nav-icon">📊</span> Tổng quan</a>
+            <a href="teacher-theory-manage.html"><span class="nav-icon">📚</span> Bài giảng</a>
+            <a href="teacher-assignment.html"><span class="nav-icon">📝</span> Đề vẽ</a>
+            <a href="teacher-grading.html"><span class="nav-icon">✅</span> Chấm điểm</a>
+            <a href="teacher-class-analysis.html"><span class="nav-icon">📈</span> Phân tích</a>
+        </nav>
+    </div>
+    <div class="main">
+        <div class="page-header">
+            <div><h1>Tổng quan lớp học</h1><p>Theo dõi hoạt động và tiến độ chấm bài</p></div>
+            <a href="teacher-grading.html" class="btn btn-primary">✨ Đi chấm điểm</a>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="glow"></div><div class="stat-icon">📋</div><div class="number" id="totalAssignments">0</div><div class="label">Đề vẽ đang mở</div></div>
+            <div class="stat-card"><div class="glow"></div><div class="stat-icon">⏳</div><div class="number" id="pendingSubmissions">0</div><div class="label">Bài chờ chấm</div></div>
+            <div class="stat-card"><div class="glow"></div><div class="stat-icon">🔥</div><div class="number" id="urgentGrading">0</div><div class="label">Cần chấm gấp</div></div>
+            <div class="stat-card"><div class="glow"></div><div class="stat-icon">✨</div><div class="number" id="gradedCount">0</div><div class="label">Đã chấm xong</div></div>
+        </div>
 
-  <main id="app-main">
-    <header class="page-head">
-      <p class="kicker">ArtCanvas · Giáo viên</p>
-      <h1 class="page-title">Bảng điều khiển</h1>
-      <p class="page-desc">
-        Bàn làm việc của giáo viên mỗi sáng: bao nhiêu bài đang chờ chấm, bài tập nào
-        sắp hết hạn, lớp nào cần nhắc nhở — tất cả trong một trang báo.
-      </p>
-    </header>
+        <!-- Bảng tin thông báo -->
+        <div class="card">
+            <div class="card-header"><h2>📢 Bảng tin thông báo</h2><button class="btn btn-ghost btn-sm" onclick="addAnnouncement()">+ Thêm thông báo</button></div>
+            <div id="announcementsList"></div>
+        </div>
 
-    <section id="api-status" class="api-status" aria-live="polite">
-      <div class="state-loading" data-state="loading">
-        <span class="spinner" aria-hidden="true"></span>
-        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
-      </div>
-      <div class="state-empty" data-state="empty" hidden>
-        <span class="state-icon" aria-hidden="true">◌</span>
-        <p class="state-title">Chưa có dữ liệu</p>
-        <p class="state-note">Chưa có bài tập nào của giáo viên này. Tạo bài đầu tiên trong trang Ra bài tập.</p>
-      </div>
-      <div class="state-error" data-state="error" hidden>
-        <span class="state-icon" aria-hidden="true">✕</span>
-        <p class="state-title">Không tải được dữ liệu</p>
-        <p class="state-note" data-error-message></p>
-        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
-      </div>
-      <p class="api-ok" data-state="ok" hidden></p>
-    </section>
-
-    <section class="card frame-card scaffold-card">
-      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
-      <ul class="task-list">
-        <li>Thẻ số liệu: bài chờ chấm (<code>artworks?status=submitted</code> theo bài của giáo viên), bài tập đang mở, học sinh đang học.</li>
-        <li>Hàng đợi chấm bài: 5 bản nộp mới nhất, nút dẫn thẳng tới <code>teacher-grading.html?artworkId=…</code>.</li>
-        <li>Bài tập sắp đến hạn nộp (so <code>hanNop</code> với hôm nay), badge cảnh báo màu hổ phách.</li>
-        <li>Nhận xét gần đây của chính giáo viên (<code>reviews?teacherId=…</code> từ phiên đăng nhập).</li>
-        <li>Lối tắt hành động: Ra bài tập mới, Soạn lý thuyết, Xem phân tích lớp.</li>
-        <li>Đủ 3 trạng thái Loading / Empty / Error cho từng khối.</li>
-      </ul>
-      <div class="data-chips">
-        <span class="chip">GET /assignments?teacherId=…</span>
-        <span class="chip">GET /artworks?status=submitted</span>
-        <span class="chip">GET /reviews?teacherId=…</span>
-        <span class="chip">GET /users?role=student</span>
-      </div>
-      <p class="owner-line">
-        <span class="badge badge-vermilion">Phụ trách: Thành viên 2</span>
-        <span>Nhánh gợi ý: <code>feature/teacher-dashboard</code></span>
-      </p>
-    </section>
-  </main>
-
-  <script src="js/api.js"></script>
-  <script src="js/layout.js"></script>
+        <div class="card">
+            <div class="card-header"><h2>🔥 Bài cần chấm gấp</h2><span class="count" id="urgentCount">0 bài</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Học sinh</th><th>Đề vẽ</th><th>Ngày nộp</th><th>Chờ</th><th></th></tr></thead><tbody id="urgentTable"></tbody></table></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><h2>🕐 Hoạt động gần đây</h2></div>
+            <div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Học sinh</th><th>Sự kiện</th></tr></thead><tbody id="activityTable"></tbody></table></div>
+        </div>
+    </div>
+    <script>
+        (function(){const c=document.getElementById('particles');for(let i=0;i<30;i++){const p=document.createElement('div');p.className='particle';p.style.left=Math.random()*100+'%';p.style.animationDuration=(8+Math.random()*15)+'s';p.style.animationDelay=(Math.random()*10)+'s';p.style.width=p.style.height=(2+Math.random()*3)+'px';p.style.background=['rgba(233,69,96,0.25)','rgba(102,126,234,0.25)','rgba(56,161,105,0.2)'][Math.floor(Math.random()*3)];c.appendChild(p);}})();
+        function escapeHtml(str) { return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+        function animateCounter(el, target) { let current = 0; const step = Math.max(1, Math.ceil(target / 30)); const timer = setInterval(() => { current += step; if (current >= target) { current = target; clearInterval(timer); } el.textContent = current; }, 40); }
+        function loadData(key, fallback) { try { const d = localStorage.getItem(key); return d ? JSON.parse(d) : fallback; } catch { return fallback; } }
+        function initMockData() {
+            if (!localStorage.getItem('assignments')) localStorage.setItem('assignments', JSON.stringify([
+                { id: 1, name: 'Vẽ phong cảnh mùa xuân', genre: 'Phong cảnh', level: 'beginner', description: 'Vẽ tranh phong cảnh mùa xuân với hoa đào, cây cối xanh tươi. Kích thước A3.', criteria: ['Bố cục cân đối, có điểm nhấn', 'Màu sắc tươi sáng, hài hòa', 'Phối cảnh đúng tỷ lệ'], deadline: '2026-12-20', status: 'active' },
+                { id: 2, name: 'Chân dung tự họa', genre: 'Chân dung', level: 'intermediate', description: 'Vẽ chân dung tự họa bằng bút chì hoặc than chì.', criteria: ['Tỷ lệ khuôn mặt chính xác', 'Ánh sáng và bóng đổ tự nhiên', 'Biểu cảm rõ ràng'], deadline: '2026-12-25', status: 'active' },
+                { id: 3, name: 'Tĩnh vật hoa quả', genre: 'Tĩnh vật', level: 'beginner', description: 'Vẽ tĩnh vật gồm ít nhất 3 loại quả. Sử dụng màu nước.', criteria: ['Hình khối rõ ràng', 'Màu sắc chân thực', 'Bố cục hợp lý'], deadline: '2026-12-15', status: 'archived' },
+                { id: 4, name: 'Minh họa truyện cổ tích', genre: 'Minh họa', level: 'advanced', description: 'Chọn một đoạn truyện cổ tích và minh họa bằng kỹ thuật số.', criteria: ['Sáng tạo và độc đáo', 'Kể chuyện qua hình ảnh', 'Kỹ thuật hoàn thiện'], deadline: '2027-01-10', status: 'active' }
+            ]));
+            if (!localStorage.getItem('artworks')) localStorage.setItem('artworks', JSON.stringify([
+                { id: 1, studentId: 1, studentName: 'Nguyễn Văn An', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-18', status: 'graded', isFeatured: false, imageUrl: '' },
+                { id: 2, studentId: 2, studentName: 'Trần Thị Bình', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-19', status: 'graded', isFeatured: false, imageUrl: '' },
+                { id: 3, studentId: 3, studentName: 'Lê Minh Cường', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-20', status: 'pending', isFeatured: false, imageUrl: '' },
+                { id: 4, studentId: 4, studentName: 'Phạm Thu Dung', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-17', status: 'graded', isFeatured: true, imageUrl: '' },
+                { id: 5, studentId: 5, studentName: 'Hoàng Đức Em', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-21', status: 'graded', isFeatured: false, imageUrl: '' },
+                { id: 6, studentId: 1, studentName: 'Nguyễn Văn An', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-22', status: 'graded', isFeatured: false, imageUrl: '' },
+                { id: 7, studentId: 6, studentName: 'Vũ Thị Phương', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-16', status: 'graded', isFeatured: false, imageUrl: '' },
+                { id: 8, studentId: 2, studentName: 'Trần Thị Bình', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-23', status: 'pending', isFeatured: false, imageUrl: '' },
+                { id: 9, studentId: 3, studentName: 'Lê Minh Cường', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-14', status: 'graded', isFeatured: false, imageUrl: '' },
+                { id: 10, studentId: 4, studentName: 'Phạm Thu Dung', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-21', status: 'graded', isFeatured: true, imageUrl: '' },
+                { id: 11, studentId: 5, studentName: 'Hoàng Đức Em', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-19', status: 'graded', isFeatured: false, imageUrl: '' },
+                { id: 12, studentId: 6, studentName: 'Vũ Thị Phương', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-22', status: 'pending', isFeatured: false, imageUrl: '' }
+            ]));
+            if (!localStorage.getItem('reviews')) localStorage.setItem('reviews', JSON.stringify([
+                { id: 1, artworkId: 1, composition: 8, color: 7, perspective: 8, totalScore: 23, comment: 'Tốt', annotations: [] },
+                { id: 2, artworkId: 2, composition: 9, color: 8, perspective: 7, totalScore: 24, comment: 'Rất tốt', annotations: [] },
+                { id: 3, artworkId: 4, composition: 8, color: 9, perspective: 7, totalScore: 24, comment: 'Xuất sắc', annotations: [] },
+                { id: 4, artworkId: 5, composition: 6, color: 7, perspective: 6, totalScore: 19, comment: 'Khá', annotations: [] },
+                { id: 5, artworkId: 6, composition: 7, color: 8, perspective: 7, totalScore: 22, comment: 'Tốt', annotations: [] },
+                { id: 6, artworkId: 7, composition: 7, color: 7, perspective: 8, totalScore: 22, comment: 'Tốt', annotations: [] },
+                { id: 7, artworkId: 9, composition: 5, color: 6, perspective: 5, totalScore: 16, comment: 'Cần cải thiện', annotations: [] },
+                { id: 8, artworkId: 10, composition: 9, color: 9, perspective: 8, totalScore: 26, comment: 'Xuất sắc', annotations: [] },
+                { id: 9, artworkId: 11, composition: 7, color: 6, perspective: 7, totalScore: 20, comment: 'Khá', annotations: [] }
+            ]));
+            if (!localStorage.getItem('announcements')) localStorage.setItem('announcements', JSON.stringify([{ id: 1, title: 'Hạn nộp bài phong cảnh', content: 'Nhắc nhở học sinh nộp bài vẽ phong cảnh mùa xuân trước 20/12.', createdAt: '2026-12-15', type: 'deadline' },{ id: 2, title: 'Triển lãm tiêu biểu tháng 12', content: 'Các bài được chọn vào triển lãm sẽ được trưng bày tại phòng A201.', createdAt: '2026-12-18', type: 'exhibition' }]));
+        }
+        function daysSince(dateStr) {
+            const parts = String(dateStr || '').split('-').map(Number);
+            if (parts.length !== 3 || parts.some(Number.isNaN)) return 0;
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const target = new Date(parts[0], parts[1] - 1, parts[2]);
+            return Math.max(0, Math.floor((today - target) / (1000 * 60 * 60 * 24)));
+        }
+        function renderAnnouncements() {
+            const announcements = loadData('announcements', []);
+            const list = document.getElementById('announcementsList');
+            if (!announcements.length) { list.innerHTML = '<div class="empty-state">📭 Chưa có thông báo nào</div>'; return; }
+            list.innerHTML = [...announcements].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).map(a => `<div class="announcement-item"><div class="title">${escapeHtml(a.title)}</div><div class="content">${escapeHtml(a.content)}</div><div class="meta">${escapeHtml(a.createdAt)} · ${a.type === 'deadline' ? '📅 Hạn nộp' : a.type === 'exhibition' ? '🎨 Triển lãm' : '📢 Thông báo'}</div></div>`).join('');
+        }
+        function addAnnouncement() {
+            const title = prompt('Tiêu đề thông báo:');
+            if (!title) return;
+            const content = prompt('Nội dung:');
+            if (!content) return;
+            const type = prompt('Loại (deadline/exhibition/general):', 'general') || 'general';
+            const announcements = loadData('announcements', []);
+            announcements.unshift({ id: Date.now(), title, content, createdAt: new Date().toISOString().split('T')[0], type });
+            localStorage.setItem('announcements', JSON.stringify(announcements));
+            renderAnnouncements();
+        }
+        function renderDashboard() {
+            const assignments = loadData('assignments', []); const artworks = loadData('artworks', []);
+            const activeAssignments = assignments.filter(a => a.status === 'active');
+            const pendingArtworks = artworks.filter(a => a.status === 'pending');
+            const gradedArtworks = artworks.filter(a => a.status === 'graded');
+            const urgentArtworks = pendingArtworks.filter(a => daysSince(a.submittedAt) >= 3);
+            animateCounter(document.getElementById('totalAssignments'), activeAssignments.length);
+            animateCounter(document.getElementById('pendingSubmissions'), pendingArtworks.length);
+            animateCounter(document.getElementById('urgentGrading'), urgentArtworks.length);
+            animateCounter(document.getElementById('gradedCount'), gradedArtworks.length);
+            document.getElementById('urgentCount').textContent = urgentArtworks.length + ' bài';
+            const urgentTable = document.getElementById('urgentTable');
+            if (!urgentArtworks.length) { urgentTable.innerHTML = '<tr><td colspan="5"><div class="empty-state">🎉 Không có bài cần chấm gấp</div></td></tr>'; }
+            else { urgentTable.innerHTML = urgentArtworks.map(a => { const days = daysSince(a.submittedAt); return `<tr><td class="student-name">${escapeHtml(a.studentName)}</td><td>${escapeHtml(a.assignmentName)}</td><td>${escapeHtml(a.submittedAt)}</td><td><span class="badge urgent">${days} ngày</span></td><td><a href="teacher-grading.html" class="btn btn-ghost" style="padding:7px 16px;font-size:12px;">Chấm ngay →</a></td></tr>`; }).join(''); }
+            const allArtworks = [...artworks].sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt)).slice(0, 5);
+            document.getElementById('activityTable').innerHTML = allArtworks.map(a => { const event = a.status === 'graded' ? '✅ Đã chấm điểm' : '📤 Nộp bài mới'; return `<tr><td style="color:var(--text-dim);">${escapeHtml(a.submittedAt)}</td><td class="student-name">${escapeHtml(a.studentName)}</td><td>${event} — ${escapeHtml(a.assignmentName)}</td></tr>`; }).join('');
+        }
+        initMockData(); renderDashboard(); renderAnnouncements();
+    </script>
 </body>
 </html>
