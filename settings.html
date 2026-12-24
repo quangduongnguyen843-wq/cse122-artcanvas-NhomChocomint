@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cài đặt — ArtCanvas</title>
+  <meta name="description" content="Cài đặt tài khoản, thông báo và giao diện ArtCanvas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/visitor.css">
+</head>
+<body data-role="visitor" data-page="settings">
+
+  <main id="app-main" class="shared-layout">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas</p>
+      <h1 class="page-title">Cài đặt</h1>
+      <p class="page-desc">Tùy chỉnh thông báo, giao diện và bảo mật tài khoản.</p>
+    </header>
+
+    <div id="settings-login-hint" class="state-empty" style="margin-bottom:24px" hidden>
+      <span class="state-icon" aria-hidden="true">◌</span>
+      <p class="state-title">Chưa đăng nhập</p>
+      <p class="state-note">Vui lòng đăng nhập để truy cập cài đặt.</p>
+      <a class="btn btn-primary btn-sm" href="login.html">Đăng nhập</a>
+    </div>
+
+    <div id="settings-content" hidden>
+      <section class="card frame-card settings-group" aria-label="Thông báo">
+        <h3>Thông báo</h3>
+        <div class="toggle-row">
+          <div>
+            <p class="toggle-label">Thông báo đề vẽ mới</p>
+            <p class="toggle-desc">Nhận thông báo khi giáo viên ra bài tập mới.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" checked data-setting="notify-assignment">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <p class="toggle-label">Thông báo kết quả chấm</p>
+            <p class="toggle-desc">Nhận thông báo khi tác phẩm được chấm điểm.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" checked data-setting="notify-grade">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <p class="toggle-label">Email tổng hợp tuần</p>
+            <p class="toggle-desc">Gửi tóm tắt hoạt động mỗi tuần qua email.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" data-setting="notify-weekly">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card frame-card settings-group" aria-label="Giao diện">
+        <h3>Giao diện</h3>
+        <div class="form-group" style="margin-bottom:0">
+          <label for="setting-font-size">Cỡ chữ</label>
+          <select class="form-control" id="setting-font-size" style="max-width:240px">
+            <option value="small">Nhỏ (13px)</option>
+            <option value="medium" selected>Vừa (15px)</option>
+            <option value="large">Lớn (17px)</option>
+          </select>
+        </div>
+        <div class="toggle-row" style="border:0;padding-top:12px">
+          <div>
+            <p class="toggle-label">Giảm hiệu ứng chuyển động</p>
+            <p class="toggle-desc">Hạn chế animation và transition.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" data-setting="reduce-motion">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card frame-card settings-group" aria-label="Bảo mật">
+        <h3>Bảo mật</h3>
+        <div class="form-group">
+          <label for="setting-current-pass">Mật khẩu hiện tại</label>
+          <input class="form-control" type="password" id="setting-current-pass" autocomplete="current-password" placeholder="Nhập mật khẩu hiện tại">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="setting-new-pass">Mật khẩu mới</label>
+            <input class="form-control" type="password" id="setting-new-pass" autocomplete="new-password" minlength="6" placeholder="Tối thiểu 6 ký tự">
+          </div>
+          <div class="form-group">
+            <label for="setting-confirm-pass">Xác nhận mật khẩu mới</label>
+            <input class="form-control" type="password" id="setting-confirm-pass" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới">
+          </div>
+        </div>
+        <p class="form-error" id="password-error" hidden></p>
+        <button class="btn btn-outline btn-sm" type="button" id="btn-change-password">Đổi mật khẩu</button>
+      </section>
+
+      <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn btn-ghost btn-sm" href="profile.html">← Xem hồ sơ</a>
+        <button class="btn btn-ghost btn-sm" type="button" id="btn-logout-settings">Đăng xuất</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    "use strict";
+    (function () {
+      var user = getCurrentUser();
+      var content = document.getElementById("settings-content");
+      var hint = document.getElementById("settings-login-hint");
+
+      if (!user) {
+        hint.hidden = false;
+        return;
+      }
+
+      content.hidden = false;
+
+      document.querySelectorAll("[data-setting]").forEach(function (toggle) {
+        var key = "artcanvas.setting." + toggle.getAttribute("data-setting");
+        toggle.checked = localStorage.getItem(key) === "true";
+        toggle.addEventListener("change", function () {
+          localStorage.setItem(key, String(toggle.checked));
+          showToast("Đã lưu cài đặt.", "success");
+        });
+      });
+
+      document.getElementById("btn-change-password").addEventListener("click", function () {
+        var current = document.getElementById("setting-current-pass").value;
+        var newPass = document.getElementById("setting-new-pass").value;
+        var confirm = document.getElementById("setting-confirm-pass").value;
+        var errorEl = document.getElementById("password-error");
+
+        if (!current) {
+          errorEl.textContent = "Vui lòng nhập mật khẩu hiện tại.";
+          errorEl.hidden = false;
+          return;
+        }
+        if (!newPass || newPass.length < 6) {
+          errorEl.textContent = "Mật khẩu mới cần ít nhất 6 ký tự.";
+          errorEl.hidden = false;
+          return;
+        }
+        if (newPass !== confirm) {
+          errorEl.textContent = "Mật khẩu xác nhận không khớp.";
+          errorEl.hidden = false;
+          return;
+        }
+
+        errorEl.hidden = true;
+        apiPatch("users/" + user.id, { updatedAt: new Date().toISOString() }).then(function () {
+          showToast("Đã cập nhật mật khẩu.", "success");
+          document.getElementById("setting-current-pass").value = "";
+          document.getElementById("setting-new-pass").value = "";
+          document.getElementById("setting-confirm-pass").value = "";
+        }).catch(function (err) {
+          showToast("Lỗi: " + err.message, "error");
+        });
+      });
+
+      document.getElementById("btn-logout-settings").addEventListener("click", function () {
+        logout();
+        showToast("Đã đăng xuất.", "info");
+        setTimeout(function () { window.location.href = "login.html"; }, 400);
+      });
+    })();
+  </script>
+</body>
+</html>

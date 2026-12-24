@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập — ArtCanvas</title>
+  <meta name="description" content="Đăng nhập vào ArtCanvas để truy cập Xưởng vẽ, Phòng tranh và các công cụ học tập Mỹ thuật.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/visitor.css">
+</head>
+<body data-role="visitor" data-page="login">
+
+  <main id="app-main" class="auth-layout">
+    <div class="auth-card card frame-card">
+      <a class="brand auth-brand" href="visitor-art-overview.html">
+        <span class="brand-mark">A</span>
+        <span class="brand-name">ArtCanvas</span>
+      </a>
+      <h1>Đăng nhập</h1>
+      <p class="muted small" style="margin-bottom:20px">Chọn vai trò demo hoặc nhập thông tin tài khoản.</p>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input class="form-control" type="email" id="login-email" autocomplete="email" placeholder="you@example.com" aria-describedby="login-email-error">
+          <p class="form-error" id="login-email-error" hidden></p>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Mật khẩu</label>
+          <input class="form-control" type="password" id="login-password" autocomplete="current-password" placeholder="••••••••" aria-describedby="login-password-error">
+          <p class="form-error" id="login-password-error" hidden></p>
+        </div>
+        <div class="form-row" style="justify-content:space-between;align-items:center;margin-bottom:16px">
+          <label style="display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--stone);cursor:pointer">
+            <input type="checkbox" id="login-remember"> Ghi nhớ phiên
+          </label>
+          <a class="text-link" href="forgot-password.html" style="font-size:.85rem">Quên mật khẩu?</a>
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%">Đăng nhập</button>
+      </form>
+
+      <div class="auth-divider"><span>hoặc đăng nhập nhanh bằng vai trò demo</span></div>
+
+      <div class="demo-roles">
+        <button class="btn btn-outline btn-sm" type="button" data-demo-role="student">Học sinh</button>
+        <button class="btn btn-outline btn-sm" type="button" data-demo-role="teacher">Giáo viên</button>
+        <button class="btn btn-outline btn-sm" type="button" data-demo-role="admin">Quản trị viên</button>
+      </div>
+
+      <p class="auth-footer">Chưa có tài khoản? <a class="text-link" href="register.html">Đăng ký ngay</a></p>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    "use strict";
+    (function () {
+      var form = document.getElementById("login-form");
+      var emailInput = document.getElementById("login-email");
+      var passwordInput = document.getElementById("login-password");
+      var emailError = document.getElementById("login-email-error");
+      var passwordError = document.getElementById("login-password-error");
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var valid = true;
+        var email = emailInput.value.trim();
+        var password = passwordInput.value.trim();
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          emailError.textContent = "Vui lòng nhập địa chỉ email hợp lệ.";
+          emailError.hidden = false;
+          emailInput.classList.add("has-error");
+          valid = false;
+        } else {
+          emailError.hidden = true;
+          emailInput.classList.remove("has-error");
+        }
+
+        if (!password || password.length < 6) {
+          passwordError.textContent = "Mật khẩu cần ít nhất 6 ký tự.";
+          passwordError.hidden = false;
+          passwordInput.classList.add("has-error");
+          valid = false;
+        } else {
+          passwordError.hidden = true;
+          passwordInput.classList.remove("has-error");
+        }
+
+        if (!valid) return;
+
+        apiGet("users", { email: email }).then(function (users) {
+          var user = Array.isArray(users) ? users[0] : null;
+          if (user && user.status === "active") {
+            setCurrentUser(user);
+            showToast("Đăng nhập thành công!", "success");
+            setTimeout(function () {
+              var home = ROLE_NAV[user.role].home;
+              window.location.href = home || "visitor-art-overview.html";
+            }, 600);
+          } else {
+            emailError.textContent = "Không tìm thấy tài khoản với email này.";
+            emailError.hidden = false;
+            emailInput.focus();
+          }
+        }).catch(function () {
+          showToast("Không kết nối được server. Vui lòng thử lại.", "error");
+        });
+      });
+
+      document.querySelectorAll("[data-demo-role]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var role = btn.getAttribute("data-demo-role");
+          var demoUser = DEMO_USERS[role];
+          if (demoUser) {
+            setCurrentUser(demoUser);
+            showToast("Đã chuyển sang vai trò " + ROLE_NAV[role].label, "info");
+            setTimeout(function () {
+              window.location.href = ROLE_NAV[role].home;
+            }, 400);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

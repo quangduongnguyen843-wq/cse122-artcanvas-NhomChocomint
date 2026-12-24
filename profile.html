@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hồ sơ — ArtCanvas</title>
+  <meta name="description" content="Xem và chỉnh sửa thông tin hồ sơ cá nhân trên ArtCanvas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/visitor.css">
+</head>
+<body data-role="visitor" data-page="profile">
+
+  <main id="app-main" class="shared-layout">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas</p>
+      <h1 class="page-title">Hồ sơ cá nhân</h1>
+      <p class="page-desc">Thông tin tài khoản và vai trò của bạn trên ArtCanvas.</p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang tải hồ sơ…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa đăng nhập</p>
+        <p class="state-note">Vui lòng đăng nhập để xem hồ sơ.</p>
+        <a class="btn btn-primary btn-sm" href="login.html">Đăng nhập</a>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được hồ sơ</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <div id="profile-content" hidden>
+      <div class="card frame-card profile-card" style="margin-bottom:24px">
+        <div class="profile-avatar" id="profile-avatar-initial">?</div>
+        <div class="profile-info">
+          <h2 id="profile-name">—</h2>
+          <p id="profile-email">—</p>
+          <p style="margin-top:6px"><span class="badge badge-indigo" id="profile-role">—</span></p>
+        </div>
+      </div>
+
+      <div class="card frame-card">
+        <h3 class="card-title">Chi tiết tài khoản</h3>
+        <div class="table-wrap" style="border:0;box-shadow:none">
+          <table class="table-editorial" style="min-width:0">
+            <tbody>
+              <tr><th scope="row" style="width:140px">Họ tên</th><td id="detail-name">—</td></tr>
+              <tr><th scope="row">Email</th><td id="detail-email">—</td></tr>
+              <tr><th scope="row">Vai trò</th><td id="detail-role">—</td></tr>
+              <tr><th scope="row">Lớp / Chuyên môn</th><td id="detail-extra">—</td></tr>
+              <tr><th scope="row">Ngày tạo</th><td id="detail-created">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-outline btn-sm" href="settings.html">Cài đặt</a>
+          <button class="btn btn-ghost btn-sm" type="button" id="btn-logout">Đăng xuất</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    "use strict";
+    (function () {
+      var user = getCurrentUser();
+      var content = document.getElementById("profile-content");
+      var emptyPane = document.querySelector('[data-state="empty"]');
+      var loadingPane = document.querySelector('[data-state="loading"]');
+      var errorPane = document.querySelector('[data-state="error"]');
+      var okPane = document.querySelector('[data-state="ok"]');
+
+      function showPane(name) {
+        [loadingPane, emptyPane, errorPane, okPane].forEach(function (p) {
+          if (p) p.hidden = true;
+        });
+        var target = { loading: loadingPane, empty: emptyPane, error: errorPane, ok: okPane }[name];
+        if (target) target.hidden = false;
+      }
+
+      if (!user) {
+        showPane("empty");
+        return;
+      }
+
+      apiGet("users/" + user.id).then(function (fetched) {
+        var data = fetched || user;
+        renderProfile(data);
+        showPane("ok");
+        content.hidden = false;
+      }).catch(function (err) {
+        var msg = document.querySelector("[data-error-message]");
+        if (msg) msg.textContent = err.message;
+        showPane("error");
+      });
+
+      function renderProfile(u) {
+        var roleLabels = { student: "Học sinh", teacher: "Giáo viên", admin: "Quản trị viên" };
+        document.getElementById("profile-avatar-initial").textContent = (u.hoTen || "?").trim().split(/\s+/).pop().charAt(0).toUpperCase();
+        document.getElementById("profile-name").textContent = u.hoTen || "—";
+        document.getElementById("profile-email").textContent = u.email || "—";
+        document.getElementById("profile-role").textContent = roleLabels[u.role] || u.role || "—";
+        document.getElementById("detail-name").textContent = u.hoTen || "—";
+        document.getElementById("detail-email").textContent = u.email || "—";
+        document.getElementById("detail-role").textContent = roleLabels[u.role] || u.role || "—";
+        document.getElementById("detail-extra").textContent = u.lop || u.chuyenMon || u.chucVu || "—";
+        document.getElementById("detail-created").textContent = u.createdAt
+          ? new Date(u.createdAt).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" })
+          : "—";
+      }
+
+      document.getElementById("btn-logout").addEventListener("click", function () {
+        logout();
+        showToast("Đã đăng xuất.", "info");
+        setTimeout(function () { window.location.href = "login.html"; }, 400);
+      });
+    })();
+  </script>
+</body>
+</html>

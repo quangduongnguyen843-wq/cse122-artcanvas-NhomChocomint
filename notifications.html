@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thông báo — ArtCanvas</title>
+  <meta name="description" content="Xem thông báo về bài tập, kết quả chấm và hoạt động trên ArtCanvas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/visitor.css">
+</head>
+<body data-role="visitor" data-page="notifications">
+
+  <main id="app-main" class="shared-layout">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas</p>
+      <h1 class="page-title">Thông báo</h1>
+      <p class="page-desc">Cập nhật về bài tập, kết quả chấm và hoạt động lớp học.</p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang tải thông báo…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có thông báo</p>
+        <p class="state-note">Bạn sẽ nhận thông báo khi có bài tập mới hoặc kết quả chấm.</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được thông báo</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <div class="card frame-card" id="notifications-list" aria-live="polite"></div>
+
+    <div style="margin-top:16px">
+      <button class="btn btn-ghost btn-sm" type="button" id="btn-mark-all-read" hidden>Đánh dấu đã đọc tất cả</button>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    "use strict";
+    (function () {
+      var user = getCurrentUser();
+      var list = document.getElementById("notifications-list");
+      var markAllBtn = document.getElementById("btn-mark-all-read");
+
+      var sampleNotifications = [
+        { id: 1, title: "Bài tập mới: Tĩnh vật với quy tắc một phần ba", desc: "Giáo viên Nguyễn Thu Hà vừa ra bài tập mới. Hạn nộp: 30/12/2026.", time: "2026-12-24T08:00:00.000Z", unread: true, type: "assignment" },
+        { id: 2, title: "Tác phẩm 'Bình gốm bên cửa sổ' đã được chấm", desc: "Điểm: 8.5/10. Xem nhận xét chi tiết trong Phòng tranh.", time: "2026-12-18T15:00:00.000Z", unread: true, type: "grade" },
+        { id: 3, title: "Nhắc nhở hạn nộp", desc: "Bài 'Con phố điểm tụ' còn 2 ngày nữa là đến hạn nộp.", time: "2026-12-20T07:00:00.000Z", unread: false, type: "reminder" },
+        { id: 4, title: "Bài giảng mới: Phối cảnh một điểm tụ", desc: "Giáo viên đã thêm bài giảng mới về phối cảnh. Xem tại Góc học tập.", time: "2026-12-15T16:00:00.000Z", unread: false, type: "lesson" }
+      ];
+
+      function renderNotifications(notifications) {
+        list.innerHTML = "";
+
+        if (!notifications || notifications.length === 0) {
+          list.innerHTML = '<div class="state-empty" style="border:0;padding:20px"><span class="state-icon" aria-hidden="true">◌</span><p class="state-title">Chưa có thông báo</p><p class="state-note">Thông báo về bài tập và kết quả chấm sẽ xuất hiện ở đây.</p></div>';
+          markAllBtn.hidden = true;
+          return;
+        }
+
+        markAllBtn.hidden = false;
+        var typeColors = { assignment: "var(--indigo)", grade: "var(--moss)", reminder: "var(--amber)", lesson: "var(--vermilion)" };
+
+        notifications.sort(function (a, b) { return new Date(b.time) - new Date(a.time); });
+
+        notifications.forEach(function (n) {
+          var item = document.createElement("div");
+          item.className = "notification-item";
+          item.setAttribute("data-id", n.id);
+
+          var dotClass = n.unread ? "is-unread" : "is-read";
+          var dotColor = typeColors[n.type] || "var(--stone-light)";
+
+          item.innerHTML =
+            '<span class="notification-dot ' + dotClass + '" style="background:' + dotColor + '"></span>' +
+            '<div class="notification-body">' +
+              '<p class="notification-title">' + escapeHtml(n.title) + '</p>' +
+              '<p class="notification-desc">' + escapeHtml(n.desc) + '</p>' +
+              '<span class="notification-time">' + formatDate(n.time) + '</span>' +
+            '</div>';
+
+          if (n.unread) {
+            item.style.cursor = "pointer";
+            item.addEventListener("click", function () {
+              n.unread = false;
+              item.querySelector(".notification-dot").className = "notification-dot is-read";
+              item.querySelector(".notification-dot").style.background = "var(--stone-light)";
+            });
+          }
+
+          list.appendChild(item);
+        });
+      }
+
+      markAllBtn.addEventListener("click", function () {
+        list.querySelectorAll(".notification-dot.is-unread").forEach(function (dot) {
+          dot.className = "notification-dot is-read";
+          dot.style.background = "var(--stone-light)";
+        });
+        showToast("Đã đánh dấu tất cả là đã đọc.", "success");
+      });
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function formatDate(iso) {
+        if (!iso) return "—";
+        try {
+          return new Date(iso).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+        } catch (e) { return "—"; }
+      }
+
+      if (!user) {
+        var emptyPane = document.querySelector('[data-state="empty"]');
+        var loadingPane = document.querySelector('[data-state="loading"]');
+        if (loadingPane) loadingPane.hidden = true;
+        if (emptyPane) {
+          emptyPane.hidden = false;
+          emptyPane.querySelector(".state-title").textContent = "Chưa đăng nhập";
+          emptyPane.querySelector(".state-note").textContent = "Vui lòng đăng nhập để xem thông báo.";
+        }
+        return;
+      }
+
+      var loadingPane = document.querySelector('[data-state="loading"]');
+      var okPane = document.querySelector('[data-state="ok"]');
+      var errorPane = document.querySelector('[data-state="error"]');
+
+      setTimeout(function () {
+        if (loadingPane) loadingPane.hidden = true;
+        if (okPane) {
+          okPane.textContent = "Đã tải " + sampleNotifications.length + " thông báo.";
+          okPane.hidden = false;
+        }
+        renderNotifications(sampleNotifications);
+      }, 600);
+    })();
+  </script>
+</body>
+</html>

@@ -70,6 +70,232 @@
 .submission-result { margin: 16px 0 0; padding: 10px 14px; background: var(--moss-tint); color: var(--moss); }
 .submission-result.is-error { background: var(--danger-tint); color: var(--danger); }
 .visitor-state { overflow-wrap: anywhere; }
+
+/* ---------- Auth pages (login, register, forgot-password) ---------- */
+.auth-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - var(--header-h, 64px));
+  padding: 40px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 32px;
+}
+
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.auth-card h1 {
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--stone-light);
+  font-size: 12px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.demo-roles {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--stone);
+}
+
+/* ---------- Profile / Settings / Notifications ---------- */
+.shared-layout {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px clamp(16px, 4vw, 32px) 64px;
+}
+
+.shared-layout .page-head {
+  margin-bottom: 28px;
+}
+
+.profile-card {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.profile-avatar {
+  width: 80px;
+  height: 80px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--indigo);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 900;
+  border-radius: 50%;
+}
+
+.profile-info { flex: 1; min-width: 200px; }
+.profile-info h2 { margin: 0 0 4px; font-size: 24px; }
+.profile-info p { margin: 0; color: var(--stone); font-size: 14px; }
+
+.settings-group {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-group:last-child { border-bottom: 0; }
+
+.settings-group h3 {
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toggle-row:last-child { border-bottom: 0; }
+
+.toggle-label { font-size: 14px; font-weight: 500; }
+.toggle-desc { font-size: 12px; color: var(--stone); margin: 2px 0 0; }
+
+.toggle-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex: none;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--stone-light);
+  border-radius: 24px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.toggle-slider::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background: var(--moss);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(20px);
+}
+
+.notification-item {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.notification-item:last-child { border-bottom: 0; }
+
+.notification-dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  margin-top: 5px;
+}
+
+.notification-dot.is-unread { background: var(--vermilion); }
+.notification-dot.is-read { background: var(--stone-light); }
+
+.notification-body { flex: 1; min-width: 0; }
+.notification-title { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+.notification-desc { font-size: 13px; color: var(--stone); margin: 0 0 4px; }
+.notification-time { font-size: 11px; color: var(--stone-light); }
+
+/* ---------- Error pages (403, 404) ---------- */
+.error-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+  text-align: center;
+  padding: 40px 16px;
+}
+
+.error-layout .error-code {
+  font-family: var(--font-display);
+  font-size: clamp(72px, 14vw, 140px);
+  font-weight: 900;
+  color: var(--vermilion);
+  line-height: 1;
+  margin: 0;
+  letter-spacing: -0.04em;
+}
+
+.error-layout .error-title {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3.5vw, 28px);
+  margin: 12px 0 8px;
+}
+
+.error-layout .error-desc {
+  color: var(--stone);
+  max-width: 48ch;
+  margin: 0 auto 24px;
+  font-size: 15px;
+}
+
+@media (max-width: 560px) {
+  .auth-card { padding: 24px 20px; }
+  .profile-card { flex-direction: column; align-items: center; text-align: center; }
+}
 @media (max-width: 800px) {
   .editorial-cover, .guestbook-layout { grid-template-columns: minmax(0, 1fr); }
   .cover-art img { aspect-ratio: 16 / 10; }
