@@ -41,31 +41,32 @@
       <p class="api-ok" data-state="ok" hidden></p>
     </section>
 
-    <section class="card frame-card scaffold-card">
-      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
-      <ul class="task-list">
-        <li>Thẻ số liệu toàn hệ: tổng người dùng theo vai trò, tác phẩm theo trạng thái, góp ý chưa xử lý.</li>
-        <li>Biểu đồ nhỏ thuần CSS: tỷ lệ draft / submitted / graded / revised của <strong>artworks</strong>.</li>
-        <li>Góp ý mới nhất từ khách (<code>feedbacks?status=active</code>), nút chuyển xử lý / lưu trữ.</li>
-        <li>Mục chờ duyệt: bộ màu và preset đang <code>archived</code> / <code>disabled</code> cần kích hoạt lại.</li>
-        <li>Lối tắt: Quản lý người dùng, Cấu hình danh mục; nhật ký thay đổi gần đây theo <code>updatedAt</code>.</li>
-        <li>Đủ 3 trạng thái Loading / Empty / Error cho từng khối số liệu.</li>
-      </ul>
-      <div class="data-chips">
-        <span class="chip">GET /users</span>
-        <span class="chip">GET /artworks</span>
-        <span class="chip">GET /feedbacks?status=active</span>
-        <span class="chip">GET /colorPalettes</span>
-        <span class="chip">GET /brushPresets</span>
+    <section aria-label="Điều hướng quản trị">
+      <div class="section-head">
+        <h2>Tổng quan hệ thống</h2>
+        <nav class="action-group" aria-label="Điều hướng nhanh">
+          <a class="btn btn-indigo btn-sm" href="admin-user-management.html">Quản lý người dùng</a>
+          <a class="btn btn-outline btn-sm" href="admin-catalog-config.html">Cấu hình danh mục</a>
+        </nav>
       </div>
-      <p class="owner-line">
-        <span class="badge badge-moss">Phụ trách: Thành viên 3</span>
-        <span>Nhánh gợi ý: <code>feature/admin-dashboard</code></span>
-      </p>
+      <div id="dashboard-data" hidden>
+        <div class="kpi-grid" id="dashboard-kpis"></div>
+        <section class="card frame-card" aria-labelledby="feedback-heading">
+          <h3 class="card-title" id="feedback-heading">5 góp ý mới nhất từ Khách</h3>
+          <p class="muted" id="feedback-empty" hidden>Chưa có góp ý nào từ Khách.</p>
+          <div class="table-wrap" id="feedback-table" tabindex="0" role="region" aria-label="Bảng góp ý có thể cuộn ngang">
+            <table class="table-editorial">
+              <thead><tr><th scope="col">Người gửi / Ngày gửi</th><th scope="col">Chủ đề và nội dung</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
+              <tbody id="feedback-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </section>
   </main>
 
   <script src="js/api.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/admin-dashboard.js"></script>
 </body>
 </html>

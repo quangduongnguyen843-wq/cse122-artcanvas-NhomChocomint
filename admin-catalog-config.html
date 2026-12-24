@@ -41,31 +41,221 @@
       <p class="api-ok" data-state="ok" hidden></p>
     </section>
 
-    <section class="card frame-card scaffold-card">
-      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
-      <ul class="task-list">
-        <li>Ba tab danh mục: <strong>genres</strong> (học phần), <strong>colorPalettes</strong> (bộ màu), <strong>brushPresets</strong> (nét bút).</li>
-        <li>Tab học phần: bảng tên, mô tả, thứ tự; kéo thả hoặc nút lên/xuống đổi <code>thuTu</code>; lưu trữ thay vì xóa.</li>
-        <li>Tab bộ màu: thẻ xem trước dải swatch (class <code>.palette</code>), modal thêm/sửa với 4–6 ô color picker, tên và nguồn gốc.</li>
-        <li>Tab nét bút: form thông số <code>params</code> (size, opacity, hardness, flow, spacing) bằng slider, ô vẽ thử nét bút trên canvas nhỏ.</li>
-        <li>Bật/tắt phát hành: <code>status: "active" | "archived" | "disabled"</code> qua <code>apiPatch</code>, toast xác nhận.</li>
-        <li>Đủ 3 trạng thái Loading / Empty / Error cho từng tab.</li>
-      </ul>
-      <div class="data-chips">
-        <span class="chip">GET /genres</span>
-        <span class="chip">GET /colorPalettes</span>
-        <span class="chip">GET /brushPresets</span>
-        <span class="chip">POST /colorPalettes</span>
-        <span class="chip">PATCH /brushPresets/:id</span>
+    <section id="catalog-workspace" aria-label="Quản lý danh mục xưởng vẽ">
+      <div class="tabs-bar" role="tablist" aria-label="Danh mục vật liệu">
+        <button class="tab-btn is-active" type="button" role="tab" id="tab-btn-genres" aria-selected="true" aria-controls="panel-genres" data-tab="genres">
+          Học phần <span class="tab-count" id="count-genres">0</span>
+        </button>
+        <button class="tab-btn" type="button" role="tab" id="tab-btn-palettes" aria-selected="false" aria-controls="panel-palettes" data-tab="palettes">
+          Bộ màu kinh điển <span class="tab-count" id="count-palettes">0</span>
+        </button>
+        <button class="tab-btn" type="button" role="tab" id="tab-btn-brushes" aria-selected="false" aria-controls="panel-brushes" data-tab="brushes">
+          Preset nét bút <span class="tab-count" id="count-brushes">0</span>
+        </button>
       </div>
-      <p class="owner-line">
-        <span class="badge badge-moss">Phụ trách: Thành viên 3</span>
-        <span>Nhánh gợi ý: <code>feature/admin-catalog-config</code></span>
-      </p>
+
+      <!-- Tab 1: Học phần (genres) -->
+      <section id="panel-genres" role="tabpanel" aria-labelledby="tab-btn-genres">
+        <div class="section-head">
+          <div>
+            <h2>Danh sách Học phần</h2>
+            <p class="muted small" style="margin: 4px 0 0;">Sắp xếp theo thứ tự hiển thị tăng dần; dùng nút ↑ / ↓ để đổi vị trí.</p>
+          </div>
+          <button class="btn btn-primary" type="button" id="btn-add-genre">+ Thêm học phần</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table-editorial">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Thứ tự</th>
+                <th>Tên học phần</th>
+                <th>Mô tả</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="genres-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 2: Bộ màu kinh điển (colorPalettes) -->
+      <section id="panel-palettes" role="tabpanel" aria-labelledby="tab-btn-palettes" hidden>
+        <div class="section-head">
+          <div>
+            <h2>Thư viện Bộ màu kinh điển</h2>
+            <p class="muted small" style="margin: 4px 0 0;">Mỗi bộ gồm 4–6 sắc độ chuẩn để học sinh chọn nhanh trên Canvas.</p>
+          </div>
+          <button class="btn btn-primary" type="button" id="btn-add-palette">+ Thêm bộ màu</button>
+        </div>
+        <div class="grid-2" id="palettes-grid"></div>
+      </section>
+
+      <!-- Tab 3: Preset nét bút (brushPresets) -->
+      <section id="panel-brushes" role="tabpanel" aria-labelledby="tab-btn-brushes" hidden>
+        <div class="section-head">
+          <div>
+            <h2>Preset Nét bút</h2>
+            <p class="muted small" style="margin: 4px 0 0;">Cấu hình thông số cọ vẽ và kiểm tra nét trực tiếp trước khi phát hành.</p>
+          </div>
+          <button class="btn btn-primary" type="button" id="btn-add-brush">+ Thêm nét bút</button>
+        </div>
+        <div class="grid-2" id="brushes-grid"></div>
+      </section>
     </section>
   </main>
 
+  <!-- Modal Thêm / Sửa Học phần -->
+  <div class="modal-overlay" id="modal-genre" role="dialog" aria-modal="true" aria-labelledby="modal-genre-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-genre-title">Thêm học phần</h3>
+        <button class="modal-close" type="button" data-modal-close aria-label="Đóng">✕</button>
+      </div>
+      <form id="form-genre" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="genre-id">
+          <div class="form-group" id="group-genre-ten">
+            <label for="genre-ten">Tên học phần *</label>
+            <input class="form-control" type="text" id="genre-ten" placeholder="Ví dụ: Bố cục nâng cao" required>
+            <p class="form-error" id="err-genre-ten" hidden></p>
+          </div>
+          <div class="form-group" id="group-genre-thuTu">
+            <label for="genre-thuTu">Thứ tự hiển thị *</label>
+            <input class="form-control" type="number" id="genre-thuTu" min="1" step="1" required>
+            <p class="form-error" id="err-genre-thuTu" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="genre-moTa">Mô tả ngắn</label>
+            <textarea class="form-control" id="genre-moTa" placeholder="Tóm tắt nội dung trọng tâm của học phần..."></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-outline" type="button" data-modal-close>Hủy</button>
+          <button class="btn btn-primary" type="submit" id="btn-save-genre">Lưu học phần</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Thêm / Sửa Bộ màu -->
+  <div class="modal-overlay" id="modal-palette" role="dialog" aria-modal="true" aria-labelledby="modal-palette-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-palette-title">Thêm bộ màu kinh điển</h3>
+        <button class="modal-close" type="button" data-modal-close aria-label="Đóng">✕</button>
+      </div>
+      <form id="form-palette" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="palette-id">
+          <div class="form-group" id="group-palette-ten">
+            <label for="palette-ten">Tên bộ màu *</label>
+            <input class="form-control" type="text" id="palette-ten" placeholder="Ví dụ: Monet — Ao súng" required>
+            <p class="form-error" id="err-palette-ten" hidden></p>
+          </div>
+          <div class="form-group" id="group-palette-nguonGoc">
+            <label for="palette-nguonGoc">Nguồn gốc / Tác phẩm tham chiếu *</label>
+            <input class="form-control" type="text" id="palette-nguonGoc" placeholder="Ví dụ: Claude Monet, Water Lilies (1897–1926)" required>
+            <p class="form-error" id="err-palette-nguonGoc" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="palette-moTa">Mô tả hòa sắc</label>
+            <textarea class="form-control" id="palette-moTa" placeholder="Gợi ý cách phối màu chủ đạo, phụ và điểm nhấn..."></textarea>
+          </div>
+          <div class="form-group" id="group-palette-colors">
+            <div class="section-head" style="margin-bottom: 6px;">
+              <span class="small-caps">Dải màu (4–6 màu) *</span>
+              <div class="action-group">
+                <button class="btn btn-outline btn-sm" type="button" id="btn-remove-color">− Bớt màu</button>
+                <button class="btn btn-indigo btn-sm" type="button" id="btn-add-color">+ Thêm màu</button>
+              </div>
+            </div>
+            <div class="color-picker-list" id="palette-color-inputs"></div>
+            <p class="form-hint">Chọn từ 4 đến 6 mã màu hex cho bộ màu.</p>
+            <p class="form-error" id="err-palette-colors" hidden></p>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-outline" type="button" data-modal-close>Hủy</button>
+          <button class="btn btn-primary" type="submit" id="btn-save-palette">Lưu bộ màu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Thêm / Sửa Preset nét bút -->
+  <div class="modal-overlay" id="modal-brush" role="dialog" aria-modal="true" aria-labelledby="modal-brush-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-brush-title">Thêm preset nét bút</h3>
+        <button class="modal-close" type="button" data-modal-close aria-label="Đóng">✕</button>
+      </div>
+      <form id="form-brush" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="brush-id">
+          <div class="form-row">
+            <div class="form-group" id="group-brush-ten">
+              <label for="brush-ten">Tên nét bút *</label>
+              <input class="form-control" type="text" id="brush-ten" placeholder="Ví dụ: Chì 2B ký họa" required>
+              <p class="form-error" id="err-brush-ten" hidden></p>
+            </div>
+            <div class="form-group" id="group-brush-loai">
+              <label for="brush-loai">Loại chất liệu *</label>
+              <select class="form-control" id="brush-loai">
+                <option value="pencil">Chì (pencil)</option>
+                <option value="oil">Sơn dầu (oil)</option>
+                <option value="watercolor">Màu nước (watercolor)</option>
+                <option value="ink">Bút sắt (ink)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="brush-moTa">Mô tả công dụng</label>
+            <textarea class="form-control" id="brush-moTa" style="min-height: 76px;" placeholder="Mô tả cảm giác nét và mục đích sử dụng..."></textarea>
+          </div>
+
+          <div class="range-grid">
+            <div class="range-item">
+              <label for="param-size"><span>Kích thước (size)</span><span class="range-val" id="val-size">10 px</span></label>
+              <input type="range" id="param-size" min="1" max="40" step="0.5" value="10">
+            </div>
+            <div class="range-item">
+              <label for="param-opacity"><span>Độ đục (opacity)</span><span class="range-val" id="val-opacity">0.80</span></label>
+              <input type="range" id="param-opacity" min="0.05" max="1" step="0.05" value="0.8">
+            </div>
+            <div class="range-item">
+              <label for="param-hardness"><span>Độ cứng mép (hardness)</span><span class="range-val" id="val-hardness">0.70</span></label>
+              <input type="range" id="param-hardness" min="0.05" max="1" step="0.05" value="0.7">
+            </div>
+            <div class="range-item">
+              <label for="param-flow"><span>Lưu lượng mực (flow)</span><span class="range-val" id="val-flow">0.80</span></label>
+              <input type="range" id="param-flow" min="0.05" max="1" step="0.05" value="0.8">
+            </div>
+            <div class="range-item" style="grid-column: 1 / -1;">
+              <label for="param-spacing"><span>Khoảng cách chấm (spacing)</span><span class="range-val" id="val-spacing">0.06</span></label>
+              <input type="range" id="param-spacing" min="0.02" max="0.5" step="0.01" value="0.06">
+            </div>
+          </div>
+
+          <div class="brush-preview-box">
+            <div class="brush-preview-head">
+              <span class="small-caps">Vẽ thử nét bút trực tiếp</span>
+              <button class="btn btn-outline btn-sm" type="button" id="btn-clear-brush-canvas">Xóa nét thử</button>
+            </div>
+            <canvas class="brush-preview-canvas" id="brush-preview-canvas" width="460" height="150"></canvas>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-outline" type="button" data-modal-close>Hủy</button>
+          <button class="btn btn-primary" type="submit" id="btn-save-brush">Lưu nét bút</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="js/api.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/admin-catalog.js"></script>
 </body>
 </html>
