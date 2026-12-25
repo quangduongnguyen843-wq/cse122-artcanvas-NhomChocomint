@@ -1097,6 +1097,28 @@
   }
 }
 
+.sv-ai-chat-page {
+  padding: 0;
+  overflow: hidden;
+}
+
+.sv-lucy-chat-full {
+  margin-top: 0;
+  border: 0;
+}
+
+.sv-chat-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.sv-chat-messages-full {
+  min-height: 360px;
+  max-height: 58vh;
+}
+
 /* ---------- Chatbox hỏi bài cùng Cô Lucy ---------- */
 .sv-lucy-chat {
   margin-top: 6px;

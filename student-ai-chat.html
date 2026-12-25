@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hỏi bài Cô Lucy — ArtCanvas</title>
+  <meta name="description" content="Trò chuyện và hỏi bài môn Mỹ thuật trực tiếp cùng Cô Lucy - Giáo viên AI: phối màu, bố cục, phối cảnh, kỹ thuật bút vẽ và đề vẽ đang mở.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/student.css">
+</head>
+<body data-role="student" data-page="student-ai-chat">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Học sinh</p>
+      <h1 class="page-title">Hỏi bài Cô Lucy</h1>
+      <p class="page-desc">
+        Trò chuyện trực tiếp với Cô Lucy - Giáo viên AI về cách pha màu, bố cục 1/3,
+        phối cảnh 1 điểm tụ, cách chọn bút vẽ và đề bài đang mở.
+      </p>
+    </header>
+
+    <section class="sv-ai-chat-page card" aria-label="Khung trò chuyện với Cô Lucy - Giáo viên AI">
+      <div class="sv-lucy-chat sv-lucy-chat-full" id="lucy-chatbox">
+        <div class="sv-chat-head">
+          <div class="sv-chat-head-left">
+            <img class="sv-chat-avatar-sm" src="assets/student/teacher-lucy.png" alt="Cô Lucy - Giáo viên AI">
+            <div>
+              <p class="sv-chat-title">Cô Lucy - Giáo viên AI</p>
+              <p class="sv-chat-sub">Sẵn sàng giải đáp phối màu, bố cục, phối cảnh &amp; bài tập</p>
+            </div>
+          </div>
+          <div class="sv-chat-head-actions">
+            <a class="btn btn-outline btn-sm" href="student-submission.html">Đi tới chấm điểm</a>
+            <button class="btn btn-ghost btn-sm" type="button" id="lucy-chat-clear">Xóa hội thoại</button>
+          </div>
+        </div>
+
+        <div class="sv-chat-messages sv-chat-messages-full" id="lucy-chat-messages" aria-live="polite"></div>
+
+        <div class="sv-chat-suggestions" aria-label="Gợi ý câu hỏi nhanh">
+          <button class="sv-chat-chip" type="button" data-lucy-q="Làm sao để bài vẽ của em được điểm cao hơn?">Cách tăng điểm bài vẽ</button>
+          <button class="sv-chat-chip" type="button" data-lucy-q="Cách phối màu hài hòa theo quy tắc 60-30-10?">Phối màu 60-30-10</button>
+          <button class="sv-chat-chip" type="button" data-lucy-q="Cách pha màu cam và xanh lục như thế nào?">Cách pha màu cơ bản</button>
+          <button class="sv-chat-chip" type="button" data-lucy-q="Quy tắc một phần ba trong bố cục là gì?">Quy tắc 1/3</button>
+          <button class="sv-chat-chip" type="button" data-lucy-q="Cách vẽ phối cảnh 1 điểm tụ?">Phối cảnh 1 điểm tụ</button>
+          <button class="sv-chat-chip" type="button" data-lucy-q="Cô ơi, các đề vẽ nào đang mở và khi nào hết hạn?">Đề vẽ đang mở</button>
+        </div>
+
+        <form class="sv-chat-form" id="lucy-chat-form" autocomplete="off">
+          <input class="form-control sv-chat-input" type="text" id="lucy-chat-input" placeholder="Nhập câu hỏi cho Cô Lucy (ví dụ: cách pha màu cam, vẽ phối cảnh 1 điểm tụ)…" aria-label="Nhập câu hỏi cho Cô Lucy">
+          <button class="btn btn-primary btn-sm" type="submit" id="lucy-chat-send">Gửi</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/student-ai-chat.js"></script>
+</body>
+</html>
