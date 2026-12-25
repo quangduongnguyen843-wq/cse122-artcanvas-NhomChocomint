@@ -938,5 +938,308 @@
       "status": "active"
     }
   ],
+  "assignmentTemplates": [
+    {
+      "id": "tpl-1",
+      "tieuDe": "Ký họa thị giác: chợ buổi sớm",
+      "genreId": 1,
+      "genreName": "Bố cục",
+      "capDo": "intermediate",
+      "yeuCau": "Ký họa 6 khung 30 giây liên tiếp cảnh chợ buổi sớm, mỗi khung giữ lại một đường chuyển động chính của người và vật.",
+      "tieuChi": [
+        "Bố cục khung có điểm nhấn",
+        "Đường nét dứt khoát",
+        "Giữ được nhịp chuyển động"
+      ],
+      "thoiLuong": "45 phút",
+      "createdAt": "2026-12-18T08:00:00.000Z"
+    },
+    {
+      "id": "tpl-2",
+      "tieuDe": "Nghiên cứu ánh sáng vàng buổi chiều",
+      "genreId": 2,
+      "genreName": "Màu sắc",
+      "capDo": "advanced",
+      "yeuCau": "Vẽ một góc phòng vào giờ hoàng hôn, tách riêng ba bậc độ sáng: nguồn sáng, vùng chuyển và vùng bóng đổ có màu.",
+      "tieuChi": [
+        "Tam bậc sáng – tối rõ ràng",
+        "Bóng đổ có sắc độ ấm",
+        "Hòa sắc tổng thể thống nhất"
+      ],
+      "thoiLuong": "3 giờ",
+      "createdAt": "2026-12-20T08:00:00.000Z"
+    }
+  ],
+  "rubrics": [
+    {
+      "id": "1",
+      "ten": "Rubric Tĩnh vật — Quy tắc 1/3",
+      "assignmentId": "1",
+      "tieuChi": [
+        {
+          "ten": "Bố cục",
+          "moTa": "Vị trí chủ thể, lưới 1/3, khoảng thở",
+          "trongSo": 30
+        },
+        {
+          "ten": "Màu sắc",
+          "moTa": "Hòa sắc, tương phản, độ bão hòa",
+          "trongSo": 25
+        },
+        {
+          "ten": "Kỹ thuật",
+          "moTa": "Nét cọ, độ mịn, kiểm soát công cụ",
+          "trongSo": 20
+        },
+        {
+          "ten": "Sáng tạo",
+          "moTa": "Ý tưởng riêng, cách thể hiện độc đáo",
+          "trongSo": 15
+        },
+        {
+          "ten": "Hoàn thiện",
+          "moTa": "Sạch sẽ, đúng hạn, đầy đủ chi tiết",
+          "trongSo": 10
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "id": "2",
+      "ten": "Rubric Phong cảnh — Bộ màu Monet",
+      "assignmentId": "2",
+      "tieuChi": [
+        {
+          "ten": "Bố cục",
+          "moTa": "Ba lớp không gian, đường dẫn mắt",
+          "trongSo": 25
+        },
+        {
+          "ten": "Màu sắc",
+          "moTa": "Đúng bộ màu, quy tắc 60-30-10",
+          "trongSo": 30
+        },
+        {
+          "ten": "Kỹ thuật",
+          "moTa": "Chồng lớp, loang màu nước",
+          "trongSo": 20
+        },
+        {
+          "ten": "Sáng tạo",
+          "moTa": "Góc nhìn riêng, cảm xúc",
+          "trongSo": 15
+        },
+        {
+          "ten": "Hoàn thiện",
+          "moTa": "Sạch sẽ, đúng hạn",
+          "trongSo": 10
+        }
+      ],
+      "status": "active"
+    }
+  ],
+  "exhibitions": [
+    {
+      "id": "1",
+      "ten": "Triển lãm Tiêu biểu Tháng 12",
+      "moTa": "Các tác phẩm đạt từ 8.0/10 trở lên được trưng bày tại phòng Triển lãm Khách tham quan.",
+      "artworkIds": [
+        "1",
+        "3"
+      ],
+      "trangThai": "published",
+      "createdAt": "2026-12-22T10:00:00.000Z"
+    },
+    {
+      "id": "2",
+      "ten": "Triển lãm Lớp MT12A — Học kỳ I",
+      "moTa": "Tổng hợp các tác phẩm xuất sắc nhất của lớp MT12A trong học kỳ I năm học 2026-2027.",
+      "artworkIds": [],
+      "trangThai": "draft",
+      "createdAt": "2026-12-25T08:00:00.000Z"
+    }
+  ],
+  "discussions": [
+    {
+      "id": "1",
+      "artworkId": "1",
+      "studentId": "4",
+      "teacherId": "2",
+      "messages": [
+        {
+          "id": "m1",
+          "senderId": "4",
+          "senderRole": "student",
+          "noiDung": "Thưa cô, em không rõ phần bóng đổ nên vẽ đậm hay nhạt ạ?",
+          "createdAt": "2026-12-17T14:00:00.000Z"
+        },
+        {
+          "id": "m2",
+          "senderId": "2",
+          "senderRole": "teacher",
+          "noiDung": "Bóng đổ nên có gradient từ đậm (gần vật) đến nhạt (xa vật). Em thử dùng cọ opacity 40% và kéo nhẹ từ chân bình ra nhé.",
+          "createdAt": "2026-12-17T15:30:00.000Z"
+        },
+        {
+          "id": "m3",
+          "senderId": "4",
+          "senderRole": "student",
+          "noiDung": "Em hiểu rồi ạ, cảm ơn cô!",
+          "createdAt": "2026-12-17T16:00:00.000Z"
+        }
+      ],
+      "status": "active",
+      "updatedAt": "2026-12-17T16:00:00.000Z"
+    },
+    {
+      "id": "2",
+      "artworkId": "3",
+      "studentId": "5",
+      "teacherId": "3",
+      "messages": [
+        {
+          "id": "m4",
+          "senderId": "5",
+          "senderRole": "student",
+          "noiDung": "Cô ơi, em dùng bộ màu Monet nhưng mặt nước hơi bị xỉn màu. Em phải làm sao ạ?",
+          "createdAt": "2026-12-20T09:00:00.000Z"
+        },
+        {
+          "id": "m5",
+          "senderId": "3",
+          "senderRole": "teacher",
+          "noiDung": "Em thử thêm một lớp màu trắng ngà mỏng lên trên nhé. Màu nước chồng lớp sẽ tạo độ trong và sáng hơn.",
+          "createdAt": "2026-12-20T10:30:00.000Z"
+        }
+      ],
+      "status": "active",
+      "updatedAt": "2026-12-20T10:30:00.000Z"
+    }
+  ],
+  "calendarEvents": [
+    {
+      "id": "1",
+      "title": "Hạn nộp Bài 1: Tĩnh vật",
+      "description": "Học sinh lớp MT12A nộp bài tĩnh vật với quy tắc một phần ba.",
+      "date": "2026-12-30",
+      "time": "23:59",
+      "type": "deadline",
+      "assignmentId": "1",
+      "lop": "MT12A"
+    },
+    {
+      "id": "2",
+      "title": "Hạn nộp Bài 2: Phong cảnh Monet",
+      "description": "Nộp bài phong cảnh sử dụng bộ màu Monet — Ao súng.",
+      "date": "2027-01-06",
+      "time": "23:59",
+      "type": "deadline",
+      "assignmentId": "2",
+      "lop": "MT12A"
+    },
+    {
+      "id": "3",
+      "title": "Buổi chấm bài tuần 17",
+      "description": "Chấm các bài nộp tuần 16, phản hồi cho học sinh.",
+      "date": "2026-12-27",
+      "time": "14:00",
+      "type": "grading",
+      "lop": "MT12A"
+    },
+    {
+      "id": "4",
+      "title": "Triển lãm Tiêu biểu Tháng 12",
+      "description": "Khai mạc triển lãm các tác phẩm xuất sắc nhất tháng 12.",
+      "date": "2027-01-03",
+      "time": "09:00",
+      "type": "exhibition",
+      "lop": "MT12A"
+    },
+    {
+      "id": "5",
+      "title": "Học lý thuyết: Phối cảnh 1 điểm tụ",
+      "description": "Giảng bài mới về phối cảnh một điểm tụ và chiều sâu không gian.",
+      "date": "2026-12-26",
+      "time": "08:00",
+      "type": "lesson",
+      "lessonId": "3",
+      "lop": "MT12A"
+    }
+  ],
+  "parentReports": [
+    {
+      "id": "1",
+      "studentId": "4",
+      "teacherId": "2",
+      "hocKy": "HK1 2026-2027",
+      "tongDiem": 8.5,
+      "soBaiNop": 4,
+      "soBaiCham": 3,
+      "nhanXetChung": "Mai Chi thể hiện năng khiếu tốt về bố cục và màu sắc. Em cần cải thiện kỹ thuật nét cọ và chú ý hơn đến chi tiết hậu cảnh.",
+      "diemTheoTieuChi": {
+        "boCuc": 9,
+        "mauSac": 8.5,
+        "kyThuat": 7.5,
+        "sangTao": 8,
+        "hoanThien": 9
+      },
+      "tacPhamTieuBieu": [
+        "1"
+      ],
+      "createdAt": "2026-12-25T10:00:00.000Z"
+    },
+    {
+      "id": "2",
+      "studentId": "5",
+      "teacherId": "3",
+      "hocKy": "HK1 2026-2027",
+      "tongDiem": 7.8,
+      "soBaiNop": 3,
+      "soBaiCham": 2,
+      "nhanXetChung": "Hoàng Nam có cảm nhận màu sắc tốt, đặc biệt với bộ màu Monet. Em cần luyện tập thêm về bố cục và quy tắc một phần ba.",
+      "diemTheoTieuChi": {
+        "boCuc": 7,
+        "mauSac": 9,
+        "kyThuat": 7.5,
+        "sangTao": 8,
+        "hoanThien": 7.5
+      },
+      "tacPhamTieuBieu": [
+        "3"
+      ],
+      "createdAt": "2026-12-25T10:30:00.000Z"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "1",
+      "artworkId": "2",
+      "teacherId": "2",
+      "type": "drawing",
+      "data": {
+        "shapes": [
+          {
+            "type": "circle",
+            "x": 120,
+            "y": 200,
+            "r": 30,
+            "color": "#C2410C",
+            "label": "Làm mềm mép bóng đổ ở đây"
+          },
+          {
+            "type": "arrow",
+            "x1": 300,
+            "y1": 350,
+            "x2": 400,
+            "y2": 300,
+            "color": "#1E3A5F",
+            "label": "Thêm nhịp phụ tiền cảnh"
+          }
+        ]
+      },
+      "nhanXet": "Bản sửa tiến bộ rõ rệt. Cần làm mềm bóng đổ và thêm chi tiết phụ ở tiền cảnh.",
+      "createdAt": "2026-12-21T09:30:00.000Z"
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }

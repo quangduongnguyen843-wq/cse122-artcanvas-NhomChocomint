@@ -86,7 +86,12 @@ window.TeacherCommon = (function () {
       apiGet("users").catch(function () { return []; }),
       apiGet("genres").catch(function () { return []; }),
       apiGet("lessons").catch(function () { return []; }),
-      apiGet("colorPalettes").catch(function () { return []; })
+      apiGet("colorPalettes").catch(function () { return []; }),
+      apiGet("rubrics").catch(function () { return []; }),
+      apiGet("calendarEvents").catch(function () { return []; }),
+      apiGet("exhibitions").catch(function () { return []; }),
+      apiGet("discussions").catch(function () { return []; }),
+      apiGet("parentReports").catch(function () { return []; })
     ]).then(function (res) {
       return {
         assignments: res[0] || [],
@@ -95,7 +100,12 @@ window.TeacherCommon = (function () {
         users: res[3] || [],
         genres: res[4] || [],
         lessons: res[5] || [],
-        palettes: res[6] || []
+        palettes: res[6] || [],
+        rubrics: res[7] || [],
+        calendarEvents: res[8] || [],
+        exhibitions: res[9] || [],
+        discussions: res[10] || [],
+        parentReports: res[11] || []
       };
     });
   }
@@ -104,8 +114,8 @@ window.TeacherCommon = (function () {
     if (!review) return null;
     if (review.diemTong != null) return Number(review.diemTong);
     if (review.tieuChi) {
-      var vals = [review.tieuChi.boCuc, review.tieuChi.mauSac, review.tieuChi.phoiCanh]
-        .map(Number)
+      var vals = Object.keys(review.tieuChi)
+        .map(function (k) { return Number(review.tieuChi[k]); })
         .filter(function (n) { return Number.isFinite(n); });
       if (vals.length) {
         return Math.round((vals.reduce(function (a, b) { return a + b; }, 0) / vals.length) * 10) / 10;
@@ -124,6 +134,27 @@ window.TeacherCommon = (function () {
     return (a && (a.tieuDe || a.name)) || artwork.assignmentName || "Sáng tác tự do";
   }
 
+  var EVENT_TYPES = {
+    deadline: { label: "Hạn nộp", cls: "badge-vermilion", color: "var(--vermilion)" },
+    grading: { label: "Chấm bài", cls: "badge-indigo", color: "var(--indigo)" },
+    lesson: { label: "Bài giảng", cls: "badge-moss", color: "var(--moss)" },
+    exhibition: { label: "Triển lãm", cls: "badge-amber", color: "var(--amber)" },
+    other: { label: "Khác", cls: "badge-stone", color: "var(--stone)" }
+  };
+
+  function eventType(type) {
+    return EVENT_TYPES[type] || EVENT_TYPES.other;
+  }
+
+  function upcomingEvents(events, limit) {
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return (events || [])
+      .filter(function (e) { return e.date && new Date(e.date) >= today; })
+      .sort(function (a, b) { return new Date(a.date) - new Date(b.date); })
+      .slice(0, limit || 6);
+  }
+
   return {
     sameId: sameId,
     safeUrl: safeUrl,
@@ -134,6 +165,8 @@ window.TeacherCommon = (function () {
     loadDataset: loadDataset,
     computeReviewAvg: computeReviewAvg,
     studentNameOf: studentNameOf,
-    assignmentTitleOf: assignmentTitleOf
+    assignmentTitleOf: assignmentTitleOf,
+    eventType: eventType,
+    upcomingEvents: upcomingEvents
   };
 })();

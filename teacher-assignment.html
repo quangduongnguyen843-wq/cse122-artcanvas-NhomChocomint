@@ -133,6 +133,10 @@
               <textarea class="form-control" id="assign-req" required placeholder="Hướng dẫn học sinh kích thước, bảng màu hoặc lưới gợi ý…"></textarea>
             </div>
             <div class="form-group">
+              <label for="assign-rubric-tpl">Nạp tiêu chí từ rubric</label>
+              <select class="form-control" id="assign-rubric-tpl"><option value="">— Tự nhập tiêu chí —</option></select>
+            </div>
+            <div class="form-group">
               <label for="assign-criteria">Tiêu chí chấm (mỗi dòng một tiêu chí)</label>
               <textarea class="form-control" id="assign-criteria" style="min-height:80px"></textarea>
             </div>
@@ -142,6 +146,7 @@
             </div>
           </div>
           <div class="modal-foot">
+            <button class="btn btn-ghost btn-sm" type="button" id="btn-save-template">Lưu làm đề mẫu</button>
             <button class="btn btn-outline btn-sm" type="button" data-modal-close>Hủy</button>
             <button class="btn btn-primary btn-sm" type="submit">Lưu đề vẽ</button>
           </div>

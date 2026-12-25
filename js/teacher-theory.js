@@ -108,6 +108,7 @@
           '<td class="small">' + fcCount + " thẻ · " + qCount + " câu</td>" +
           "<td>" + statusBadge + "</td>" +
           '<td><div class="action-group">' +
+            '<a class="btn btn-outline btn-sm" href="teacher-assignment.html?fromLesson=' + encodeURIComponent(l.id) + "&lessonTitle=" + encodeURIComponent(l.tieuDe || "") + '">Giao đề thực hành</a>' +
             '<button class="btn btn-outline btn-sm" type="button" data-edit-lesson="' + escapeHtml(l.id) + '">Sửa</button>' +
             '<button class="btn btn-ghost btn-sm" type="button" data-toggle-lesson="' + escapeHtml(l.id) + '">' + (l.status === "archived" ? "Mở" : "Lưu trữ") + "</button>" +
             '<button class="btn btn-danger btn-sm" type="button" data-del-lesson="' + escapeHtml(l.id) + '">Xóa</button>' +
