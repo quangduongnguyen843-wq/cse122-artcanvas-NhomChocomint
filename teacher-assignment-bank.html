@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ngân hàng Đề vẽ — ArtCanvas</title>
+  <meta name="description" content="Kho đề vẽ có sẵn phân loại theo chủ đề, kèm hình ảnh tham khảo và mức độ khó.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/teacher.css">
+</head>
+<body data-role="teacher" data-page="teacher-assignment-bank" data-resource="assignments">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Giáo viên</p>
+      <h1 class="page-title">Ngân hàng Đề vẽ</h1>
+      <p class="page-desc">
+        Kho đề vẽ phân loại theo chủ đề: tĩnh vật, phong cảnh, chân dung, bố cục — kèm gợi ý kỹ thuật và mức độ khó.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang tải ngân hàng đề…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có đề vẽ</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card" style="margin-bottom:18px">
+      <div class="section-head">
+        <h2>Đề vẽ có sẵn</h2>
+        <div style="display:flex;gap:10px;align-items:center">
+          <select class="form-control" id="filter-genre" style="width:auto;min-width:160px">
+            <option value="">Tất cả chủ đề</option>
+          </select>
+          <select class="form-control" id="filter-difficulty" style="width:auto;min-width:140px">
+            <option value="">Mọi mức độ</option>
+            <option value="easy">Dễ</option>
+            <option value="medium">Trung bình</option>
+            <option value="hard">Khó</option>
+          </select>
+          <button class="btn btn-primary btn-sm" type="button" id="btn-add-template">+ Thêm đề mẫu</button>
+        </div>
+      </div>
+      <div class="tv-bank-grid" id="bank-grid"></div>
+    </section>
+
+    <div class="modal-overlay" id="template-modal" role="dialog" aria-modal="true">
+      <div class="modal" style="max-width:560px">
+        <div class="modal-head">
+          <h3>Thêm đề vẽ mẫu</h3>
+          <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <form id="template-form">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="tpl-title">Tên đề vẽ *</label>
+              <input class="form-control" id="tpl-title" required placeholder="VD: Tĩnh vật 3 quả">
+            </div>
+            <div class="form-group">
+              <label for="tpl-genre">Chủ đề *</label>
+              <select class="form-control" id="tpl-genre" required></select>
+            </div>
+            <div class="form-group">
+              <label for="tpl-desc">Mô tả yêu cầu *</label>
+              <textarea class="form-control" id="tpl-desc" required rows="3" placeholder="Mô tả yêu cầu bài vẽ…"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="tpl-difficulty">Mức độ khó</label>
+              <select class="form-control" id="tpl-difficulty">
+                <option value="easy">Dễ</option>
+                <option value="medium" selected>Trung bình</option>
+                <option value="hard">Khó</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="tpl-suggest">Gợi ý kỹ thuật</label>
+              <textarea class="form-control" id="tpl-suggest" rows="2" placeholder="Gợi ý cách tiếp cận…"></textarea>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn btn-outline btn-sm" type="button" data-modal-close>Hủy</button>
+            <button class="btn btn-primary btn-sm" type="submit">Lưu đề mẫu</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/teacher-common.js"></script>
+  <script src="js/teacher-assignment-bank.js"></script>
+</body>
+</html>

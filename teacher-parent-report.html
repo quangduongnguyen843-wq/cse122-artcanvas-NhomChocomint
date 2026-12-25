@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Báo cáo Phụ huynh — ArtCanvas</title>
+  <meta name="description" content="Tạo và xuất báo cáo tiến độ học tập mỹ thuật gửi phụ huynh.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/teacher.css">
+</head>
+<body data-role="teacher" data-page="teacher-parent-report" data-resource="parentReports">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Giáo viên</p>
+      <h1 class="page-title">Báo cáo Phụ huynh</h1>
+      <p class="page-desc">
+        Tổng hợp điểm số, nhận xét và hình ảnh tác phẩm tiêu biểu — xuất PDF hoặc gửi email cho phụ huynh.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang tải báo cáo…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có báo cáo</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card" style="margin-bottom:18px">
+      <div class="section-head">
+        <h2>Báo cáo đã tạo</h2>
+        <button class="btn btn-primary btn-sm" type="button" id="btn-create-report">+ Tạo báo cáo mới</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table-editorial">
+          <thead>
+            <tr>
+              <th>Học sinh</th>
+              <th>Học kỳ</th>
+              <th>Điểm TB</th>
+              <th>Số bài nộp</th>
+              <th>Ngày tạo</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="reports-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="modal-overlay" id="report-modal" role="dialog" aria-modal="true">
+      <div class="modal" style="max-width:640px">
+        <div class="modal-head">
+          <h3 id="report-modal-title">Tạo báo cáo phụ huynh</h3>
+          <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <form id="report-form">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="rpt-student">Học sinh *</label>
+              <select class="form-control" id="rpt-student" required></select>
+            </div>
+            <div class="form-group">
+              <label for="rpt-term">Học kỳ *</label>
+              <input class="form-control" id="rpt-term" value="HK1 2026-2027" required>
+            </div>
+            <div class="form-group">
+              <label for="rpt-avg">Điểm trung bình</label>
+              <input class="form-control" id="rpt-avg" type="number" min="0" max="10" step="0.1" value="8.0">
+            </div>
+            <div class="form-group">
+              <label for="rpt-comment">Nhận xét chung *</label>
+              <textarea class="form-control" id="rpt-comment" rows="4" required placeholder="Nhận xét tổng quát về tiến độ, điểm mạnh, điểm cần cải thiện…"></textarea>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn btn-outline btn-sm" type="button" data-modal-close>Hủy</button>
+            <button class="btn btn-primary btn-sm" type="submit">Lưu báo cáo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="report-preview-modal" role="dialog" aria-modal="true">
+      <div class="modal" style="max-width:700px">
+        <div class="modal-head">
+          <h3>Xem trước Báo cáo</h3>
+          <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <div class="modal-body" id="report-preview-body"></div>
+        <div class="modal-foot">
+          <button class="btn btn-outline btn-sm" type="button" data-modal-close>Đóng</button>
+          <button class="btn btn-primary btn-sm" type="button" id="btn-export-pdf">Xuất PDF</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/teacher-common.js"></script>
+  <script src="js/teacher-parent-report.js"></script>
+</body>
+</html>

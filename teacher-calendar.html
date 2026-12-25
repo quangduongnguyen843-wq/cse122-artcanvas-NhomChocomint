@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lịch Giảng dạy — ArtCanvas</title>
+  <meta name="description" content="Lịch giảng dạy, hạn nộp bài, buổi chấm và sự kiện triển lãm.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/teacher.css">
+</head>
+<body data-role="teacher" data-page="teacher-calendar" data-resource="calendarEvents">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Giáo viên</p>
+      <h1 class="page-title">Lịch Giảng dạy</h1>
+      <p class="page-desc">
+        Xem trước hạn nộp bài, buổi chấm, bài giảng mới và sự kiện triển lãm. Nhắc nhở tự động trước deadline.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang tải lịch…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có sự kiện</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card" style="margin-bottom:18px">
+      <div class="section-head">
+        <h2><span id="calendar-month-label"></span></h2>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="btn btn-outline btn-sm" type="button" id="btn-prev-month">← Tháng trước</button>
+          <button class="btn btn-outline btn-sm" type="button" id="btn-next-month">Tháng sau →</button>
+          <button class="btn btn-primary btn-sm" type="button" id="btn-add-event">+ Thêm sự kiện</button>
+        </div>
+      </div>
+      <div class="calendar-grid" id="calendar-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Sắp tới</h2>
+      </div>
+      <div class="tv-announcement-list" id="upcoming-list"></div>
+    </section>
+
+    <div class="modal-overlay" id="event-modal" role="dialog" aria-modal="true">
+      <div class="modal" style="max-width:520px">
+        <div class="modal-head">
+          <h3 id="event-modal-title">Thêm sự kiện</h3>
+          <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <form id="event-form">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="evt-title">Tiêu đề *</label>
+              <input class="form-control" id="evt-title" required>
+            </div>
+            <div class="form-group">
+              <label for="evt-date">Ngày *</label>
+              <input class="form-control" id="evt-date" type="date" required>
+            </div>
+            <div class="form-group">
+              <label for="evt-time">Giờ</label>
+              <input class="form-control" id="evt-time" type="time" value="08:00">
+            </div>
+            <div class="form-group">
+              <label for="evt-type">Loại sự kiện</label>
+              <select class="form-control" id="evt-type">
+                <option value="deadline">Hạn nộp bài</option>
+                <option value="grading">Buổi chấm</option>
+                <option value="lesson">Bài giảng mới</option>
+                <option value="exhibition">Triển lãm</option>
+                <option value="other">Khác</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label for="evt-desc">Mô tả</label>
+              <textarea class="form-control" id="evt-desc" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn btn-outline btn-sm" type="button" data-modal-close>Hủy</button>
+            <button class="btn btn-primary btn-sm" type="submit">Lưu</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/teacher-common.js"></script>
+  <script src="js/teacher-calendar.js"></script>
+</body>
+</html>

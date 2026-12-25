@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chấm theo Rubric — ArtCanvas</title>
+  <meta name="description" content="Chấm điểm theo bảng tiêu chí: bố cục, màu sắc, kỹ thuật, sáng tạo, hoàn thiện.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/teacher.css">
+</head>
+<body data-role="teacher" data-page="teacher-rubric" data-resource="rubrics">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Giáo viên</p>
+      <h1 class="page-title">Chấm điểm theo Rubric</h1>
+      <p class="page-desc">
+        Chấm theo từng tiêu chí: bố cục, màu sắc, kỹ thuật, sáng tạo, hoàn thiện — giúp học sinh hiểu rõ điểm mạnh/yếu.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang tải rubric và bài nộp…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có rubric</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card" style="margin-bottom:18px">
+      <div class="section-head">
+        <h2>Chọn Rubric & Bài chấm</h2>
+        <div style="display:flex;gap:10px;align-items:center">
+          <select class="form-control" id="select-rubric" style="width:auto;min-width:220px"></select>
+          <select class="form-control" id="select-artwork" style="width:auto;min-width:220px"></select>
+        </div>
+      </div>
+    </section>
+
+    <div class="tv-split-grid">
+      <section class="card" aria-label="Xem tác phẩm">
+        <div class="section-head">
+          <h2>Tác phẩm</h2>
+        </div>
+        <div id="rubric-artwork-preview" style="text-align:center;padding:20px">
+          <p class="muted">Chọn rubric và bài nộp để xem trước.</p>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Bảng chấm rubric">
+        <div class="section-head">
+          <h2>Bảng tiêu chí</h2>
+        </div>
+        <div id="rubric-form-area">
+          <p class="muted">Chọn rubric để hiển thị bảng tiêu chí.</p>
+        </div>
+        <div id="rubric-total" style="margin-top:14px;font-weight:700;font-size:15px"></div>
+        <div style="margin-top:10px">
+          <button class="btn btn-primary btn-sm" type="button" id="btn-save-rubric" disabled>Lưu chấm điểm</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/teacher-common.js"></script>
+  <script src="js/teacher-rubric.js"></script>
+</body>
+</html>

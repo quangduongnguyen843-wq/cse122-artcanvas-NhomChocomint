@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phản hồi Hình ảnh — ArtCanvas</title>
+  <meta name="description" content="Vẽ chú thích trực tiếp lên tác phẩm của học sinh: mũi tên, vòng tròn, ghi chú.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/teacher.css">
+</head>
+<body data-role="teacher" data-page="teacher-annotate" data-resource="artworks">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Giáo viên</p>
+      <h1 class="page-title">Phản hồi bằng Hình ảnh</h1>
+      <p class="page-desc">
+        Vẽ trực tiếp lên tranh của học sinh: khoanh vùng, mũi tên, ghi chú — thay vì chỉ nhận xét bằng chữ.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang tải tác phẩm…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có bài nộp</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card" style="margin-bottom:18px">
+      <div class="section-head">
+        <h2>Chọn bài để nhận xét</h2>
+        <select class="form-control" id="select-annotate-artwork" style="width:auto;min-width:280px"></select>
+      </div>
+    </section>
+
+    <div class="tv-split-grid">
+      <section class="card" aria-label="Canvas nhận xét">
+        <div class="section-head">
+          <h2>Chú thích trên tranh</h2>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline btn-sm" type="button" data-tool="circle" id="tool-circle">⊙ Vòng tròn</button>
+            <button class="btn btn-outline btn-sm" type="button" data-tool="arrow" id="tool-arrow">→ Mũi tên</button>
+            <button class="btn btn-outline btn-sm" type="button" data-tool="text" id="tool-text">T Ghi chú</button>
+            <button class="btn btn-outline btn-sm" type="button" id="btn-clear-annotations">Xóa hết</button>
+          </div>
+        </div>
+        <div class="annotate-canvas-wrap" id="annotate-canvas-wrap">
+          <canvas id="annotate-canvas" width="640" height="480"></canvas>
+          <div class="annotate-overlay" id="annotate-overlay"></div>
+        </div>
+        <div style="margin-top:10px">
+          <label for="annotate-color" style="margin-right:8px">Màu:</label>
+          <input type="color" id="annotate-color" value="#C2410C" style="width:36px;height:30px;border:1px solid var(--soft-border);border-radius:6px;cursor:pointer">
+          <button class="btn btn-primary btn-sm" type="button" id="btn-save-annotation" style="margin-left:12px" disabled>Lưu nhận xét</button>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Nhận xét chữ">
+        <div class="section-head">
+          <h2>Nhận xét kèm theo</h2>
+        </div>
+        <textarea class="form-control" id="annotate-comment" rows="6" placeholder="Viết nhận xét tổng quát cho học sinh…"></textarea>
+        <div id="prev-annotations-list" style="margin-top:14px"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/teacher-common.js"></script>
+  <script src="js/teacher-annotate.js"></script>
+</body>
+</html>
