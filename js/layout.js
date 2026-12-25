@@ -24,7 +24,7 @@ const ROLE_NAV = {
       { page: "student-dashboard", href: "student-dashboard.html", label: "Góc học tập" },
       { page: "student-canvas", href: "student-canvas.html", label: "Xưởng vẽ Canvas" },
       { page: "student-gallery", href: "student-gallery.html", label: "Phòng tranh của tôi" },
-      { page: "student-submission", href: "student-submission.html", label: "Nộp bài & Phiên bản" }
+      { page: "student-submission", href: "student-submission.html", label: "Nộp bài & Chấm điểm" }
     ]
   },
   teacher: {
