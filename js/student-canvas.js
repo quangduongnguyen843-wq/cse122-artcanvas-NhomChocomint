@@ -68,6 +68,7 @@
     initPerspectiveDemo();
     initSaveButtons();
     initKeyboardShortcuts();
+    initFullscreen();
     renderRecentColors();
     updateBrushSample();
     loadServerData();
@@ -430,9 +431,131 @@
 
     var zoomSelect = document.getElementById("canvas-zoom-select");
     zoomSelect.addEventListener("change", function () {
-      var scale = Number(zoomSelect.value) || 1;
-      var frame = document.getElementById("canvas-frame");
+      fitCanvasFrame();
+    });
+  }
+
+  /* ---------- Fullscreen vùng vẽ ----------
+     Chỉ đổi kích thước hiển thị (CSS) của khung, KHÔNG đổi canvas.width/height
+     nên nét đã vẽ được giữ nguyên; getCanvasPos() quy đổi theo tỷ lệ
+     canvas.width / rect.width nên tọa độ luôn đúng ở mọi kích cỡ. */
+  var fsFallbackActive = false;
+  var fsRequestPending = false;
+
+  function getFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function isWorkspaceFullscreen() {
+    var ws = document.getElementById("canvas-workspace");
+    return fsFallbackActive || (ws !== null && getFullscreenElement() === ws);
+  }
+
+  function fitCanvasFrame() {
+    var frame = document.getElementById("canvas-frame");
+    var viewport = document.getElementById("canvas-viewport");
+    if (!frame || !viewport) return;
+
+    if (isWorkspaceFullscreen()) {
+      var cs = window.getComputedStyle(viewport);
+      var availW = viewport.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
+      var availH = viewport.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2;
+      var ratio = canvas.width / canvas.height;
+      var w = Math.max(160, Math.min(availW, availH * ratio));
+      frame.style.width = Math.floor(w) + "px";
+    } else {
+      var zoomSelect = document.getElementById("canvas-zoom-select");
+      var scale = zoomSelect ? Number(zoomSelect.value) || 1 : 1;
       frame.style.width = (scale * 100) + "%";
+    }
+  }
+
+  function syncFullscreenUi() {
+    fsRequestPending = false;
+    var ws = document.getElementById("canvas-workspace");
+    var btn = document.getElementById("btn-fullscreen-canvas");
+    var active = isWorkspaceFullscreen();
+    if (ws) ws.classList.toggle("is-fullscreen", active);
+    document.body.classList.toggle("sv-fs-lock", active);
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(active));
+      btn.setAttribute("aria-label", active ? "Thu nhỏ vùng vẽ (phím Esc)" : "Phóng to vùng vẽ toàn màn hình");
+      btn.title = active ? "Thu nhỏ (Esc)" : "Toàn màn hình";
+      btn.querySelector(".sv-fs-label").textContent = active ? "Thu nhỏ (Esc)" : "Toàn màn hình";
+      btn.querySelector(".sv-fs-icon").textContent = active ? "✕" : "⛶";
+    }
+    // Đợi layout ổn định rồi mới đo kích thước khung
+    window.requestAnimationFrame(function () {
+      fitCanvasFrame();
+      drawOverlay();
+    });
+  }
+
+  function enterFullscreen() {
+    var ws = document.getElementById("canvas-workspace");
+    var request = ws.requestFullscreen || ws.webkitRequestFullscreen;
+    fsRequestPending = true;
+    var useFallback = function () {
+      if (fsFallbackActive || getFullscreenElement() === ws) return;
+      fsFallbackActive = true;
+      syncFullscreenUi();
+    };
+    if (!request) {
+      useFallback();
+      return;
+    }
+    try {
+      var result = request.call(ws);
+      if (result && typeof result.catch === "function") {
+        result.catch(useFallback);
+      }
+    } catch (err) {
+      useFallback();
+      return;
+    }
+    // Một số trình duyệt/webview bỏ qua yêu cầu mà không báo lỗi:
+    // nếu sau 400ms vẫn chưa vào Fullscreen thì dùng class .is-fullscreen
+    window.setTimeout(function () {
+      if (fsRequestPending) useFallback();
+      fsRequestPending = false;
+    }, 400);
+  }
+
+  function exitFullscreen() {
+    if (fsFallbackActive) {
+      fsFallbackActive = false;
+      syncFullscreenUi();
+      return;
+    }
+    var exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (getFullscreenElement() && exit) {
+      var result = exit.call(document);
+      if (result && typeof result.catch === "function") result.catch(function () {});
+    }
+  }
+
+  function initFullscreen() {
+    var btn = document.getElementById("btn-fullscreen-canvas");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      if (isWorkspaceFullscreen()) exitFullscreen();
+      else enterFullscreen();
+    });
+    document.addEventListener("fullscreenchange", syncFullscreenUi);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenUi);
+    var onFsError = function () {
+      if (!fsFallbackActive) {
+        fsFallbackActive = true;
+        syncFullscreenUi();
+      }
+    };
+    document.addEventListener("fullscreenerror", onFsError);
+    document.addEventListener("webkitfullscreenerror", onFsError);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && fsFallbackActive) exitFullscreen();
+    });
+    window.addEventListener("resize", function () {
+      if (isWorkspaceFullscreen()) fitCanvasFrame();
     });
   }
 
@@ -510,6 +633,7 @@
         return;
       }
       var map = { b: "brush", e: "eraser", l: "line", r: "rect", o: "circle", g: "fill", i: "eyedropper" };
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       var tool = map[e.key.toLowerCase()];
       if (tool) setTool(tool);
     });

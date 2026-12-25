@@ -484,61 +484,94 @@
 }
 
 .sv-canvas-layout {
-  display: grid;
-  grid-template-columns: 256px 1fr;
-  gap: 16px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Khối bọc: toolbar ngang + thanh điều khiển + giấy vẽ (được phóng to Fullscreen) */
+.sv-canvas-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
 }
 
 .sv-toolbar {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px 0;
+  padding: 12px 6px;
   background: var(--surface);
   border: 1px solid var(--soft-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
+  min-width: 0;
 }
 
 .sv-tool-group {
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
   gap: 6px;
-  padding-bottom: 9px;
-  border-bottom: 1px solid var(--line);
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 12px;
+  border-right: 1px solid var(--line);
 }
 
 .sv-tool-group:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
+  border-right: 0;
 }
+
+.sv-group-tools   { flex-basis: 300px; }
+.sv-group-colors  { flex-basis: 230px; }
+.sv-group-stroke  { flex-basis: 250px; }
+.sv-group-history { flex-basis: 250px; }
+.sv-group-presets { flex-basis: 100%; border-right: 0; padding-top: 10px; border-top: 1px dashed var(--line); }
 
 .sv-tool-group-label {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--stone);
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sv-tool-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 5px;
 }
 
 .sv-guide-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
 .sv-guide-grid .sv-tool-btn {
-  padding: 6px 4px;
-  font-size: 11px;
+  flex: 1 1 auto;
   white-space: nowrap;
+}
+
+.sv-color-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sv-color-current {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .sv-vp-controls {
@@ -667,10 +700,13 @@
   cursor: crosshair;
 }
 
-.sv-canvas-frame #guide-overlay {
+.sv-canvas-frame #guide-overlay,
+.sv-canvas-frame #preview-overlay {
   position: absolute;
   top: 0;
   left: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
@@ -680,13 +716,95 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  padding: 8px 12px;
+  padding: 6px 8px 6px 12px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   font-size: 12px;
   color: var(--stone);
   font-variant-numeric: tabular-nums;
+}
+
+.sv-status-keys {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sv-fullscreen-btn {
+  margin-left: auto;
+  flex: none;
+  gap: 6px;
+}
+
+.sv-fullscreen-btn .sv-fs-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.sv-fullscreen-btn[aria-pressed="true"] {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+}
+
+/* ---------- Chế độ toàn màn hình (Fullscreen API + fallback .is-fullscreen) ---------- */
+.sv-canvas-workspace:fullscreen,
+.sv-canvas-workspace.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.sv-canvas-workspace:fullscreen::backdrop {
+  background: #fff;
+}
+
+.sv-canvas-workspace.is-fullscreen .sv-toolbar,
+.sv-canvas-workspace.is-fullscreen .sv-canvas-statusbar {
+  flex: none;
+}
+
+.sv-canvas-workspace.is-fullscreen .sv-toolbar {
+  max-height: 42vh;
+  overflow-y: auto;
+}
+
+.sv-canvas-workspace.is-fullscreen .sv-canvas-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sv-canvas-workspace.is-fullscreen .sv-canvas-frame {
+  flex: none;
+  margin: auto;
+}
+
+body.sv-fs-lock {
+  overflow: hidden;
+}
+
+/* Gỡ backdrop-filter trên .app-main (tạo containing block làm kẹt position: fixed) */
+html:not([data-art-theme="atelier-classic"]) body.sv-fs-lock .app-main,
+body.sv-fs-lock .app-main {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transform: none;
+  filter: none;
+  contain: none;
+}
+
+body.sv-fs-lock .app-header,
+body.sv-fs-lock .sidebar {
+  visibility: hidden;
 }
 
 .sv-canvas-actions {
@@ -699,21 +817,36 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+}
+
+.sv-range-row label {
+  flex: none;
+  min-width: 62px;
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--stone);
+  white-space: nowrap;
 }
 
 .sv-range-row input[type="range"] {
-  flex: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
   accent-color: var(--vermilion);
   cursor: pointer;
 }
 
 .sv-range-val {
+  flex: none;
   font-family: "Consolas", "Menlo", monospace;
   font-size: 12px;
   font-weight: 700;
   color: var(--indigo);
-  min-width: 36px;
+  min-width: 44px;
   text-align: right;
+  white-space: nowrap;
 }
 
 .sv-palette-grid {
@@ -1388,13 +1521,14 @@
   }
 
   .sv-canvas-layout {
-    grid-template-columns: 1fr;
+    gap: 12px;
   }
 
-  .sv-toolbar {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+  .sv-group-tools,
+  .sv-group-colors,
+  .sv-group-stroke,
+  .sv-group-history {
+    flex-basis: 45%;
   }
 
   .sv-lightbox-body {
@@ -1508,7 +1642,28 @@
   }
 
   .sv-toolbar {
-    grid-template-columns: 1fr;
+    padding: 10px 2px;
+  }
+
+  .sv-tool-group,
+  .sv-group-tools,
+  .sv-group-colors,
+  .sv-group-stroke,
+  .sv-group-history {
+    flex-basis: 100%;
+    border-right: 0;
+    padding: 0 10px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sv-group-presets {
+    border-bottom: 0;
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .sv-status-keys {
+    display: none;
   }
 
   .sv-gallery-grid {

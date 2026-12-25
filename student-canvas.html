@@ -72,8 +72,9 @@
     </section>
 
     <div class="sv-canvas-layout">
-      <aside class="sv-toolbar" aria-label="Công cụ vẽ">
-        <div class="sv-tool-group">
+      <div class="sv-canvas-workspace canvas-workspace" id="canvas-workspace">
+      <div class="sv-toolbar" role="toolbar" aria-label="Công cụ vẽ">
+        <div class="sv-tool-group sv-group-tools">
           <p class="sv-tool-group-label">Công cụ vẽ &amp; dựng hình</p>
           <div class="sv-tool-grid">
             <button class="sv-tool-btn is-active" type="button" data-tool="brush" id="tool-brush" aria-pressed="true" title="Phím B">Bút vẽ</button>
@@ -90,50 +91,46 @@
           </div>
         </div>
 
-        <div class="sv-tool-group">
-          <p class="sv-tool-group-label">Màu sắc &amp; Xem trước nét</p>
-          <div class="sv-tool-row" style="align-items:center;justify-content:space-between">
-            <div style="display:flex;align-items:center;gap:8px">
+        <div class="sv-tool-group sv-group-colors">
+          <p class="sv-tool-group-label">Màu sắc &amp; bảng màu nhanh</p>
+          <div class="sv-color-row">
+            <div class="sv-color-current">
               <input type="color" id="color-picker" value="#1C1917" aria-label="Chọn màu vẽ" style="width:36px;height:34px;padding:0;border:1px solid var(--line-strong);border-radius:var(--radius-sm);cursor:pointer;background:transparent">
               <span id="color-hex-label" class="small-caps" style="margin:0">#1C1917</span>
             </div>
             <div class="sv-brush-dot-preview" title="Kích cỡ nét hiện tại">
               <span id="brush-dot-sample" style="width:4px;height:4px;background:#1C1917"></span>
             </div>
+            <div class="sv-recent-colors" id="recent-colors" aria-label="Màu vừa dùng"></div>
           </div>
-          <div class="sv-recent-colors" id="recent-colors" aria-label="Màu vừa dùng"></div>
         </div>
 
-        <div class="sv-tool-group">
+        <div class="sv-tool-group sv-group-stroke">
           <p class="sv-tool-group-label">Thông số nét</p>
           <div class="sv-range-row">
-            <label for="brush-size" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Cỡ nét</label>
+            <label for="brush-size">Cỡ nét</label>
             <input type="range" id="brush-size" min="1" max="60" value="4" aria-label="Độ dày nét vẽ">
             <span class="sv-range-val" id="brush-size-val">4px</span>
           </div>
           <div class="sv-range-row">
-            <label for="brush-opacity" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Độ mờ</label>
+            <label for="brush-opacity">Độ mờ</label>
             <input type="range" id="brush-opacity" min="5" max="100" value="90" aria-label="Độ mờ nét vẽ">
             <span class="sv-range-val" id="brush-opacity-val">90%</span>
           </div>
           <div class="sv-range-row">
-            <label for="brush-hardness" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Độ cứng</label>
+            <label for="brush-hardness">Độ cứng</label>
             <input type="range" id="brush-hardness" min="0" max="100" value="80" aria-label="Độ cứng nét vẽ">
             <span class="sv-range-val" id="brush-hardness-val">80%</span>
           </div>
         </div>
 
-        <div class="sv-tool-group">
-          <p class="sv-tool-group-label">Thao tác lịch sử</p>
+        <div class="sv-tool-group sv-group-history">
+          <p class="sv-tool-group-label">Lịch sử &amp; lưới hướng dẫn</p>
           <div class="sv-guide-grid">
             <button class="sv-tool-btn" type="button" id="btn-undo" aria-label="Hoàn tác">↶ Hoàn tác</button>
             <button class="sv-tool-btn" type="button" id="btn-redo" aria-label="Làm lại">↷ Làm lại</button>
             <button class="sv-tool-btn" type="button" id="btn-clear" aria-label="Xóa khung vẽ">Xóa sạch</button>
           </div>
-        </div>
-
-        <div class="sv-tool-group">
-          <p class="sv-tool-group-label">Lưới hướng dẫn (không dính PNG)</p>
           <div class="sv-guide-grid">
             <button class="sv-tool-btn" type="button" id="btn-grid-third" aria-pressed="false">Lưới 1/3</button>
             <button class="sv-tool-btn" type="button" id="btn-grid-diag" aria-pressed="false">Đường chéo</button>
@@ -141,38 +138,43 @@
           </div>
           <div id="vp-controls" class="sv-vp-controls" hidden>
             <div class="sv-range-row">
-              <label for="vp-x-range" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Điểm tụ X</label>
+              <label for="vp-x-range">Điểm tụ X</label>
               <input type="range" id="vp-x-range" min="10" max="90" value="50">
               <span class="sv-range-val" id="vp-x-val">50%</span>
             </div>
             <div class="sv-range-row">
-              <label for="vp-y-range" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Chân trời</label>
+              <label for="vp-y-range">Chân trời</label>
               <input type="range" id="vp-y-range" min="15" max="85" value="40">
               <span class="sv-range-val" id="vp-y-val">40%</span>
             </div>
           </div>
         </div>
 
-        <div class="sv-tool-group">
+        <div class="sv-tool-group sv-group-presets">
           <p class="sv-tool-group-label">Preset nét bút từ Admin</p>
           <div class="sv-preset-pills" id="preset-list"></div>
         </div>
-      </aside>
+      </div>
 
-      <div class="sv-canvas-area">
+        <div class="sv-canvas-statusbar">
+          <span class="sv-status-info" aria-live="polite">Công cụ: <strong id="status-tool">Bút vẽ</strong> · Tọa độ: <strong id="status-coords">0, 0</strong></span>
+          <span class="muted sv-status-keys">Phím tắt: B Bút · E Tẩy · L Đường · R Chữ nhật · O Tròn · G Đổ màu · Ctrl+Z</span>
+          <button class="btn btn-outline btn-sm sv-fullscreen-btn" type="button" id="btn-fullscreen-canvas" aria-label="Phóng to vùng vẽ toàn màn hình" aria-pressed="false" title="Toàn màn hình">
+            <span class="sv-fs-icon" aria-hidden="true">⛶</span>
+            <span class="sv-fs-label">Toàn màn hình</span>
+          </button>
+        </div>
+
         <div class="sv-canvas-viewport" id="canvas-viewport">
           <div class="sv-canvas-frame" id="canvas-frame">
             <canvas id="draw-canvas" width="900" height="600" aria-label="Khung vẽ chính"></canvas>
-            <canvas id="preview-overlay" width="900" height="600" aria-hidden="true" style="position:absolute;top:0;left:0;pointer-events:none;"></canvas>
+            <canvas id="preview-overlay" width="900" height="600" aria-hidden="true"></canvas>
             <canvas id="guide-overlay" width="900" height="600" aria-hidden="true"></canvas>
           </div>
         </div>
+      </div>
 
-        <div class="sv-canvas-statusbar" aria-live="polite">
-          <span>Công cụ: <strong id="status-tool">Bút vẽ</strong> · Tọa độ: <strong id="status-coords">0, 0</strong></span>
-          <span class="muted">Phím tắt: B Bút · E Tẩy · L Đường · R Chữ nhật · O Tròn · G Đổ màu · Ctrl+Z</span>
-        </div>
-
+      <div class="sv-canvas-area">
         <div class="sv-canvas-actions">
           <button class="btn btn-primary btn-sm" type="button" id="btn-save-draft">Lưu bản nháp</button>
           <button class="btn btn-moss btn-sm" type="button" id="btn-save-final">Lưu hoàn thiện</button>
