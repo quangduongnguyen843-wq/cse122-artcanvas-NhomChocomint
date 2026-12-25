@@ -659,8 +659,89 @@
       "tieuDe": "Dựng hình khối cơ bản",
       "tomTat": "Nền tảng hình họa: dựng khối hộp, khối trụ, khối cầu từ trục và tô theo sắc độ 5 bậc.",
       "noiDung": "Mọi vật thể phức tạp đều quy về ba khối cơ bản: khối hộp, khối trụ và khối cầu. Nắm cách dựng trục và chia sắc độ của ba khối này giúp bạn vẽ tĩnh vật, tượng tròn và hình họa người chính xác hơn hẳn.",
-      "flashcards": [],
-      "quiz": [],
+      "flashcards": [
+        {
+          "matTruoc": "Ba khối cơ bản của hình họa là gì?",
+          "matSau": "Khối hộp, khối trụ và khối cầu. Mọi vật thể phức tạp đều tách được về ba khối này trước khi vẽ chi tiết."
+        },
+        {
+          "matTruoc": "Vì sao phải kẻ khung bao và trục trước khi vẽ khối?",
+          "matSau": "Khung bao chốt tỉ lệ cao – ngang, trục đứng qua tâm giữ khối thẳng. Có hai đường này thì nét đậm thêm sau không làm hình bị lệch."
+        },
+        {
+          "matTruoc": "Khối hộp dưới ánh sáng chếch trên trái có ba mặt đậm – nhạt thế nào?",
+          "matSau": "Mặt trên nhận nhiều sáng nên nhạt nhất, mặt chính diện nhạt vừa, mặt bên quay xa nguồn sáng đậm nhất."
+        },
+        {
+          "matTruoc": "Hai đầu khối trụ vẽ bằng hình gì và phụ thuộc điều gì?",
+          "matSau": "Hai hình ellip đối xứng qua trục. Nhìn từ cao thì ellip mở rộng, nhìn ngang tầm thì dẹt lại gần thành một đường."
+        },
+        {
+          "matTruoc": "Năm bậc sắc độ của một khối gồm những bậc nào?",
+          "matSau": "Sáng cao – trung gian – bóng tối – phản quang – bóng đổ."
+        },
+        {
+          "matTruoc": "Bóng đổ đậm nhất ở đâu và vì sao nhạt dần?",
+          "matSau": "Đậm nhất ngay sát chân vật thể, nhạt dần khi ra xa vì càng xa thì ánh sáng môi trường chiếu tới càng nhiều."
+        }
+      ],
+      "quiz": [
+        {
+          "cauHoi": "Khi bắt đầu dựng một khối, bước đầu tiên nên làm gì?",
+          "luaChon": [
+            "Tô đậm ngay phần bóng tối cho rõ hình",
+            "Kẻ khung bao và trục đứng bằng nét nhẹ",
+            "Vẽ chi tiết bề mặt, ký hiệu chất liệu",
+            "Tô nền xung quanh trước"
+          ],
+          "dapAnDung": 1,
+          "giaiThich": "Nét nhẹ dựng khung và trục cho phép sửa tỉ lệ tự do. Tô đậm khi chưa chắc hình sẽ khoá sai sót vào bài và rất khó tẩy."
+        },
+        {
+          "cauHoi": "Một khối hộp vẽ ở góc 3/4 có mấy mặt nhìn thấy và quan hệ độ đậm ra sao?",
+          "luaChon": [
+            "Một mặt, độ đậm như nhau",
+            "Hai mặt: mặt trên và mặt dưới",
+            "Ba mặt: mặt trên nhạt nhất, mặt chính diện nhạt vừa, mặt bên đậm nhất",
+            "Bốn mặt, cạnh nào cũng đậm như nhau"
+          ],
+          "dapAnDung": 2,
+          "giaiThich": "Nguồn sáng chếch trên bên trái khiến mặt trên nhận sáng nhiều nhất còn mặt bên quay xa nguồn sáng nên đậm nhất. Tương phản ba mặt chính là thứ mắt đọc thành khối."
+        },
+        {
+          "cauHoi": "Đứng cao hơn và nhìn xuống một khối trụ đang đặt trên bàn, hai ellip đầu và đáy sẽ thế nào?",
+          "luaChon": [
+            "Dẹt lại gần thành đường thẳng",
+            "Mở rộng hơn và thấy được mặt trong của ellip",
+            "Biến mất vì bị thân khối che",
+            "Chuyển thành hình vuông"
+          ],
+          "dapAnDung": 1,
+          "giaiThich": "Góc nhìn càng cao thì ellip càng mở; khi tầm mắt đi ngang qua mặt ellip, nó dẹt lại gần như một đường thẳng."
+        },
+        {
+          "cauHoi": "Bậc nào KHÔNG thuộc hệ 5 bậc sắc độ của bài?",
+          "luaChon": [
+            "Sáng cao (highlight)",
+            "Phản quang (reflected light)",
+            "Bóng đổ (cast shadow)",
+            "Sương mù hậu cảnh (atmospheric haze)"
+          ],
+          "dapAnDung": 3,
+          "giaiThich": "Năm bậc gồm sáng cao, trung gian, bóng tối, phản quang và bóng đổ. Sương mù hậu cảnh thuộc phối cảnh khí quyển, dùng cho không gian chứ không phải một khối."
+        },
+        {
+          "cauHoi": "Vì sao tô khối cầu bằng một vệt đen đặc vẫn bị coi là sai?",
+          "luaChon": [
+            "Vì màu đen chì làm bóng giấy",
+            "Vì thiếu dải chuyển và phản quang, khối mất độ cong và trông như hình tròn tô màu",
+            "Vì khối cầu không bao giờ có bóng tối",
+            "Vì phải vẽ bóng đổ trước khi tô quả cầu"
+          ],
+          "dapAnDung": 1,
+          "giaiThich": "Khối cầu cần dải chuyển liên tục từ sáng cao xuống nửa tối, bóng tối rồi phản quang. Tô đặc một vệt khiến mắt không đọc được độ cong."
+        }
+      ],
       "status": "active",
       "updatedAt": "2026-11-20T11:00:00.000Z",
       "videos": [
