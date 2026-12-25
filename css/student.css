@@ -817,6 +817,48 @@
   pointer-events: none;
 }
 
+/* Con trỏ mô phỏng viên cọ, bám theo chuột */
+.sv-brush-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--cursor-ring, rgba(28, 25, 23, 0.85));
+  background: radial-gradient(circle at center,
+    var(--cursor-core, transparent) 0%,
+    var(--cursor-core, transparent) var(--cursor-stop, 78%),
+    var(--cursor-fade, transparent) 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 1px 4px rgba(28, 25, 23, 0.18);
+}
+
+.sv-brush-cursor.is-eraser {
+  border-style: dashed;
+  background: none;
+}
+
+.sv-brush-cursor.is-pencil {
+  border-width: 1px;
+}
+
+.sv-brush-cursor.is-tiny::before,
+.sv-brush-cursor.is-tiny::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 1px;
+  background: var(--cursor-ring, rgba(28, 25, 23, 0.85));
+  transform-origin: center;
+}
+
+.sv-brush-cursor.is-tiny::before { transform: translate(-50%, -50%); }
+.sv-brush-cursor.is-tiny::after { transform: translate(-50%, -50%) rotate(90deg); }
+
 .sv-canvas-statusbar {
   display: flex;
   flex-wrap: wrap;
