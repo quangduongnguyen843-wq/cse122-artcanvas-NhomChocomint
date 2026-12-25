@@ -83,7 +83,7 @@
       "ten": "Hình họa cơ bản",
       "moTa": "Dựng hình khối kỷ hà, tỷ lệ và sắc độ trước khi lên màu.",
       "thuTu": 4,
-      "status": "archived"
+      "status": "active"
     }
   ],
   "lessons": [
@@ -657,11 +657,11 @@
       "genreId": 4,
       "teacherId": 2,
       "tieuDe": "Dựng hình khối cơ bản",
-      "tomTat": "Bài cũ: khối hộp, khối trụ, khối cầu và sắc độ 5 bậc (đã lưu trữ).",
-      "noiDung": "Nội dung đã được gộp vào học phần mới, giữ lại để tham khảo.",
+      "tomTat": "Nền tảng hình họa: dựng khối hộp, khối trụ, khối cầu từ trục và tô theo sắc độ 5 bậc.",
+      "noiDung": "Mọi vật thể phức tạp đều quy về ba khối cơ bản: khối hộp, khối trụ và khối cầu. Nắm cách dựng trục và chia sắc độ của ba khối này giúp bạn vẽ tĩnh vật, tượng tròn và hình họa người chính xác hơn hẳn.",
       "flashcards": [],
       "quiz": [],
-      "status": "archived",
+      "status": "active",
       "updatedAt": "2026-11-20T11:00:00.000Z",
       "videos": [
         {
@@ -686,6 +686,43 @@
           "lyDo": "Tác giả sách Mark-making Mastery trình bày đúng hệ 5 bậc của bài: highlight, mid-tone, reflected light, core shadow, cast shadow",
           "ghiChu": "Làm theo thang 5 bậc anh ấy vẽ, sau đó áp lên khối hộp – trụ – cầu. Giới hạn 5 bậc giúp kiểm soát tương phản và tránh tô nhuyễn."
         }
+      ],
+      "thoiLuong": "40 phút tự luyện",
+      "diagramType": "basic-forms",
+      "moTa": "Nền tảng hình họa: dựng khối hộp, khối trụ, khối cầu từ trục và tô theo sắc độ 5 bậc. Có 2 video tham khảo (1 tiếng Việt, 1 tiếng Anh).",
+      "noiDungChiTiet": [
+        {
+          "tieuMuc": "1. Trục và tỉ lệ trước khi soi hình",
+          "doan": "Đóng khung vật thể bằng một chữ nhật tưởng tượng, kẻ trục đứng đi qua tâm khối. Khối trụ và khối cầu giữ trục thẳng đứng; khối hộp nghiêng trục theo hướng nhìn. Trục giúp cân đối chiều cao – chiều ngang và giữ hình không lệch khi bạn thêm nét đậm."
+        },
+        {
+          "tieuMuc": "2. Khối hộp: ba mặt, ba độ đậm",
+          "doan": "Từ mặt chính diện, mở thêm mặt bên và mặt trên. Với nguồn sáng chếch trên bên trái, mặt trên nhận sáng nhiều nhất, mặt chính nhạt vừa, mặt bên đậm nhất. Cạnh gần vẽ sắc và đậm, cạnh xa mờ dần để tạo chiều sâu không khí."
+        },
+        {
+          "tieuMuc": "3. Khối trụ và khối cầu: chuyển bậc mềm",
+          "doan": "Hai đầu khối trụ là hình ellip: nhìn cao thì ellip mở rộng, nhìn ngang thì dẹt lại, hai ellip phải đối xứng qua trục. Khối cầu có dải chuyển liên tục từ sáng cao xuống nửa tối, bóng tối rồi phản quang; bóng đổ đậm nhất ở sát chân vật thể và nhạt dần ra xa."
+        },
+        {
+          "tieuMuc": "4. Sắc độ 5 bậc dùng cho cả ba khối",
+          "doan": "Giới hạn ở năm bậc: sáng cao, trung gian, bóng tối, phản quang và bóng đổ. Giữ đủ năm bậc thì bài vẽ có hình dù chưa tô kỹ; ngược lại tô nhuyễn mà thiếu tương phản thì khối vẫn bẹt như hình tròn tô màu."
+        }
+      ],
+      "mucTieu": [
+        "Dựng được khối hộp, khối trụ, khối cầu đúng trục và tỉ lệ bằng nét nhẹ.",
+        "Nhận biết và tô đủ 5 bậc sắc độ trên mỗi khối.",
+        "Áp dụng cách chia khối vào mẫu tĩnh vật thật như cốc, chai, quả cầu thạch cao."
+      ],
+      "cacBuocThucHanh": [
+        "Vào Xưởng vẽ, bật lưới hướng dẫn 'Lưới 1/3' để đặt ba khối cân đối trong khung hình.",
+        "Dùng Chữ nhật (R) và Hình tròn (O) vẽ khung bao nét mờ, sau đó chuyển sang Đường thẳng (L) kẻ trục và các cạnh chiều sâu.",
+        "Chọn Bút vẽ (B), tăng Độ cứng khoảng 80% để tô bóng tối và phản quang bằng nét song song; hạ Độ cứng khi dải chuyển của khối cầu cần mềm hơn.",
+        "Bấm 'Tải ảnh PNG' khi xong và 'Lưu bản nháp' nếu muốn tô tiếp ở buổi sau."
+      ],
+      "loiThuongGap": [
+        "Bật nét đậm ngay từ đầu nên sai tỉ lệ không xoá được; luôn dựng bằng nét nhẹ, chỉ nhấn đậm khi đã chắc hình.",
+        "Hai ellip của khối trụ không đối xứng hoặc lệch trục, khiến khối trụ nhìn như bị nghiêng.",
+        "Tô khối cầu thành vệt đen đặc, quên phản quang và bóng đổ nên khối bẹt như một hình tròn tô màu."
       ]
     }
   ],
@@ -725,6 +762,56 @@
       "thangDiem": 10,
       "status": "archived",
       "createdAt": "2026-11-25T08:00:00.000Z"
+    },
+    {
+      "tieuDe": "Vẽ người đẹp nhất thế giới",
+      "genreId": 1,
+      "capDo": "beginner",
+      "yeuCau": "Vẽ Nguyễn Minh Anh",
+      "tieuChiCham": [
+        "Bố cục (30%)",
+        "Màu sắc (25%)",
+        "Kỹ thuật (20%)",
+        "Sáng tạo (15%)",
+        "Hoàn thiện (10%)"
+      ],
+      "hanNop": "2027-01-01T16:59:00.000Z",
+      "thangDiem": 10,
+      "status": "active",
+      "teacherId": 2,
+      "id": "VV1hWY6tciE"
+    },
+    {
+      "tieuDe": "Thực hành: Quy tắc một phần ba & Điểm nhấn thị giác",
+      "genreId": 1,
+      "capDo": "beginner",
+      "yeuCau": "Áp dụng nội dung bài lý thuyết \"Quy tắc một phần ba & Điểm nhấn thị giác\" vào tác phẩm nộp trên xưởng vẽ.",
+      "tieuChiCham": [
+        "Bố cục có điểm nhấn",
+        "Màu sắc hài hòa",
+        "Phối cảnh đúng đường chân trời"
+      ],
+      "hanNop": "2027-01-01T16:59:00.000Z",
+      "thangDiem": 10,
+      "status": "active",
+      "teacherId": 2,
+      "id": "zrmll1O5NBg"
+    },
+    {
+      "tieuDe": "Thực hành: Quy tắc một phần ba & Điểm nhấn thị giác",
+      "genreId": 1,
+      "capDo": "beginner",
+      "yeuCau": "Áp dụng nội dung bài lý thuyết \"Quy tắc một phần ba & Điểm nhấn thị giác\" vào tác phẩm nộp trên xưởng vẽ.",
+      "tieuChiCham": [
+        "Bố cục có điểm nhấn",
+        "Màu sắc hài hòa",
+        "Phối cảnh đúng đường chân trời"
+      ],
+      "hanNop": "2027-01-01T16:59:00.000Z",
+      "thangDiem": 10,
+      "status": "active",
+      "teacherId": 2,
+      "id": "RFKT3ifo4ks"
     }
   ],
   "artworks": [
@@ -1291,6 +1378,33 @@
       "type": "lesson",
       "lessonId": "3",
       "lop": "MT12A"
+    },
+    {
+      "title": "Hạn nộp: Vẽ người đẹp nhất thế giới",
+      "date": "2027-01-01",
+      "type": "deadline",
+      "description": "Đề vẽ vừa giao — theo dõi tiến độ nộp bài trên Bảng điều khiển.",
+      "lop": "MT12A",
+      "createdAt": "2026-12-25T13:52:26.001Z",
+      "id": "5nJV2jY-1J4"
+    },
+    {
+      "title": "Hạn nộp: Thực hành: Quy tắc một phần ba & Điểm nhấn thị giác",
+      "date": "2027-01-01",
+      "type": "deadline",
+      "description": "Đề vẽ vừa giao — theo dõi tiến độ nộp bài trên Bảng điều khiển.",
+      "lop": "MT12A",
+      "createdAt": "2026-12-25T14:54:37.911Z",
+      "id": "nsQfyNvAqd4"
+    },
+    {
+      "title": "Hạn nộp: Thực hành: Quy tắc một phần ba & Điểm nhấn thị giác",
+      "date": "2027-01-01",
+      "type": "deadline",
+      "description": "Đề vẽ vừa giao — theo dõi tiến độ nộp bài trên Bảng điều khiển.",
+      "lop": "MT12A",
+      "createdAt": "2026-12-25T14:54:43.385Z",
+      "id": "JKUn2J_oaJA"
     }
   ],
   "parentReports": [
