@@ -694,7 +694,8 @@
 
 .sv-canvas-frame {
   position: relative;
-  width: 100%;
+  width: min(100%, 720px);
+  max-width: 720px;
   margin: 0 auto;
   background: #fff;
   border: 1px solid var(--soft-border);
@@ -861,6 +862,7 @@
 
 .sv-canvas-workspace.is-fullscreen .sv-canvas-frame {
   flex: none;
+  max-width: none;
   margin: auto;
   border-radius: 4px;
   box-shadow: 0 2px 14px rgba(24, 24, 27, 0.1);

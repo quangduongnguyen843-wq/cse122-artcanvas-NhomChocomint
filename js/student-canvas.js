@@ -462,12 +462,19 @@
       var availH = viewport.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
       var ratio = canvas.width / canvas.height;
       var w = Math.max(160, Math.min(availW, availH * ratio));
+      frame.style.maxWidth = "none";
       frame.style.width = Math.floor(w) + "px";
       frame.style.height = "";
     } else {
       var zoomSelect = document.getElementById("canvas-zoom-select");
       var scale = zoomSelect ? Number(zoomSelect.value) || 1 : 1;
-      frame.style.width = (scale * 100) + "%";
+      if (scale <= 1) {
+        frame.style.width = "min(100%, 720px)";
+        frame.style.maxWidth = "720px";
+      } else {
+        frame.style.maxWidth = "none";
+        frame.style.width = Math.round(720 * scale) + "px";
+      }
       frame.style.height = "";
     }
   }
