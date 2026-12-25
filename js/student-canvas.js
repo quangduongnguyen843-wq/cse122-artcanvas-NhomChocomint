@@ -6,7 +6,7 @@
 
 (function () {
   var user = getCurrentUser();
-  var studentId = user && user.id ? Number(user.id) : null;
+  var studentId = svGetStudentId();
 
   var canvas, ctx, overlay, octx;
   var isDrawing = false;
@@ -438,8 +438,8 @@
   /* ---------- Server data ---------- */
   function loadServerData() {
     Promise.all([
-      apiGet("brushPresets", { status: "active" }).catch(function () { return []; }),
-      apiGet("colorPalettes", { status: "active" }).catch(function () { return []; })
+      svGet("brushPresets", { status: "active" }),
+      svGet("colorPalettes", { status: "active" })
     ]).then(function (results) {
       allPresets = results[0] || [];
       allPalettes = results[1] || [];
@@ -584,12 +584,12 @@
 
     var promise;
     if (currentArtworkId) {
-      promise = apiPatch("artworks/" + currentArtworkId, payload);
+      promise = svPatch("artworks/" + currentArtworkId, payload);
     } else {
       payload.version = 1;
       payload.parentArtworkId = null;
       payload.createdAt = new Date().toISOString();
-      promise = apiPost("artworks", payload);
+      promise = svPost("artworks", payload);
     }
 
     promise.then(function (result) {
@@ -601,7 +601,7 @@
   }
 
   function loadArtwork(artworkId) {
-    apiGet("artworks/" + artworkId).then(function (artwork) {
+    svGet("artworks/" + artworkId).then(function (artwork) {
       if (!artwork || !artwork.canvasData) {
         showToast("Không tìm thấy dữ liệu tranh.", "warning");
         return;

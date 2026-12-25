@@ -6,7 +6,7 @@
 
 (function () {
   var user = getCurrentUser();
-  var studentId = user && user.id ? Number(user.id) : null;
+  var studentId = svGetStudentId();
 
   var allArtworks = [];
   var allReviews = [];
@@ -24,12 +24,12 @@
 
   function loadGallery() {
     Promise.all([
-      apiGet("artworks", { studentId: studentId }).catch(function () { return []; }),
-      apiGet("reviews").catch(function () { return []; }),
-      apiGet("assignments").catch(function () { return []; }),
-      apiGet("colorPalettes").catch(function () { return []; })
+      svGet("artworks", { studentId: studentId }),
+      svGet("reviews"),
+      svGet("assignments"),
+      svGet("colorPalettes")
     ]).then(function (results) {
-      allArtworks = results[0] || [];
+      allArtworks = (results[0] || []).filter(function (a) { return a.status !== "archived"; });
       allReviews = results[1] || [];
       allAssignments = results[2] || [];
       allPalettes = results[3] || [];
@@ -83,9 +83,9 @@
 
       var statusBadge = getStatusBadge(artwork.status);
       var scoreText = artwork.diem != null ? artwork.diem + "/10" : "Chưa chấm";
-      var assignment = allAssignments.find(function (a) { return a.id === artwork.assignmentId; });
+      var assignment = allAssignments.find(function (a) { return String(a.id) === String(artwork.assignmentId); });
       var assignmentName = assignment ? assignment.tieuDe : "—";
-      var palette = allPalettes.find(function (p) { return p.id === artwork.paletteId; });
+      var palette = allPalettes.find(function (p) { return String(p.id) === String(artwork.paletteId); });
       var paletteName = palette ? palette.ten : "";
 
       var thumbHtml;
@@ -145,7 +145,7 @@
     container.querySelectorAll("[data-archive-id]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var id = btn.getAttribute("data-archive-id");
-        apiPatch("artworks/" + id, { status: "archived" }).then(function () {
+        svPatch("artworks/" + id, { status: "archived" }).then(function () {
           showToast("Đã lưu trữ tác phẩm.", "success");
           allArtworks = allArtworks.filter(function (a) { return String(a.id) !== String(id); });
           renderGallery();
@@ -171,8 +171,8 @@
 
   /* ---------- Review modal ---------- */
   function showReviewModal(artworkId) {
-    var artwork = allArtworks.find(function (a) { return a.id === artworkId; });
-    var review = allReviews.find(function (r) { return r.artworkId === artworkId; });
+    var artwork = allArtworks.find(function (a) { return String(a.id) === String(artworkId); });
+    var review = allReviews.find(function (r) { return String(r.artworkId) === String(artworkId); });
 
     var title = document.getElementById("review-modal-title");
     var body = document.getElementById("review-modal-body");
@@ -220,7 +220,7 @@
     }
 
     pairs.forEach(function (pair, idx) {
-      var review = allReviews.find(function (r) { return r.artworkId === pair.original.id; });
+      var review = allReviews.find(function (r) { return String(r.artworkId) === String(pair.original.id); });
       var pairDiv = document.createElement("div");
       pairDiv.className = "sv-compare-pair";
 
@@ -252,7 +252,7 @@
     var pairs = [];
     allArtworks.forEach(function (a) {
       if (a.parentArtworkId) {
-        var parent = allArtworks.find(function (p) { return p.id === a.parentArtworkId; });
+        var parent = allArtworks.find(function (p) { return String(p.id) === String(a.parentArtworkId); });
         if (parent) {
           pairs.push({ original: parent, revised: a });
         }

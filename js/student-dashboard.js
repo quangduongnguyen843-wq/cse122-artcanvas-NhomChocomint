@@ -6,7 +6,7 @@
 
 (function () {
   var user = getCurrentUser();
-  var studentId = user && user.id ? Number(user.id) : null;
+  var studentId = svGetStudentId();
 
   var allLessons = [];
   var allGenres = [];
@@ -34,10 +34,10 @@
 
   function loadAll() {
     Promise.all([
-      apiGet("lessons", { status: "active" }).catch(function () { return []; }),
-      apiGet("genres", { status: "active" }).catch(function () { return []; }),
-      apiGet("assignments", { status: "active" }).catch(function () { return []; }),
-      studentId ? apiGet("artworks", { studentId: studentId }).catch(function () { return []; }) : Promise.resolve([])
+      svGet("lessons", { status: "active" }),
+      svGet("genres", { status: "active" }),
+      svGet("assignments", { status: "active" }),
+      svGet("artworks", { studentId: studentId })
     ]).then(function (results) {
       allLessons = results[0] || [];
       allGenres = results[1] || [];
@@ -120,7 +120,7 @@
   }
 
   function loadFlashcardsForLesson(lessonId) {
-    var lesson = allLessons.find(function (l) { return l.id === lessonId; });
+    var lesson = allLessons.find(function (l) { return String(l.id) === String(lessonId); });
     if (!lesson || !lesson.flashcards) {
       flashcardData = [];
       setText("flashcard-front-text", "Bài học này chưa có thẻ.");
@@ -179,7 +179,7 @@
   }
 
   function loadQuizForLesson(lessonId) {
-    var lesson = allLessons.find(function (l) { return l.id === lessonId; });
+    var lesson = allLessons.find(function (l) { return String(l.id) === String(lessonId); });
     if (!lesson || !lesson.quiz) {
       quizData = [];
       setText("quiz-question", "Bài học này chưa có câu hỏi.");
@@ -280,7 +280,7 @@
     }
 
     filtered.forEach(function (lesson) {
-      var genre = allGenres.find(function (g) { return g.id === lesson.genreId; });
+      var genre = allGenres.find(function (g) { return String(g.id) === String(lesson.genreId); });
       var card = document.createElement("div");
       card.className = "sv-lesson-card";
 
@@ -327,7 +327,7 @@
       var isExpired = diff <= 0;
       var isUrgent = !isExpired && diff < 3 * 24 * 60 * 60 * 1000;
 
-      var genre = allGenres.find(function (g) { return g.id === assignment.genreId; });
+      var genre = allGenres.find(function (g) { return String(g.id) === String(assignment.genreId); });
 
       var card = document.createElement("div");
       card.className = "sv-assignment-card" + (isUrgent ? " sv-urgent" : "");

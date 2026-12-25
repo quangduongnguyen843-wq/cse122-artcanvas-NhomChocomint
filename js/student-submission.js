@@ -6,7 +6,7 @@
 
 (function () {
   var user = getCurrentUser();
-  var studentId = user && user.id ? Number(user.id) : null;
+  var studentId = svGetStudentId();
 
   var allAssignments = [];
   var allArtworks = [];
@@ -24,9 +24,9 @@
 
   function loadData() {
     Promise.all([
-      apiGet("assignments", { status: "active" }).catch(function () { return []; }),
-      apiGet("artworks", { studentId: studentId }).catch(function () { return []; }),
-      apiGet("reviews").catch(function () { return []; })
+      svGet("assignments", { status: "active" }),
+      svGet("artworks", { studentId: studentId }),
+      svGet("reviews")
     ]).then(function (results) {
       allAssignments = results[0] || [];
       allArtworks = results[1] || [];
@@ -65,7 +65,7 @@
       else if (isUrgent) countdownClass += " sv-urgent";
 
       var submittedCount = allArtworks.filter(function (a) {
-        return a.assignmentId === assignment.id && (a.status === "submitted" || a.status === "graded");
+        return String(a.assignmentId) === String(assignment.id) && (a.status === "submitted" || a.status === "graded");
       }).length;
 
       card.innerHTML =
@@ -254,7 +254,7 @@
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };
-      apiPost("artworks", newPayload).then(function (result) {
+      svPost("artworks", newPayload).then(function (result) {
         showToast("Đã tạo bản sửa v" + newPayload.version + "!", "success");
         allArtworks.push(result);
         renderVersionTable();
@@ -263,7 +263,7 @@
         showToast("Lỗi: " + err.message, "error");
       });
     } else {
-      apiPatch("artworks/" + artworkId, {
+      svPatch("artworks/" + artworkId, {
         status: "submitted",
         assignmentId: Number(assignmentId),
         ideaNote: note,
@@ -287,7 +287,7 @@
     tbody.innerHTML = "";
 
     var myArtworks = allArtworks.filter(function (a) {
-      return a.studentId === studentId;
+      return String(a.studentId) === String(studentId);
     }).sort(function (a, b) {
       return new Date(b.updatedAt) - new Date(a.updatedAt);
     });
@@ -298,7 +298,7 @@
     }
 
     myArtworks.forEach(function (artwork) {
-      var review = allReviews.find(function (r) { return r.artworkId === artwork.id; });
+      var review = allReviews.find(function (r) { return String(r.artworkId) === String(artwork.id); });
       var tr = document.createElement("tr");
 
       var reviewText = review ? escapeHtml(truncate(review.nhanXet, 60)) : '<span class="muted">—</span>';
@@ -353,7 +353,7 @@
       updatedAt: new Date().toISOString()
     };
 
-    apiPost("artworks", newPayload).then(function (result) {
+    svPost("artworks", newPayload).then(function (result) {
       showToast("Đã tạo bản sửa v" + newPayload.version + "!", "success");
       allArtworks.push(result);
       renderVersionTable();
