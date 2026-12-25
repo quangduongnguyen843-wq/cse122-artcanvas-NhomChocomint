@@ -458,15 +458,17 @@
 
     if (isWorkspaceFullscreen()) {
       var cs = window.getComputedStyle(viewport);
-      var availW = viewport.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
-      var availH = viewport.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2;
+      var availW = viewport.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+      var availH = viewport.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
       var ratio = canvas.width / canvas.height;
       var w = Math.max(160, Math.min(availW, availH * ratio));
       frame.style.width = Math.floor(w) + "px";
+      frame.style.height = "";
     } else {
       var zoomSelect = document.getElementById("canvas-zoom-select");
       var scale = zoomSelect ? Number(zoomSelect.value) || 1 : 1;
       frame.style.width = (scale * 100) + "%";
+      frame.style.height = "";
     }
   }
 
@@ -489,6 +491,10 @@
       fitCanvasFrame();
       drawOverlay();
     });
+    window.setTimeout(function () {
+      fitCanvasFrame();
+      drawOverlay();
+    }, 60);
   }
 
   function enterFullscreen() {
