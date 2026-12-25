@@ -209,7 +209,31 @@
         }
       ],
       "status": "active",
-      "updatedAt": "2026-12-10T14:00:00.000Z"
+      "updatedAt": "2026-12-10T14:00:00.000Z",
+      "videos": [
+        {
+          "videoId": "sQyquPmATww",
+          "url": "https://www.youtube.com/watch?v=sQyquPmATww",
+          "tieuDe": "The Rule of Thirds in Art",
+          "kenh": "Drawing & Painting - The Virtual Instructor",
+          "thoiLuong": "12:41",
+          "luotXem": "193K",
+          "ngonNgu": "EN",
+          "lyDo": "Kênh nghệ thuật uy tín, hướng dẫn từng bước trên ví dụ thật",
+          "ghiChu": "Xem 0:00–5:30 để nắm lưới 3x3 và 4 điểm mạnh; 8:00 trở đi là các ví dụ phá quy tắc có chủ đích."
+        },
+        {
+          "videoId": "VwUZ3PivD6I",
+          "url": "https://www.youtube.com/watch?v=VwUZ3PivD6I",
+          "tieuDe": "Composition in Art Explained",
+          "kenh": "Art with Flo",
+          "thoiLuong": "10:35",
+          "luotXem": "385K",
+          "ngonNgu": "EN",
+          "lyDo": "Kênh nghệ thuật uy tín, hướng dẫn từng bước trên ví dụ thật",
+          "ghiChu": "Tổng quan ngắn các nguyên tắc bố cục; chương Leading Lines ở 1:09 và Rule of Thirds ở 2:30."
+        }
+      ]
     },
     {
       "id": "2",
@@ -338,7 +362,31 @@
         }
       ],
       "status": "active",
-      "updatedAt": "2026-12-12T09:30:00.000Z"
+      "updatedAt": "2026-12-12T09:30:00.000Z",
+      "videos": [
+        {
+          "videoId": "2QTHs7QSR9o",
+          "url": "https://www.youtube.com/watch?v=2QTHs7QSR9o",
+          "tieuDe": "Color Theory for Beginners | FREE COURSE",
+          "kenh": "Envato Tuts+",
+          "thoiLuong": "24:45",
+          "luotXem": "479K",
+          "ngonNgu": "EN",
+          "lyDo": "Kênh nghệ thuật uy tín, đã xác minh qua YouTube oEmbed",
+          "ghiChu": "Đầy đủ vòng thuần sắc, hue/value/saturation và các loại hòa sắc; xem mục 60-30-10 ở 14:20."
+        },
+        {
+          "videoId": "0UC3SKBWAnI",
+          "url": "https://www.youtube.com/watch?v=0UC3SKBWAnI",
+          "tieuDe": "MASTER BASIC COLOR THEORY in under 10 min",
+          "kenh": "Marc Brunet",
+          "thoiLuong": "10:36",
+          "luotXem": "109K",
+          "ngonNgu": "EN",
+          "lyDo": "Kênh nghệ thuật uy tín, đã xác minh qua YouTube oEmbed",
+          "ghiChu": "Bản tóm tắt nhanh dành cho ôn trước buổi chấm điểm, có ví dụ dựng palette trong phần mềm vẽ."
+        }
+      ]
     },
     {
       "id": "3",
@@ -446,7 +494,31 @@
         }
       ],
       "status": "active",
-      "updatedAt": "2026-12-15T16:00:00.000Z"
+      "updatedAt": "2026-12-15T16:00:00.000Z",
+      "videos": [
+        {
+          "videoId": "IF37AWkbcuk",
+          "url": "https://www.youtube.com/watch?v=IF37AWkbcuk",
+          "tieuDe": "HỌC VẼ PHỐI CẢNH - Phần 1/3",
+          "kenh": "Bill Le",
+          "thoiLuong": "6:17",
+          "luotXem": "9K",
+          "ngonNgu": "VI",
+          "lyDo": "Kênh nghệ thuật uy tín, hướng dẫn từng bước trên ví dụ thật",
+          "ghiChu": "Video tiếng Việt: dựng đường chân trời, đặt điểm tụ và kẻ các tia hội tụ đúng như sơ đồ trong bài."
+        },
+        {
+          "videoId": "FCsaWiqSEiI",
+          "url": "https://www.youtube.com/watch?v=FCsaWiqSEiI",
+          "tieuDe": "Linear Perspective Drawing Part 2 | One point Perspective",
+          "kenh": "Alphonso Dunn",
+          "thoiLuong": "14:08",
+          "luotXem": "90K",
+          "ngonNgu": "EN",
+          "lyDo": "Kênh nghệ thuật uy tín, hướng dẫn từng bước trên ví dụ thật",
+          "ghiChu": "Alphonso Dunn (giáo sư mỹ thuật) dựng phố 1 điểm tụ bằng bút mực — rất hợp để luyện nét dựng hình."
+        }
+      ]
     },
     {
       "id": "5",
@@ -554,7 +626,31 @@
         }
       ],
       "status": "active",
-      "updatedAt": "2026-12-22T09:00:00.000Z"
+      "updatedAt": "2026-12-22T09:00:00.000Z",
+      "videos": [
+        {
+          "videoId": "VwUZ3PivD6I",
+          "url": "https://www.youtube.com/watch?v=VwUZ3PivD6I",
+          "tieuDe": "Composition in Art Explained",
+          "kenh": "Art with Flo",
+          "thoiLuong": "10:35",
+          "luotXem": "385K",
+          "ngonNgu": "EN",
+          "lyDo": "Kênh nghệ thuật uy tín, hướng dẫn từng bước trên ví dụ thật",
+          "ghiChu": "Phần Leading Lines và Balance giúp thấy cách mắt di chuyển theo mảng lớn – mảng nhỏ."
+        },
+        {
+          "videoId": "mkzMbm1Rm5s",
+          "url": "https://www.youtube.com/watch?v=mkzMbm1Rm5s",
+          "tieuDe": "The Ultimate Beginner's Guide to Art Composition",
+          "kenh": "Emily Olson Art",
+          "thoiLuong": "45:00",
+          "luotXem": "13K",
+          "ngonNgu": "EN",
+          "lyDo": "Kênh nghệ thuật uy tín, hướng dẫn từng bước trên ví dụ thật",
+          "ghiChu": "Bài dài, xem khi muốn đào sâu cân bằng bất đối xứng và nhịp điệu; có phân tích tranh của học viên."
+        }
+      ]
     },
     {
       "id": "4",
@@ -566,7 +662,31 @@
       "flashcards": [],
       "quiz": [],
       "status": "archived",
-      "updatedAt": "2026-11-20T11:00:00.000Z"
+      "updatedAt": "2026-11-20T11:00:00.000Z",
+      "videos": [
+        {
+          "videoId": "U4AeG1ec7sY",
+          "url": "https://www.youtube.com/watch?v=U4AeG1ec7sY",
+          "tieuDe": "Buổi 12: Hướng dẫn vẽ KHỐI CẦU",
+          "kenh": "VÕ TẤN THANH (Mỹ thuật CMC)",
+          "thoiLuong": "34:43",
+          "luotXem": "157K",
+          "ngonNgu": "VI",
+          "lyDo": "Bài giảng của trung tâm luyện thi Kiến trúc – Mỹ thuật CMC, dạy từ dựng hình đến lên sắc độ khối cầu hoàn toàn bằng tiếng Việt",
+          "ghiChu": "Xem phần đầu để nắm cách tìm trục và dựng khung, rồi tô theo. Cùng playlist có buổi 6 (khối lập phương) và buổi 11 (khối trụ)."
+        },
+        {
+          "videoId": "qUDaikhYc7I",
+          "url": "https://www.youtube.com/watch?v=qUDaikhYc7I",
+          "tieuDe": "How to Shade with Only 5 Values",
+          "kenh": "Brent Eviston",
+          "thoiLuong": "20:21",
+          "luotXem": "39K",
+          "ngonNgu": "EN",
+          "lyDo": "Tác giả sách Mark-making Mastery trình bày đúng hệ 5 bậc của bài: highlight, mid-tone, reflected light, core shadow, cast shadow",
+          "ghiChu": "Làm theo thang 5 bậc anh ấy vẽ, sau đó áp lên khối hộp – trụ – cầu. Giới hạn 5 bậc giúp kiểm soát tương phản và tránh tô nhuyễn."
+        }
+      ]
     }
   ],
   "assignments": [
@@ -1110,10 +1230,17 @@
           "senderRole": "teacher",
           "noiDung": "Em thử thêm một lớp màu trắng ngà mỏng lên trên nhé. Màu nước chồng lớp sẽ tạo độ trong và sáng hơn.",
           "createdAt": "2026-12-20T10:30:00.000Z"
+        },
+        {
+          "id": "m1798203118376",
+          "senderId": 2,
+          "senderRole": "teacher",
+          "noiDung": "helo",
+          "createdAt": "2026-12-25T12:51:58.376Z"
         }
       ],
       "status": "active",
-      "updatedAt": "2026-12-20T10:30:00.000Z"
+      "updatedAt": "2026-12-25T12:51:58.376Z"
     }
   ],
   "calendarEvents": [

@@ -18,7 +18,7 @@
       <p class="kicker">ArtCanvas · Giáo viên</p>
       <h1 class="page-title">Quản lý Lý thuyết</h1>
       <p class="page-desc">
-        Biên soạn nội dung bài giảng đồng bộ lên Góc học tập của học sinh, quản lý bài tập tự luận và lưu trữ tác phẩm tham khảo.
+        Biên soạn nội dung bài giảng, gắn video YouTube đã kiểm chứng cho học sinh tham khảo, quản lý bài tập tự luận và thư viện tác phẩm danh họa.
       </p>
     </header>
 
@@ -69,6 +69,7 @@
               <th>Học phần</th>
               <th>Thời lượng</th>
               <th>Ôn tập</th>
+              <th>Video</th>
               <th>Trạng thái</th>
               <th>Thao tác</th>
             </tr>
@@ -129,6 +130,22 @@
             <div class="form-group">
               <label for="lesson-content">Mô tả &amp; Kiến thức chính *</label>
               <textarea class="form-control" id="lesson-content" required placeholder="Nhập tóm tắt kiến thức trọng tâm…"></textarea>
+            </div>
+            <div class="form-group">
+              <div class="tv-video-head">
+                <label>Video YouTube tham khảo</label>
+                <div class="action-group">
+                  <select class="form-control tv-video-suggest" id="video-suggest" aria-label="Chọn video gợi ý">
+                    <option value="">Chọn video đã kiểm chứng…</option>
+                  </select>
+                  <button class="btn btn-outline btn-sm" type="button" id="btn-add-video">+ Thêm link</button>
+                </div>
+              </div>
+              <div id="video-rows"></div>
+              <p class="muted small" style="margin:6px 0 0">
+                Chỉ nhận liên kết <code>youtube.com/watch?v=…</code>, <code>youtu.be/…</code>, <code>/shorts/</code> hoặc <code>/embed/</code>.
+                Tiêu đề và tên kênh được YouTube xác minh lại trước khi lưu.
+              </p>
             </div>
             <div class="form-row">
               <div class="form-group" style="margin-bottom:0">

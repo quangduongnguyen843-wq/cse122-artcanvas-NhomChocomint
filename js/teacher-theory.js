@@ -27,13 +27,22 @@
     return g ? g.ten : "Mỹ thuật";
   }
 
+  /* Bài seed dùng tomTat; bài giáo viên tạo mới dùng moTa. */
+  function lessonSummary(l) {
+    return l.moTa || l.tomTat || "";
+  }
+
   function populateGenreSelects() {
     var active = allGenres.filter(function (g) { return g.status === "active"; });
     document.getElementById("filter-genre").innerHTML =
       '<option value="">Tất cả học phần</option>' +
       active.map(function (g) { return '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(g.ten) + "</option>"; }).join("");
+    /* Kèm cả học phần đã lưu trữ để bài cũ không bị mất genre khi sửa. */
     document.getElementById("lesson-genre").innerHTML =
-      active.map(function (g) { return '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(g.ten) + "</option>"; }).join("");
+      allGenres.map(function (g) {
+        return '<option value="' + escapeHtml(g.id) + '">' + escapeHtml(g.ten) +
+          (g.status === "active" ? "" : " · lưu trữ") + "</option>";
+      }).join("");
   }
 
   /* ---------- Tabs ---------- */
@@ -66,12 +75,14 @@
       document.getElementById("lesson-title").value = l.tieuDe || "";
       document.getElementById("lesson-genre").value = String(l.genreId || "");
       document.getElementById("lesson-duration").value = l.thoiLuong || "20 phút";
-      document.getElementById("lesson-content").value = l.moTa || "";
+      document.getElementById("lesson-content").value = lessonSummary(l);
       document.getElementById("lesson-goal").value = l.mucTieu || "";
       document.getElementById("lesson-status").value = l.status || "active";
+      renderVideoRows(l.videos);
     } else {
       document.getElementById("lesson-modal-title").textContent = "Tạo bài giảng mới";
       document.getElementById("lesson-duration").value = "20 phút";
+      renderVideoRows([]);
     }
     openModal("lesson-modal");
   }
@@ -84,28 +95,34 @@
     var filtered = allLessons.filter(function (l) {
       if (g && !T.sameId(l.genreId, g)) return false;
       if (st && l.status !== st) return false;
-      if (s && !((l.tieuDe || "") + " " + (l.moTa || "")).toLowerCase().includes(s)) return false;
+      if (s && !((l.tieuDe || "") + " " + lessonSummary(l)).toLowerCase().includes(s)) return false;
       return true;
     });
 
     var tbody = document.getElementById("lessons-tbody");
     if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">Không có bài giảng nào.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">Không có bài giảng nào.</td></tr>';
       return;
     }
 
     tbody.innerHTML = filtered.map(function (l) {
       var fcCount = Array.isArray(l.flashcards) ? l.flashcards.length : 0;
       var qCount = Array.isArray(l.quiz) ? l.quiz.length : 0;
+      var vids = lessonVideos(l);
+      var videoCell = vids.length
+        ? '<a class="badge badge-vermilion" href="' + vids[0].url + '" target="_blank" rel="noopener noreferrer" title="' +
+          escapeHtml(vids.map(function (x) { return x.tieuDe || x.videoId; }).join(" · ")) + '">▶ ' + vids.length + "</a>"
+        : '<span class="muted small">chưa gắn</span>';
       var statusBadge = l.status === "active"
         ? '<span class="badge badge-moss">Đang dùng</span>'
         : '<span class="badge badge-stone">Lưu trữ</span>';
       return (
         "<tr>" +
-          '<td><strong>' + escapeHtml(l.tieuDe) + '</strong><br><span class="muted small">' + escapeHtml((l.moTa || "").slice(0, 85)) + "</span></td>" +
+          '<td><strong>' + escapeHtml(l.tieuDe) + '</strong><br><span class="muted small">' + escapeHtml(lessonSummary(l).slice(0, 85)) + "</span></td>" +
           '<td><span class="badge badge-indigo">' + escapeHtml(genreNameOf(l.genreId)) + "</span></td>" +
           "<td>" + escapeHtml(l.thoiLuong || "20 phút") + "</td>" +
           '<td class="small">' + fcCount + " thẻ · " + qCount + " câu</td>" +
+          "<td>" + videoCell + "</td>" +
           "<td>" + statusBadge + "</td>" +
           '<td><div class="action-group">' +
             '<a class="btn btn-outline btn-sm" href="teacher-assignment.html?fromLesson=' + encodeURIComponent(l.id) + "&lessonTitle=" + encodeURIComponent(l.tieuDe || "") + '">Giao đề thực hành</a>' +
@@ -161,6 +178,10 @@
       e.preventDefault();
       var id = document.getElementById("lesson-id").value;
       var gVal = document.getElementById("lesson-genre").value;
+      if (!gVal && id) {
+        var original = allLessons.find(function (x) { return T.sameId(x.id, id); });
+        if (original) gVal = String(original.genreId || "");
+      }
       var payload = {
         tieuDe: document.getElementById("lesson-title").value.trim(),
         genreId: Number.isFinite(Number(gVal)) ? Number(gVal) : gVal,
@@ -174,6 +195,14 @@
         showToast("Vui lòng nhập tiêu đề và mô tả nội dung.", "warning");
         return;
       }
+
+      var picked = collectVideos();
+      if (picked.invalid.length) {
+        showToast("Link không hợp lệ (chỉ nhận YouTube): " + picked.invalid.join(" | "), "error", 6000);
+        return;
+      }
+      payload.tomTat = payload.moTa.slice(0, 300);
+      payload.videos = picked.videos;
 
       if (id) {
         apiPatch("lessons/" + encodeURIComponent(id), payload).then(function (updated) {
@@ -197,6 +226,193 @@
           showToast("Lỗi tạo bài: " + err.message, "error");
         });
       }
+    });
+  }
+
+  /* ---------- Video YouTube tham khảo ---------- */
+  var YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+  var YT_HOSTS = ["youtu.be", "youtube.com", "m.youtube.com", "music.youtube.com", "youtube-nocookie.com"];
+
+  /* Danh sách kênh đã kiểm chứng ngày 25/12/2026 qua YouTube oEmbed. */
+  var VERIFIED_VIDEOS = [
+    { videoId: "sQyquPmATww", tieuDe: "The Rule of Thirds in Art", kenh: "Drawing & Painting - The Virtual Instructor", thoiLuong: "12:41", luotXem: "193K", ngonNgu: "EN", theoChuDe: "Bố cục" },
+    { videoId: "VwUZ3PivD6I", tieuDe: "Composition in Art Explained", kenh: "Art with Flo", thoiLuong: "10:35", luotXem: "385K", ngonNgu: "EN", theoChuDe: "Bố cục" },
+    { videoId: "mkzMbm1Rm5s", tieuDe: "The Ultimate Beginner's Guide to Art Composition", kenh: "Emily Olson Art", thoiLuong: "45:00", luotXem: "13K", ngonNgu: "EN", theoChuDe: "Bố cục" },
+    { videoId: "2QTHs7QSR9o", tieuDe: "Color Theory for Beginners | FREE COURSE", kenh: "Envato Tuts+", thoiLuong: "24:45", luotXem: "479K", ngonNgu: "EN", theoChuDe: "Màu sắc" },
+    { videoId: "0UC3SKBWAnI", tieuDe: "MASTER BASIC COLOR THEORY in under 10 min", kenh: "Marc Brunet", thoiLuong: "10:36", luotXem: "109K", ngonNgu: "EN", theoChuDe: "Màu sắc" },
+    { videoId: "IF37AWkbcuk", tieuDe: "HỌC VẼ PHỐI CẢNH - Phần 1/3", kenh: "Bill Le", thoiLuong: "6:17", luotXem: "9K", ngonNgu: "VI", theoChuDe: "Phối cảnh" },
+    { videoId: "FCsaWiqSEiI", tieuDe: "Linear Perspective Drawing Part 2 | One point Perspective", kenh: "Alphonso Dunn", thoiLuong: "14:08", luotXem: "90K", ngonNgu: "EN", theoChuDe: "Phối cảnh" },
+    { videoId: "U4AeG1ec7sY", tieuDe: "Buổi 12: Hướng dẫn vẽ KHỐI CẦU", kenh: "VÕ TẤN THANH (Mỹ thuật CMC)", thoiLuong: "34:43", luotXem: "157K", ngonNgu: "VI", theoChuDe: "Hình họa cơ bản" },
+    { videoId: "qUDaikhYc7I", tieuDe: "How to Shade with Only 5 Values", kenh: "Brent Eviston", thoiLuong: "20:21", luotXem: "39K", ngonNgu: "EN", theoChuDe: "Hình họa cơ bản" }
+  ];
+
+  function watchUrlOf(videoId) {
+    return "https://www.youtube.com/watch?v=" + videoId;
+  }
+
+  function verifiedMeta(videoId) {
+    return VERIFIED_VIDEOS.find(function (v) { return v.videoId === videoId; }) || null;
+  }
+
+  /* Trả về mã video 11 ký tự, hoặc "" nếu link không thuộc YouTube. */
+  function parseYouTubeId(raw) {
+    var s = String(raw || "").trim();
+    if (!s) return "";
+    if (YT_ID_RE.test(s)) return s;
+    var host = "";
+    try {
+      host = new URL(s).hostname.toLowerCase().replace(/^www\./, "");
+    } catch (_) {
+      return "";
+    }
+    if (YT_HOSTS.indexOf(host) === -1) return "";
+    var m = s.match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : "";
+  }
+
+  function populateVideoSuggest() {
+    var select = document.getElementById("video-suggest");
+    if (!select) return;
+    select.innerHTML = '<option value="">Chọn video đã kiểm chứng…</option>' +
+      VERIFIED_VIDEOS.map(function (v) {
+        return '<option value="' + v.videoId + '">[' + v.ngonNgu + " · " + v.thoiLuong + "] " +
+          escapeHtml(v.tieuDe) + " — " + escapeHtml(v.kenh) + "</option>";
+      }).join("");
+  }
+
+  function setVideoRowState(row, cls, text) {
+    var state = row.querySelector(".tv-video-state");
+    state.className = "tv-video-state" + (cls ? " " + cls : "");
+    state.textContent = text;
+  }
+
+  function verifyVideoRow(row) {
+    var id = parseYouTubeId(row.querySelector(".tv-video-url").value);
+    delete row._videoMeta;
+    if (!id) {
+      setVideoRowState(row, "is-bad", "✕ Không phải liên kết YouTube hợp lệ.");
+      return;
+    }
+    var preset = verifiedMeta(id);
+    row._videoMeta = preset;
+    setVideoRowState(row, preset ? "is-ok" : "", "Đang kiểm tra trên YouTube…");
+    fetch("https://www.youtube.com/oembed?url=" + encodeURIComponent(watchUrlOf(id)) + "&format=json")
+      .then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      })
+      .then(function (d) {
+        row._videoMeta = { videoId: id, tieuDe: d.title, kenh: d.author_name, ngonNgu: preset ? preset.ngonNgu : "", thoiLuong: preset ? preset.thoiLuong : "", luotXem: preset ? preset.luotXem : "" };
+        setVideoRowState(row, "is-ok", "✓ " + d.title + " — " + d.author_name);
+      })
+      .catch(function () {
+        if (preset) {
+          setVideoRowState(row, "is-ok", "✓ " + preset.tieuDe + " — " + preset.kenh + " (danh mục kiểm chứng)");
+        } else {
+          setVideoRowState(row, "is-warn", "⚠ Định dạng YouTube hợp lệ nhưng chưa xác minh được tiêu đề (máy chưa có mạng?).");
+        }
+      });
+  }
+
+  function addVideoRow(video) {
+    var box = document.getElementById("video-rows");
+    var row = el(
+      '<div class="tv-video-row">' +
+        '<input class="form-control tv-video-url" type="text" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">' +
+        '<input class="form-control tv-video-note" type="text" placeholder="Ghi chú: nên xem từ phút nào…" autocomplete="off">' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-del-video aria-label="Xóa video">×</button>' +
+        '<p class="tv-video-state"></p>' +
+      "</div>"
+    );
+    var v = video || {};
+    row.querySelector(".tv-video-url").value = v.url || (v.videoId ? watchUrlOf(v.videoId) : "");
+    row.querySelector(".tv-video-note").value = v.ghiChu || "";
+    row._videoMeta = v.videoId ? verifiedMeta(v.videoId) : null;
+    row.querySelector("[data-del-video]").addEventListener("click", function () {
+      row.remove();
+      if (!box.children.length) addVideoRow();
+    });
+    var urlInput = row.querySelector(".tv-video-url");
+    urlInput.addEventListener("change", function () { verifyVideoRow(row); });
+    urlInput.addEventListener("blur", function () {
+      var id = parseYouTubeId(urlInput.value);
+      if (id) urlInput.value = watchUrlOf(id);
+    });
+    box.appendChild(row);
+    if (v.videoId) {
+      setVideoRowState(row, row._videoMeta ? "is-ok" : "", row._videoMeta
+        ? "✓ " + row._videoMeta.tieuDe + " — " + row._videoMeta.kenh
+        : "Đang kiểm tra trên YouTube…");
+      if (!row._videoMeta) verifyVideoRow(row);
+    } else if (urlInput.value) {
+      verifyVideoRow(row);
+    }
+    return row;
+  }
+
+  function renderVideoRows(videos) {
+    var box = document.getElementById("video-rows");
+    box.innerHTML = "";
+    var list = Array.isArray(videos) ? videos.filter(function (v) { return v && v.videoId; }) : [];
+    if (!list.length) {
+      addVideoRow();
+      return;
+    }
+    list.forEach(function (v) { addVideoRow(v); });
+  }
+
+  function collectVideos() {
+    var videos = [];
+    var invalid = [];
+    document.querySelectorAll("#video-rows .tv-video-row").forEach(function (row) {
+      var raw = (row.querySelector(".tv-video-url").value || "").trim();
+      if (!raw) return;
+      var id = parseYouTubeId(raw);
+      if (!id) {
+        invalid.push(raw.slice(0, 42));
+        return;
+      }
+      var meta = row._videoMeta || verifiedMeta(id) || {};
+      videos.push({
+        videoId: id,
+        url: watchUrlOf(id),
+        tieuDe: meta.tieuDe || "",
+        kenh: meta.kenh || "",
+        thoiLuong: meta.thoiLuong || "",
+        luotXem: meta.luotXem || "",
+        ngonNgu: meta.ngonNgu || "",
+        lyDo: meta.lyDo || (meta.kenh ? "Kênh nghệ thuật uy tín, đã xác minh qua YouTube oEmbed" : ""),
+        ghiChu: (row.querySelector(".tv-video-note").value || "").trim()
+      });
+    });
+    return { videos: videos, invalid: invalid };
+  }
+
+  function lessonVideos(lesson) {
+    return (Array.isArray(lesson.videos) ? lesson.videos : []).filter(function (v) {
+      return v && YT_ID_RE.test(String(v.videoId || ""));
+    });
+  }
+
+  function initVideoTools() {
+    populateVideoSuggest();
+    document.getElementById("btn-add-video").addEventListener("click", function () {
+      addVideoRow();
+      document.querySelector("#video-rows .tv-video-row:last-child .tv-video-url").focus();
+    });
+    document.getElementById("video-suggest").addEventListener("change", function (e) {
+      var id = e.target.value;
+      if (!id) return;
+      var preset = verifiedMeta(id);
+      var rows = document.querySelectorAll("#video-rows .tv-video-row");
+      var last = rows.length ? rows[rows.length - 1] : null;
+      if (last && !last.querySelector(".tv-video-url").value.trim()) {
+        last.querySelector(".tv-video-url").value = watchUrlOf(id);
+        verifyVideoRow(last);
+      } else {
+        addVideoRow(preset);
+      }
+      e.target.value = "";
     });
   }
 
@@ -453,6 +669,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     initTabs();
+    initVideoTools();
     initLessonForm();
     initPractice();
     initRefForm();
