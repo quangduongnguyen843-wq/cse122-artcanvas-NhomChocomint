@@ -897,19 +897,16 @@
   gap: 12px;
 }
 
-.sv-ai-avatar {
-  width: 42px;
-  height: 42px;
+.sv-ai-avatar-img {
+  width: 54px;
+  height: 54px;
   flex: none;
   border-radius: 50%;
-  background: var(--indigo);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 14px;
-  letter-spacing: 0.04em;
+  object-fit: cover;
+  object-position: top center;
+  border: 2px solid var(--indigo);
+  background: #fff;
+  box-shadow: 0 3px 10px -2px rgba(24, 24, 27, 0.16);
 }
 
 .sv-ai-title {
@@ -1097,6 +1094,171 @@
 
   .sv-ai-criteria {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Chatbox hỏi bài cùng Cô Lucy ---------- */
+.sv-lucy-chat {
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sv-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.sv-chat-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sv-chat-avatar-sm {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 1.5px solid var(--indigo);
+  background: #fff;
+}
+
+.sv-chat-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.sv-chat-sub {
+  font-size: 11.5px;
+  color: var(--stone);
+  margin: 1px 0 0;
+}
+
+.sv-chat-messages {
+  max-height: 280px;
+  min-height: 120px;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #fcfcfb;
+}
+
+.sv-chat-msg {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 86%;
+}
+
+.sv-chat-msg.is-lucy {
+  align-self: flex-start;
+}
+
+.sv-chat-msg.is-student {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.sv-chat-msg-avatar {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.sv-chat-bubble {
+  padding: 9px 13px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  word-break: break-word;
+}
+
+.sv-chat-msg.is-lucy .sv-chat-bubble {
+  border-bottom-left-radius: 4px;
+}
+
+.sv-chat-msg.is-student .sv-chat-bubble {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.sv-chat-msg.is-typing .sv-chat-bubble {
+  color: var(--stone);
+  font-style: italic;
+}
+
+.sv-chat-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px 4px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.sv-chat-chip {
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--indigo);
+  background: var(--indigo-tint);
+  border: 1px solid rgba(30, 58, 95, 0.18);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s;
+}
+
+.sv-chat-chip:hover {
+  border-color: var(--indigo);
+}
+
+.sv-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 12px;
+  background: var(--surface);
+}
+
+.sv-chat-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (max-width: 560px) {
+  .sv-chat-msg {
+    max-width: 94%;
+  }
+
+  .sv-chat-sub {
+    display: none;
   }
 }
 

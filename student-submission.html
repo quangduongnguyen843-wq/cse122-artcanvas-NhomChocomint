@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nộp bài &amp; Chấm điểm — ArtCanvas</title>
-  <meta name="description" content="Học sinh nộp tác phẩm theo bài tập, chấm điểm tự động cùng Cô giáo AI về phối màu, họa tiết, bố cục và theo dõi lịch sử bài làm.">
+  <meta name="description" content="Học sinh nộp tác phẩm theo bài tập, chấm điểm tự động và hỏi bài trực tiếp cùng Cô Lucy - Giáo viên AI.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,8 +18,8 @@
       <p class="kicker">ArtCanvas · Học sinh</p>
       <h1 class="page-title">Nộp bài &amp; Chấm điểm</h1>
       <p class="page-desc">
-        Nộp tác phẩm theo đề vẽ, nhận chấm điểm và nhận xét chi tiết từ Cô giáo AI về phối màu,
-        họa tiết, bố cục và độ thẩm mỹ, đồng thời theo dõi lịch sử bài làm.
+        Nộp tác phẩm theo đề vẽ, nhận chấm điểm và hỏi bài trực tiếp cùng Cô Lucy - Giáo viên AI về phối màu,
+        họa tiết, bố cục và cách cải thiện tranh.
       </p>
     </header>
 
@@ -90,16 +90,16 @@
       </form>
     </section>
 
-    <section class="sv-ai-grading card" id="ai-grading-section" aria-label="Chấm điểm cùng Cô giáo AI">
+    <section class="sv-ai-grading card" id="ai-grading-section" aria-label="Chấm điểm và hỏi bài cùng Cô Lucy - Giáo viên AI">
       <div class="sv-ai-head">
         <div class="sv-ai-teacher">
-          <div class="sv-ai-avatar" aria-hidden="true">AI</div>
+          <img class="sv-ai-avatar-img" src="assets/student/teacher-lucy.png" alt="Cô Lucy - Giáo viên AI">
           <div>
-            <h2 class="sv-ai-title">Cô Mai Anh · Chấm điểm AI</h2>
-            <p class="muted small" style="margin:2px 0 0">Phân tích màu sắc, họa tiết đường nét, bố cục và thẩm mỹ tổng thể cho tác phẩm của bạn.</p>
+            <h2 class="sv-ai-title">Cô Lucy - Giáo viên AI</h2>
+            <p class="muted small" style="margin:2px 0 0">Phân tích màu sắc, họa tiết đường nét, bố cục và giải đáp thắc mắc hội họa cho bạn.</p>
           </div>
         </div>
-        <span class="badge badge-indigo">Tự động phân tích tranh</span>
+        <span class="badge badge-indigo">Giáo viên AI</span>
       </div>
 
       <div class="sv-ai-controls">
@@ -109,13 +109,13 @@
             <option value="">— Chọn tác phẩm —</option>
           </select>
         </div>
-        <button class="btn btn-primary" type="button" id="btn-ai-grade">Chấm điểm cùng Cô giáo AI</button>
+        <button class="btn btn-primary" type="button" id="btn-ai-grade">Chấm điểm cùng Cô Lucy</button>
         <button class="btn btn-outline" type="button" id="btn-ai-save" hidden>Lưu điểm vào bảng</button>
       </div>
 
       <div class="sv-ai-status" id="ai-status-msg" hidden aria-live="polite">
         <span class="spinner" aria-hidden="true"></span>
-        <span>Cô Mai Anh đang quan sát phối màu, họa tiết và bố cục bức tranh…</span>
+        <span>Cô Lucy đang quan sát phối màu, họa tiết và bố cục bức tranh…</span>
       </div>
 
       <div class="sv-ai-result" id="ai-result-panel" hidden>
@@ -141,11 +141,38 @@
           <div class="sv-ai-criteria" id="ai-criteria-list"></div>
 
           <div class="sv-ai-feedback">
-            <p class="sv-ai-feedback-title">Nhận xét của Cô giáo AI</p>
+            <p class="sv-ai-feedback-title">Nhận xét của Cô Lucy</p>
             <p id="ai-feedback-summary" style="margin:0 0 8px"></p>
             <ul id="ai-feedback-tips" class="sv-ai-tips"></ul>
           </div>
         </div>
+      </div>
+
+      <div class="sv-lucy-chat" id="lucy-chatbox" aria-label="Khung trò chuyện với Cô Lucy">
+        <div class="sv-chat-head">
+          <div class="sv-chat-head-left">
+            <img class="sv-chat-avatar-sm" src="assets/student/teacher-lucy.png" alt="Cô Lucy">
+            <div>
+              <p class="sv-chat-title">Hỏi bài cùng Cô Lucy</p>
+              <p class="sv-chat-sub">Sẵn sàng giải đáp phối màu, bố cục, phối cảnh &amp; bài tập</p>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" id="lucy-chat-clear">Xóa hội thoại</button>
+        </div>
+
+        <div class="sv-chat-messages" id="lucy-chat-messages" aria-live="polite"></div>
+
+        <div class="sv-chat-suggestions" aria-label="Gợi ý câu hỏi nhanh">
+          <button class="sv-chat-chip" type="button" data-lucy-q="Làm sao để bài vẽ của em được điểm cao hơn?">Cách tăng điểm bài vẽ</button>
+          <button class="sv-chat-chip" type="button" data-lucy-q="Cách phối màu hài hòa theo quy tắc 60-30-10?">Phối màu 60-30-10</button>
+          <button class="sv-chat-chip" type="button" data-lucy-q="Quy tắc một phần ba trong bố cục là gì?">Quy tắc 1/3</button>
+          <button class="sv-chat-chip" type="button" data-lucy-q="Cô ơi, các đề vẽ nào đang mở và khi nào hết hạn?">Đề vẽ đang mở</button>
+        </div>
+
+        <form class="sv-chat-form" id="lucy-chat-form" autocomplete="off">
+          <input class="form-control sv-chat-input" type="text" id="lucy-chat-input" placeholder="Nhập câu hỏi cho Cô Lucy (ví dụ: cách pha màu cam, vẽ phối cảnh 1 điểm tụ)…" aria-label="Nhập câu hỏi cho Cô Lucy">
+          <button class="btn btn-primary btn-sm" type="submit" id="lucy-chat-send">Gửi</button>
+        </form>
       </div>
     </section>
 
