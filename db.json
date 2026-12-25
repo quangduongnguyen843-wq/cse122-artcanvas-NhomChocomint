@@ -663,15 +663,92 @@
                         "genreId":  4,
                         "teacherId":  2,
                         "tieuDe":  "Dựng hình khối cơ bản",
-                        "tomTat":  "Bài cũ: khối hộp, khối trụ, khối cầu và sắc độ 5 bậc (đã lưu trữ).",
-                        "noiDung":  "Nội dung đã được gộp vào học phần mới, giữ lại để tham khảo.",
+                        "tomTat":  "Nền tảng hình họa: dựng khối hộp, khối trụ, khối cầu từ trục và tô theo sắc độ 5 bậc.",
+                        "noiDung":  "Mọi vật thể phức tạp đều quy về ba khối cơ bản: khối hộp, khối trụ và khối cầu. Nắm cách dựng trục và chia sắc độ của ba khối này giúp bạn vẽ tĩnh vật, tượng tròn và hình họa người chính xác hơn hẳn.",
                         "flashcards":  [
-
+                                           {
+                                               "matTruoc":  "Ba khối cơ bản của hình họa là gì?",
+                                               "matSau":  "Khối hộp, khối trụ và khối cầu. Mọi vật thể phức tạp đều tách được về ba khối này trước khi vẽ chi tiết."
+                                           },
+                                           {
+                                               "matTruoc":  "Vì sao phải kẻ khung bao và trục trước khi vẽ khối?",
+                                               "matSau":  "Khung bao chốt tỉ lệ cao – ngang, trục đứng qua tâm giữ khối thẳng. Có hai đường này thì nét đậm thêm sau không làm hình bị lệch."
+                                           },
+                                           {
+                                               "matTruoc":  "Khối hộp dưới ánh sáng chếch trên trái có ba mặt đậm – nhạt thế nào?",
+                                               "matSau":  "Mặt trên nhận nhiều sáng nên nhạt nhất, mặt chính diện nhạt vừa, mặt bên quay xa nguồn sáng đậm nhất."
+                                           },
+                                           {
+                                               "matTruoc":  "Hai đầu khối trụ vẽ bằng hình gì và phụ thuộc điều gì?",
+                                               "matSau":  "Hai hình ellip đối xứng qua trục. Nhìn từ cao thì ellip mở rộng, nhìn ngang tầm thì dẹt lại gần thành một đường."
+                                           },
+                                           {
+                                               "matTruoc":  "Năm bậc sắc độ của một khối gồm những bậc nào?",
+                                               "matSau":  "Sáng cao – trung gian – bóng tối – phản quang – bóng đổ."
+                                           },
+                                           {
+                                               "matTruoc":  "Bóng đổ đậm nhất ở đâu và vì sao nhạt dần?",
+                                               "matSau":  "Đậm nhất ngay sát chân vật thể, nhạt dần khi ra xa vì càng xa thì ánh sáng môi trường chiếu tới càng nhiều."
+                                           }
                                        ],
                         "quiz":  [
-
+                                     {
+                                         "cauHoi":  "Khi bắt đầu dựng một khối, bước đầu tiên nên làm gì?",
+                                         "luaChon":  [
+                                                         "Tô đậm ngay phần bóng tối cho rõ hình",
+                                                         "Kẻ khung bao và trục đứng bằng nét nhẹ",
+                                                         "Vẽ chi tiết bề mặt, ký hiệu chất liệu",
+                                                         "Tô nền xung quanh trước"
+                                                     ],
+                                         "dapAnDung":  1,
+                                         "giaiThich":  "Nét nhẹ dựng khung và trục cho phép sửa tỉ lệ tự do. Tô đậm khi chưa chắc hình sẽ khoá sai sót vào bài và rất khó tẩy."
+                                     },
+                                     {
+                                         "cauHoi":  "Một khối hộp vẽ ở góc 3/4 có mấy mặt nhìn thấy và quan hệ độ đậm ra sao?",
+                                         "luaChon":  [
+                                                         "Một mặt, độ đậm như nhau",
+                                                         "Hai mặt: mặt trên và mặt dưới",
+                                                         "Ba mặt: mặt trên nhạt nhất, mặt chính diện nhạt vừa, mặt bên đậm nhất",
+                                                         "Bốn mặt, cạnh nào cũng đậm như nhau"
+                                                     ],
+                                         "dapAnDung":  2,
+                                         "giaiThich":  "Nguồn sáng chếch trên bên trái khiến mặt trên nhận sáng nhiều nhất còn mặt bên quay xa nguồn sáng nên đậm nhất. Tương phản ba mặt chính là thứ mắt đọc thành khối."
+                                     },
+                                     {
+                                         "cauHoi":  "Đứng cao hơn và nhìn xuống một khối trụ đang đặt trên bàn, hai ellip đầu và đáy sẽ thế nào?",
+                                         "luaChon":  [
+                                                         "Dẹt lại gần thành đường thẳng",
+                                                         "Mở rộng hơn và thấy được mặt trong của ellip",
+                                                         "Biến mất vì bị thân khối che",
+                                                         "Chuyển thành hình vuông"
+                                                     ],
+                                         "dapAnDung":  1,
+                                         "giaiThich":  "Góc nhìn càng cao thì ellip càng mở; khi tầm mắt đi ngang qua mặt ellip, nó dẹt lại gần như một đường thẳng."
+                                     },
+                                     {
+                                         "cauHoi":  "Bậc nào KHÔNG thuộc hệ 5 bậc sắc độ của bài?",
+                                         "luaChon":  [
+                                                         "Sáng cao (highlight)",
+                                                         "Phản quang (reflected light)",
+                                                         "Bóng đổ (cast shadow)",
+                                                         "Sương mù hậu cảnh (atmospheric haze)"
+                                                     ],
+                                         "dapAnDung":  3,
+                                         "giaiThich":  "Năm bậc gồm sáng cao, trung gian, bóng tối, phản quang và bóng đổ. Sương mù hậu cảnh thuộc phối cảnh khí quyển, dùng cho không gian chứ không phải một khối."
+                                     },
+                                     {
+                                         "cauHoi":  "Vì sao tô khối cầu bằng một vệt đen đặc vẫn bị coi là sai?",
+                                         "luaChon":  [
+                                                         "Vì màu đen chì làm bóng giấy",
+                                                         "Vì thiếu dải chuyển và phản quang, khối mất độ cong và trông như hình tròn tô màu",
+                                                         "Vì khối cầu không bao giờ có bóng tối",
+                                                         "Vì phải vẽ bóng đổ trước khi tô quả cầu"
+                                                     ],
+                                         "dapAnDung":  1,
+                                         "giaiThich":  "Khối cầu cần dải chuyển liên tục từ sáng cao xuống nửa tối, bóng tối rồi phản quang. Tô đặc một vệt khiến mắt không đọc được độ cong."
+                                     }
                                  ],
-                        "status":  "archived",
+                        "status":  "active",
                         "updatedAt":  "2026-11-20T11:00:00.000Z",
                         "videos":  [
                                        {
@@ -696,7 +773,44 @@
                                            "lyDo":  "Tác giả sách Mark-making Mastery trình bày đúng hệ 5 bậc của bài: highlight, mid-tone, reflected light, core shadow, cast shadow",
                                            "ghiChu":  "Làm theo thang 5 bậc anh ấy vẽ, sau đó áp lên khối hộp – trụ – cầu. Giới hạn 5 bậc giúp kiểm soát tương phản và tránh tô nhuyễn."
                                        }
-                                   ]
+                                   ],
+                        "thoiLuong":  "40 phút tự luyện",
+                        "diagramType":  "basic-forms",
+                        "moTa":  "Nền tảng hình họa: dựng khối hộp, khối trụ, khối cầu từ trục và tô theo sắc độ 5 bậc. Có 2 video tham khảo (1 tiếng Việt, 1 tiếng Anh).",
+                        "noiDungChiTiet":  [
+                                               {
+                                                   "tieuMuc":  "1. Trục và tỉ lệ trước khi soi hình",
+                                                   "doan":  "Đóng khung vật thể bằng một chữ nhật tưởng tượng, kẻ trục đứng đi qua tâm khối. Khối trụ và khối cầu giữ trục thẳng đứng; khối hộp nghiêng trục theo hướng nhìn. Trục giúp cân đối chiều cao – chiều ngang và giữ hình không lệch khi bạn thêm nét đậm."
+                                               },
+                                               {
+                                                   "tieuMuc":  "2. Khối hộp: ba mặt, ba độ đậm",
+                                                   "doan":  "Từ mặt chính diện, mở thêm mặt bên và mặt trên. Với nguồn sáng chếch trên bên trái, mặt trên nhận sáng nhiều nhất, mặt chính nhạt vừa, mặt bên đậm nhất. Cạnh gần vẽ sắc và đậm, cạnh xa mờ dần để tạo chiều sâu không khí."
+                                               },
+                                               {
+                                                   "tieuMuc":  "3. Khối trụ và khối cầu: chuyển bậc mềm",
+                                                   "doan":  "Hai đầu khối trụ là hình ellip: nhìn cao thì ellip mở rộng, nhìn ngang thì dẹt lại, hai ellip phải đối xứng qua trục. Khối cầu có dải chuyển liên tục từ sáng cao xuống nửa tối, bóng tối rồi phản quang; bóng đổ đậm nhất ở sát chân vật thể và nhạt dần ra xa."
+                                               },
+                                               {
+                                                   "tieuMuc":  "4. Sắc độ 5 bậc dùng cho cả ba khối",
+                                                   "doan":  "Giới hạn ở năm bậc: sáng cao, trung gian, bóng tối, phản quang và bóng đổ. Giữ đủ năm bậc thì bài vẽ có hình dù chưa tô kỹ; ngược lại tô nhuyễn mà thiếu tương phản thì khối vẫn bẹt như hình tròn tô màu."
+                                               }
+                                           ],
+                        "mucTieu":  [
+                                        "Dựng được khối hộp, khối trụ, khối cầu đúng trục và tỉ lệ bằng nét nhẹ.",
+                                        "Nhận biết và tô đủ 5 bậc sắc độ trên mỗi khối.",
+                                        "Áp dụng cách chia khối vào mẫu tĩnh vật thật như cốc, chai, quả cầu thạch cao."
+                                    ],
+                        "cacBuocThucHanh":  [
+                                                "Vào Xưởng vẽ, bật lưới hướng dẫn \u0027Lưới 1/3\u0027 để đặt ba khối cân đối trong khung hình.",
+                                                "Dùng Chữ nhật (R) và Hình tròn (O) vẽ khung bao nét mờ, sau đó chuyển sang Đường thẳng (L) kẻ trục và các cạnh chiều sâu.",
+                                                "Chọn Bút vẽ (B), tăng Độ cứng khoảng 80% để tô bóng tối và phản quang bằng nét song song; hạ Độ cứng khi dải chuyển của khối cầu cần mềm hơn.",
+                                                "Bấm \u0027Tải ảnh PNG\u0027 khi xong và \u0027Lưu bản nháp\u0027 nếu muốn tô tiếp ở buổi sau."
+                                            ],
+                        "loiThuongGap":  [
+                                             "Bật nét đậm ngay từ đầu nên sai tỉ lệ không xoá được; luôn dựng bằng nét nhẹ, chỉ nhấn đậm khi đã chắc hình.",
+                                             "Hai ellip của khối trụ không đối xứng hoặc lệch trục, khiến khối trụ nhìn như bị nghiêng.",
+                                             "Tô khối cầu thành vệt đen đặc, quên phản quang và bóng đổ nên khối bẹt như một hình tròn tô màu."
+                                         ]
                     }
                 ],
     "assignments":  [
@@ -735,6 +849,56 @@
                             "thangDiem":  10,
                             "status":  "archived",
                             "createdAt":  "2026-11-25T08:00:00.000Z"
+                        },
+                        {
+                            "tieuDe":  "Vẽ người đẹp nhất thế giới",
+                            "genreId":  1,
+                            "capDo":  "beginner",
+                            "yeuCau":  "Vẽ Nguyễn Minh Anh",
+                            "tieuChiCham":  [
+                                                "Bố cục (30%)",
+                                                "Màu sắc (25%)",
+                                                "Kỹ thuật (20%)",
+                                                "Sáng tạo (15%)",
+                                                "Hoàn thiện (10%)"
+                                            ],
+                            "hanNop":  "2027-01-01T16:59:00.000Z",
+                            "thangDiem":  10,
+                            "status":  "active",
+                            "teacherId":  2,
+                            "id":  "VV1hWY6tciE"
+                        },
+                        {
+                            "tieuDe":  "Thực hành: Quy tắc một phần ba \u0026 Điểm nhấn thị giác",
+                            "genreId":  1,
+                            "capDo":  "beginner",
+                            "yeuCau":  "Áp dụng nội dung bài lý thuyết \"Quy tắc một phần ba \u0026 Điểm nhấn thị giác\" vào tác phẩm nộp trên xưởng vẽ.",
+                            "tieuChiCham":  [
+                                                "Bố cục có điểm nhấn",
+                                                "Màu sắc hài hòa",
+                                                "Phối cảnh đúng đường chân trời"
+                                            ],
+                            "hanNop":  "2027-01-01T16:59:00.000Z",
+                            "thangDiem":  10,
+                            "status":  "active",
+                            "teacherId":  2,
+                            "id":  "zrmll1O5NBg"
+                        },
+                        {
+                            "tieuDe":  "Thực hành: Quy tắc một phần ba \u0026 Điểm nhấn thị giác",
+                            "genreId":  1,
+                            "capDo":  "beginner",
+                            "yeuCau":  "Áp dụng nội dung bài lý thuyết \"Quy tắc một phần ba \u0026 Điểm nhấn thị giác\" vào tác phẩm nộp trên xưởng vẽ.",
+                            "tieuChiCham":  [
+                                                "Bố cục có điểm nhấn",
+                                                "Màu sắc hài hòa",
+                                                "Phối cảnh đúng đường chân trời"
+                                            ],
+                            "hanNop":  "2027-01-01T16:59:00.000Z",
+                            "thangDiem":  10,
+                            "status":  "active",
+                            "teacherId":  2,
+                            "id":  "RFKT3ifo4ks"
                         }
                     ],
     "artworks":  [
@@ -1303,6 +1467,33 @@
                                "type":  "lesson",
                                "lessonId":  "3",
                                "lop":  "MT12A"
+                           },
+                           {
+                               "title":  "Hạn nộp: Vẽ người đẹp nhất thế giới",
+                               "date":  "2027-01-01",
+                               "type":  "deadline",
+                               "description":  "Đề vẽ vừa giao — theo dõi tiến độ nộp bài trên Bảng điều khiển.",
+                               "lop":  "MT12A",
+                               "createdAt":  "2026-12-25T13:52:26.001Z",
+                               "id":  "5nJV2jY-1J4"
+                           },
+                           {
+                               "title":  "Hạn nộp: Thực hành: Quy tắc một phần ba \u0026 Điểm nhấn thị giác",
+                               "date":  "2027-01-01",
+                               "type":  "deadline",
+                               "description":  "Đề vẽ vừa giao — theo dõi tiến độ nộp bài trên Bảng điều khiển.",
+                               "lop":  "MT12A",
+                               "createdAt":  "2026-12-25T14:54:37.911Z",
+                               "id":  "nsQfyNvAqd4"
+                           },
+                           {
+                               "title":  "Hạn nộp: Thực hành: Quy tắc một phần ba \u0026 Điểm nhấn thị giác",
+                               "date":  "2027-01-01",
+                               "type":  "deadline",
+                               "description":  "Đề vẽ vừa giao — theo dõi tiến độ nộp bài trên Bảng điều khiển.",
+                               "lop":  "MT12A",
+                               "createdAt":  "2026-12-25T14:54:43.385Z",
+                               "id":  "JKUn2J_oaJA"
                            }
                        ],
     "parentReports":  [

@@ -374,7 +374,7 @@
         var bits = [];
         if (v.kenh) bits.push(escapeHtmlLocal(v.kenh));
         if (v.thoiLuong) bits.push(escapeHtmlLocal(v.thoiLuong));
-        if (v.ngonNgu) bits.push(escapeHtmlLocal(v.ngonNgu === "VI" ? "Tiếng Việt" : "Tiếng Anh · có phụ đề"));
+        if (v.ngonNgu) bits.push(escapeHtmlLocal(v.ngonNgu === "VI" ? "Tiếng Việt" : "Tiếng Anh"));
         if (v.luotXem) bits.push(escapeHtmlLocal(v.luotXem) + " lượt xem");
         return '<article class="sv-video-card">' +
             '<button class="sv-video-thumb" type="button" data-video-id="' + v.videoId + '"' +
@@ -471,6 +471,46 @@
         caption: "Sơ đồ 3: Mặt chính diện giữ thẳng đứng; mọi cạnh chiều sâu chạy hội tụ về 1 điểm trên đường chân trời."
       };
     }
+    if (type === "basic-forms") {
+      return {
+        svg:
+          '<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa khối hộp, khối trụ, khối cầu và năm bậc sắc độ">' +
+            "<defs>" +
+              '<linearGradient id="af-cyl" x1="0" y1="0" x2="1" y2="0">' +
+                '<stop offset="0" stop-color="#D6D3D1"/><stop offset="0.32" stop-color="#FAF8F5"/>' +
+                '<stop offset="0.72" stop-color="#78716C"/><stop offset="1" stop-color="#A8A29E"/>' +
+              "</linearGradient>" +
+              '<radialGradient id="af-sphere" cx="0.34" cy="0.3" r="0.86">' +
+                '<stop offset="0" stop-color="#FDFDFC"/><stop offset="0.42" stop-color="#D6D3D1"/>' +
+                '<stop offset="0.74" stop-color="#57534E"/><stop offset="1" stop-color="#A8A29E"/>' +
+              "</radialGradient>" +
+            "</defs>" +
+            '<rect x="10" y="10" width="340" height="180" fill="#FFFFFF" stroke="#292524" stroke-width="2"/>' +
+            '<line x1="10" y1="163" x2="350" y2="163" stroke="#A8A29E" stroke-width="1.2" stroke-dasharray="5 4"/>' +
+            '<polygon points="40,163 88,163 102,171 54,171" fill="#292524" opacity="0.14"/>' +
+            '<polygon points="40,113 88,113 88,161 40,161" fill="#FAF8F5" stroke="#292524" stroke-width="1.5"/>' +
+            '<polygon points="40,113 60,95 108,95 88,113" fill="#E7E5E4" stroke="#292524" stroke-width="1.5"/>' +
+            '<polygon points="88,113 108,95 108,143 88,161" fill="#A8A29E" stroke="#292524" stroke-width="1.5"/>' +
+            '<line x1="40" y1="161" x2="60" y2="143" stroke="#A8A29E" stroke-width="1" stroke-dasharray="4 3"/>' +
+            '<line x1="60" y1="143" x2="108" y2="143" stroke="#A8A29E" stroke-width="1" stroke-dasharray="4 3"/>' +
+            '<line x1="60" y1="143" x2="60" y2="95" stroke="#A8A29E" stroke-width="1" stroke-dasharray="4 3"/>' +
+            '<line x1="168" y1="76" x2="168" y2="158" stroke="#C2410C" stroke-width="1.2" stroke-dasharray="5 4"/>' +
+            '<path d="M146 100 L146 158 A22 7 0 0 0 190 158 L190 100" fill="url(#af-cyl)" stroke="#292524" stroke-width="1.5"/>' +
+            '<ellipse cx="168" cy="100" rx="22" ry="7" fill="#FDFDFC" stroke="#292524" stroke-width="1.5"/>' +
+            '<ellipse cx="182" cy="164" rx="30" ry="6" fill="#292524" opacity="0.16"/>' +
+            '<circle cx="272" cy="128" r="34" fill="url(#af-sphere)" stroke="#292524" stroke-width="1.5"/>' +
+            '<rect x="238" y="172" width="13" height="9" fill="#FDFDFC" stroke="#78716C" stroke-width="0.8"/>' +
+            '<rect x="251" y="172" width="13" height="9" fill="#D6D3D1" stroke="#78716C" stroke-width="0.8"/>' +
+            '<rect x="264" y="172" width="13" height="9" fill="#A8A29E" stroke="#78716C" stroke-width="0.8"/>' +
+            '<rect x="277" y="172" width="13" height="9" fill="#57534E" stroke="#78716C" stroke-width="0.8"/>' +
+            '<rect x="290" y="172" width="13" height="9" fill="#292524" stroke="#78716C" stroke-width="0.8"/>' +
+            '<text x="30" y="186" font-size="10" fill="#1E3A5F" font-family="Inter, sans-serif">Khối hộp: 3 mặt 3 độ đậm</text>' +
+            '<text x="140" y="92" font-size="10" fill="#C2410C" font-family="Inter, sans-serif">Trục</text>' +
+            '<text x="236" y="169" font-size="10" fill="#57534E" font-family="Inter, sans-serif">5 bậc sắc độ</text>' +
+          "</svg>",
+        caption: "Ba khối cơ bản đều dựng từ trục đứng trước, soi hình sau. Sắc độ đi theo năm bậc: sáng cao – trung gian – bóng tối – phản quang, cộng bóng đổ rời khỏi vật thể."
+      };
+    }
     return {
       svg:
         '<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minh họa đường dẫn mắt và cân bằng bất đối xứng">' +
@@ -497,9 +537,13 @@
     setText("lesson-modal-title", lesson.tieuDe);
 
     var diagram = buildLessonSvg(lesson.diagramType);
-    var objectivesHtml = Array.isArray(lesson.mucTieu) && lesson.mucTieu.length
+    /* Giáo viên soạn mục tiêu bằng ô text nên giá trị có thể là chuỗi. */
+    var objectives = Array.isArray(lesson.mucTieu)
+      ? lesson.mucTieu
+      : String(lesson.mucTieu || "").split(/\s*[;\n•·]+\s*/).filter(Boolean);
+    var objectivesHtml = objectives.length
       ? '<div class="sv-lesson-section"><h4>Mục tiêu bài học</h4><ul class="sv-bullet-list">' +
-          lesson.mucTieu.map(function (m) { return "<li>" + escapeHtmlLocal(m) + "</li>"; }).join("") +
+          objectives.map(function (m) { return "<li>" + escapeHtmlLocal(m) + "</li>"; }).join("") +
         "</ul></div>"
       : "";
 
