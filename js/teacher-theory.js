@@ -16,6 +16,10 @@
   var allGenres = [];
 
   var DEFAULT_REFS = [
+    { id: "r5", title: "Thiếu nữ bên hoa huệ", artist: "Tô Ngọc Vân (Việt Nam)", year: "1943", genre: "Màu sắc", imageUrl: "assets/themes/vn-to-ngoc-van-hoa-hue.jpg" },
+    { id: "r6", title: "Hai thiếu nữ và em bé", artist: "Tô Ngọc Vân (Việt Nam)", year: "1944", genre: "Bố cục", imageUrl: "assets/themes/vn-to-ngoc-van-hai-thieu-nu.jpg" },
+    { id: "r7", title: "Thuyền trên bến Sông Hồng", artist: "Đỗ Đức Thuận (Việt Nam)", year: "Khoảng 1935", genre: "Phối cảnh", imageUrl: "assets/themes/vn-do-duc-thuan-song-hong.jpg" },
+    { id: "r8", title: "Đám cưới chuột", artist: "Tranh dân gian Đông Hồ (Việt Nam)", year: "Truyền thống", genre: "Bố cục", imageUrl: "assets/themes/vn-dong-ho-dam-cuoi-chuot.jpg" },
     { id: "r1", title: "Đêm đầy sao (The Starry Night)", artist: "Vincent van Gogh", year: "1889", genre: "Màu sắc", imageUrl: "assets/themes/van-gogh-starry-night.jpg" },
     { id: "r2", title: "Ao hoa súng (Nymphéas)", artist: "Claude Monet", year: "1905", genre: "Màu sắc", imageUrl: "assets/themes/monet-water-lilies.jpg" },
     { id: "r3", title: "Sóng lừng Kanagawa", artist: "Katsushika Hokusai", year: "1831", genre: "Bố cục", imageUrl: "assets/themes/hokusai-great-wave.jpg" },
@@ -405,7 +409,20 @@
   function loadRefs() {
     try {
       var raw = localStorage.getItem(REF_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          var seen = {};
+          parsed.forEach(function (item) { if (item && item.id) seen[item.id] = true; });
+          var missing = DEFAULT_REFS.filter(function (item) { return !seen[item.id]; });
+          if (missing.length) {
+            var merged = missing.concat(parsed);
+            try { localStorage.setItem(REF_KEY, JSON.stringify(merged)); } catch (_) {}
+            return merged;
+          }
+          return parsed;
+        }
+      }
     } catch (_) {}
     try { localStorage.setItem(REF_KEY, JSON.stringify(DEFAULT_REFS)); } catch (_) {}
     return DEFAULT_REFS.slice();

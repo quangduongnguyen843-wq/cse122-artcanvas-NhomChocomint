@@ -6,8 +6,192 @@
 
 "use strict";
 
-const API_BASE = "http://localhost:3000";
+const API_HOST = (window.location.protocol !== "file:" && window.location.hostname)
+  ? window.location.hostname
+  : "localhost";
+const API_PROTO = window.location.protocol === "https:" ? "https:" : "http:";
+const API_BASE = `${API_PROTO}//${API_HOST}:3000`;
 const SESSION_KEY = "artcanvas.currentUser";
+const DEMO_DB_KEY = "artcanvas.staticDemoDb.v1";
+const FORCE_DEMO_KEY = "artcanvas.forceStaticDemo";
+
+function isOwnerMachine() {
+  const host = (window.location.hostname || "").toLowerCase();
+  return window.location.protocol === "file:" ||
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "[::1]";
+}
+
+function isPrivateLanIp(host) {
+  return /^192\.168\.\d+\.\d+$/.test(host) ||
+    /^10\.\d+\.\d+\.\d+$/.test(host) ||
+    /^172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+$/.test(host);
+}
+
+function isStaticDemoHost() {
+  try {
+    const params = new URLSearchParams(window.location.search || "");
+    const demoFlag = params.get("demo");
+    if (demoFlag === "1") sessionStorage.setItem(FORCE_DEMO_KEY, "1");
+    else if (demoFlag === "0") sessionStorage.removeItem(FORCE_DEMO_KEY);
+    if (sessionStorage.getItem(FORCE_DEMO_KEY) === "1") return true;
+  } catch (_) {
+    /* ignore storage error */
+  }
+  if (window.location.protocol === "file:") return false;
+  const host = (window.location.hostname || "").toLowerCase();
+  if (!host) return false;
+  return !isOwnerMachine() && !isPrivateLanIp(host);
+}
+
+/* ---------- Kho dữ liệu tĩnh cho GitHub Pages (Static Demo) ---------- */
+
+let demoDbMemory = null;
+let demoDbLoadPromise = null;
+
+function cloneJson(value) {
+  return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+}
+
+function persistDemoDb() {
+  if (!demoDbMemory) return;
+  try {
+    localStorage.setItem(DEMO_DB_KEY, JSON.stringify(demoDbMemory));
+  } catch (_) {
+    /* Vẫn giữ bản trong RAM suốt phiên nếu vượt quota localStorage */
+  }
+}
+
+async function loadDemoDb() {
+  if (demoDbMemory) return demoDbMemory;
+  try {
+    const cached = localStorage.getItem(DEMO_DB_KEY);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (parsed && typeof parsed === "object") {
+        demoDbMemory = parsed;
+        return demoDbMemory;
+      }
+    }
+  } catch (_) {
+    /* ignore corrupt cache */
+  }
+
+  if (!demoDbLoadPromise) {
+    demoDbLoadPromise = fetch("./db.json", { cache: "no-cache" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Không tải được dữ liệu mẫu db.json (${res.status})`);
+        return res.json();
+      })
+      .then((data) => {
+        demoDbMemory = data && typeof data === "object" ? data : {};
+        persistDemoDb();
+        return demoDbMemory;
+      })
+      .finally(() => {
+        demoDbLoadPromise = null;
+      });
+  }
+  return demoDbLoadPromise;
+}
+
+function resetStaticDemoDb() {
+  demoDbMemory = null;
+  demoDbLoadPromise = null;
+  try {
+    localStorage.removeItem(DEMO_DB_KEY);
+  } catch (_) {
+    /* ignore */
+  }
+}
+
+function parseDemoTarget(path, query) {
+  const [rawPath, inlineQuery] = String(path).replace(/^\/+/, "").split("?");
+  const segments = rawPath.split("/").filter(Boolean);
+  const collection = segments[0] || "";
+  const id = segments[1] != null ? decodeURIComponent(segments[1]) : null;
+  const params = new URLSearchParams(inlineQuery || "");
+  if (query && typeof query === "object") {
+    Object.entries(query).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "") params.set(k, String(v));
+    });
+  } else if (typeof query === "string" && query.length > 0) {
+    new URLSearchParams(query.replace(/^\?/, "")).forEach((v, k) => {
+      params.set(k, v);
+    });
+  }
+  return { collection, id, params };
+}
+
+async function requestStaticDemo(method, path, { body, query } = {}) {
+  const db = await loadDemoDb();
+  const { collection, id, params } = parseDemoTarget(path, query);
+  if (!Array.isArray(db[collection])) {
+    if (method === "GET") db[collection] = [];
+    else db[collection] = [];
+  }
+  const rows = db[collection];
+
+  if (method === "GET") {
+    if (id !== null) {
+      const found = rows.find((item) => item && String(item.id) === String(id));
+      if (!found) throw new Error(`Lỗi API 404 (GET ./db.json#${collection}/${id})`);
+      return cloneJson(found);
+    }
+    let result = rows.filter((item) => {
+      if (!item || typeof item !== "object") return false;
+      for (const [key, val] of params.entries()) {
+        if (key.startsWith("_")) continue;
+        if (String(item[key]) !== String(val)) return false;
+      }
+      return true;
+    });
+    const sortKey = params.get("_sort");
+    if (sortKey) {
+      const desc = String(params.get("_order") || "asc").toLowerCase() === "desc";
+      result = result.slice().sort((a, b) => {
+        const av = a[sortKey];
+        const bv = b[sortKey];
+        if (av === bv) return 0;
+        const cmp = String(av ?? "").localeCompare(String(bv ?? ""), "vi", { numeric: true });
+        return desc ? -cmp : cmp;
+      });
+    }
+    const limit = Number(params.get("_limit"));
+    if (Number.isFinite(limit) && limit > 0) {
+      result = result.slice(0, limit);
+    }
+    return cloneJson(result);
+  }
+
+  if (method === "POST") {
+    const created = cloneJson(body && typeof body === "object" ? body : {});
+    if (created.id == null || created.id === "") {
+      created.id = "demo-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+    rows.push(created);
+    persistDemoDb();
+    return cloneJson(created);
+  }
+
+  if (method === "PATCH") {
+    const target = rows.find((item) => item && String(item.id) === String(id));
+    if (!target) throw new Error(`Lỗi API 404 (PATCH ./db.json#${collection}/${id})`);
+    Object.assign(target, cloneJson(body && typeof body === "object" ? body : {}));
+    persistDemoDb();
+    return cloneJson(target);
+  }
+
+  if (method === "DELETE") {
+    const next = rows.filter((item) => !item || String(item.id) !== String(id));
+    db[collection] = next;
+    persistDemoDb();
+    return {};
+  }
+
+  return null;
+}
 
 /* ---------- Gọi API dùng chung ---------- */
 
@@ -23,6 +207,12 @@ function buildUrl(path, query) {
 }
 
 async function requestJson(method, path, { body, query } = {}) {
+  if (window.__ARTCANVAS_ACCESS_DENIED) {
+    return new Promise(() => {});
+  }
+  if (isStaticDemoHost()) {
+    return requestStaticDemo(method, path, { body, query });
+  }
   const url = buildUrl(path, query);
   let response;
   try {
@@ -34,7 +224,7 @@ async function requestJson(method, path, { body, query } = {}) {
   } catch (networkError) {
     throw new Error(
       "Không kết nối được JSON Server tại " + API_BASE +
-      ". Hãy chạy lệnh: npx json-server --watch db.json --port 3000"
+      ". Hãy chạy lệnh: npx json-server --host 0.0.0.0 --port 3000 db.json"
     );
   }
 
@@ -93,10 +283,13 @@ function getCurrentUser() {
   }
 }
 
-/** Lưu người dùng hiện tại (đồng bộ tên trên mọi giao diện). */
+/** Lưu người dùng hiện tại (không lưu mật khẩu vào localStorage). */
 function setCurrentUser(user) {
-  localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-  return user;
+  if (!user) return null;
+  const clean = { ...user };
+  delete clean.password;
+  localStorage.setItem(SESSION_KEY, JSON.stringify(clean));
+  return clean;
 }
 
 /** Xóa phiên. Việc chuyển trang do nơi gọi quyết định. */

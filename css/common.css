@@ -299,6 +299,162 @@ html[data-art-theme="klimt-the-kiss"] {
   --chrome-chip-bg: rgba(255, 255, 255, 0.08);
 }
 
+html[data-art-theme="vn-to-ngoc-van-hoa-hue"] {
+  /* Tô Ngọc Vân — Thiếu nữ bên hoa huệ (1943) */
+  --theme-bg-image: url("../assets/themes/vn-to-ngoc-van-hoa-hue.jpg");
+  --theme-bg-scrim: linear-gradient(155deg, rgba(28, 41, 44, 0.56) 0%, rgba(56, 76, 72, 0.44) 52%, rgba(24, 34, 38, 0.62) 100%);
+  --paper: #F9F6EE;
+  --surface: rgba(255, 253, 248, 0.96);
+  --stage-bg: rgba(249, 246, 238, 0.91);
+  --stage-border: rgba(34, 75, 122, 0.30);
+  --cover-bg: #F1EDE0;
+  --cover-border: #D2CBB8;
+  --invite-bg: #EBF1ED;
+  --invite-border: #BCCBC2;
+  --ink: #1D2326;
+  --ink-soft: #2E373B;
+  --stone: #576063;
+  --stone-light: #949D9F;
+  --line: #E0DACB;
+  --line-strong: #2A3B47;
+  --vermilion: #B34B3A;
+  --vermilion-dark: #8C3729;
+  --vermilion-tint: #FCECE8;
+  --indigo: #224B7A;
+  --indigo-dark: #183659;
+  --indigo-tint: #E7EFF7;
+  --moss: #3B664C;
+  --moss-tint: #E7F2EB;
+  --amber: #A67518;
+  --amber-tint: #FCF4DF;
+  --chrome-bg: rgba(29, 43, 45, 0.95);
+  --chrome-foot-bg: rgba(21, 32, 34, 0.97);
+  --chrome-ink: #FAF7EE;
+  --chrome-muted: #C2CEC9;
+  --chrome-border: rgba(226, 198, 133, 0.34);
+  --chrome-active-bg: rgba(226, 198, 133, 0.16);
+  --chrome-accent: #E5C77E;
+  --chrome-mark-ink: #1D2B2D;
+  --chrome-chip-bg: rgba(255, 255, 255, 0.08);
+}
+
+html[data-art-theme="vn-to-ngoc-van-hai-thieu-nu"] {
+  /* Tô Ngọc Vân — Hai thiếu nữ và em bé (1944) */
+  --theme-bg-image: url("../assets/themes/vn-to-ngoc-van-hai-thieu-nu.jpg");
+  --theme-bg-scrim: linear-gradient(155deg, rgba(52, 36, 20, 0.56) 0%, rgba(92, 65, 30, 0.44) 52%, rgba(44, 30, 16, 0.62) 100%);
+  --paper: #FAF3E3;
+  --surface: rgba(255, 252, 244, 0.96);
+  --stage-bg: rgba(250, 243, 227, 0.91);
+  --stage-border: rgba(182, 114, 24, 0.34);
+  --cover-bg: #F3E7CB;
+  --cover-border: #D9C395;
+  --invite-bg: #F5E9EA;
+  --invite-border: #DEC1C5;
+  --ink: #291E12;
+  --ink-soft: #41301D;
+  --stone: #67543D;
+  --stone-light: #A28F77;
+  --line: #E3D5B9;
+  --line-strong: #4A361F;
+  --vermilion: #B2432D;
+  --vermilion-dark: #8C311F;
+  --vermilion-tint: #FCEBE7;
+  --indigo: #2F4F66;
+  --indigo-dark: #20384A;
+  --indigo-tint: #E7EEF3;
+  --moss: #366348;
+  --moss-tint: #E7F1EA;
+  --amber: #A66B12;
+  --amber-tint: #FDF2DA;
+  --chrome-bg: rgba(54, 37, 21, 0.95);
+  --chrome-foot-bg: rgba(41, 27, 14, 0.97);
+  --chrome-ink: #FDF7EA;
+  --chrome-muted: #DECBB1;
+  --chrome-border: rgba(235, 185, 79, 0.34);
+  --chrome-active-bg: rgba(235, 185, 79, 0.16);
+  --chrome-accent: #EBB94F;
+  --chrome-mark-ink: #2E1F10;
+  --chrome-chip-bg: rgba(255, 255, 255, 0.09);
+}
+
+html[data-art-theme="vn-do-duc-thuan-song-hong"] {
+  /* Đỗ Đức Thuận — Thuyền trên bến Sông Hồng */
+  --theme-bg-image: url("../assets/themes/vn-do-duc-thuan-song-hong.jpg");
+  --theme-bg-scrim: linear-gradient(155deg, rgba(44, 30, 19, 0.56) 0%, rgba(82, 56, 33, 0.44) 52%, rgba(36, 24, 15, 0.62) 100%);
+  --paper: #F7F0DF;
+  --surface: rgba(254, 250, 240, 0.96);
+  --stage-bg: rgba(247, 240, 223, 0.91);
+  --stage-border: rgba(162, 79, 34, 0.32);
+  --cover-bg: #EFE2C7;
+  --cover-border: #D2BA8F;
+  --invite-bg: #E8EEED;
+  --invite-border: #BAC8C6;
+  --ink: #281D13;
+  --ink-soft: #3F2F20;
+  --stone: #63513E;
+  --stone-light: #9D8B76;
+  --line: #DFCFAF;
+  --line-strong: #43301F;
+  --vermilion: #A34D22;
+  --vermilion-dark: #7E3A17;
+  --vermilion-tint: #FAECE2;
+  --indigo: #2B515C;
+  --indigo-dark: #1E3B44;
+  --indigo-tint: #E6EFF1;
+  --moss: #4B632E;
+  --moss-tint: #EDF2E5;
+  --amber: #A6731E;
+  --amber-tint: #FBF2DD;
+  --chrome-bg: rgba(45, 31, 20, 0.95);
+  --chrome-foot-bg: rgba(33, 22, 13, 0.97);
+  --chrome-ink: #FCF6E8;
+  --chrome-muted: #D8C7AE;
+  --chrome-border: rgba(227, 185, 106, 0.34);
+  --chrome-active-bg: rgba(227, 185, 106, 0.16);
+  --chrome-accent: #E3B96A;
+  --chrome-mark-ink: #291B10;
+  --chrome-chip-bg: rgba(255, 255, 255, 0.08);
+}
+
+html[data-art-theme="vn-dong-ho-dam-cuoi-chuot"] {
+  /* Tranh dân gian Đông Hồ — Đám cưới chuột */
+  --theme-bg-image: url("../assets/themes/vn-dong-ho-dam-cuoi-chuot.jpg");
+  --theme-bg-scrim: linear-gradient(155deg, rgba(35, 25, 20, 0.58) 0%, rgba(62, 43, 32, 0.46) 52%, rgba(28, 20, 16, 0.64) 100%);
+  --paper: #F9F3E4;
+  --surface: rgba(255, 252, 244, 0.96);
+  --stage-bg: rgba(249, 243, 228, 0.91);
+  --stage-border: rgba(173, 47, 34, 0.34);
+  --cover-bg: #F2E7CE;
+  --cover-border: #D8C496;
+  --invite-bg: #EBF1EB;
+  --invite-border: #BDD0BF;
+  --ink: #211C18;
+  --ink-soft: #362E27;
+  --stone: #5E5246;
+  --stone-light: #998D80;
+  --line: #E0D4BA;
+  --line-strong: #342A22;
+  --vermilion: #AA3024;
+  --vermilion-dark: #842218;
+  --vermilion-tint: #FCEAE8;
+  --indigo: #23435E;
+  --indigo-dark: #172E42;
+  --indigo-tint: #E7EEF4;
+  --moss: #2B5942;
+  --moss-tint: #E6F0EA;
+  --amber: #AD720B;
+  --amber-tint: #FDF3D9;
+  --chrome-bg: rgba(36, 26, 22, 0.95);
+  --chrome-foot-bg: rgba(26, 18, 15, 0.97);
+  --chrome-ink: #FCF7EA;
+  --chrome-muted: #D7C8B5;
+  --chrome-border: rgba(233, 180, 56, 0.34);
+  --chrome-active-bg: rgba(233, 180, 56, 0.16);
+  --chrome-accent: #E9B438;
+  --chrome-mark-ink: #241914;
+  --chrome-chip-bg: rgba(255, 255, 255, 0.08);
+}
+
 html[data-art-theme="atelier-classic"] {
   --theme-bg-image: none;
   --theme-bg-scrim: linear-gradient(180deg, #FAF8F5 0%, #F4EFE6 100%);
@@ -368,7 +524,7 @@ body {
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: -24px;
   z-index: -2;
   pointer-events: none;
   background-color: var(--paper);
@@ -376,8 +532,10 @@ body::before {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  transform: scale(1.02);
-  transition: background-image 0.35s ease;
+  translate: var(--bg-px, 0px) var(--bg-py, 0px);
+  animation: painter-drift 36s ease-in-out infinite alternate;
+  transition: background-image 0.45s ease, translate 0.2s ease-out;
+  will-change: transform, translate;
 }
 
 body::after {
@@ -386,7 +544,54 @@ body::after {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--theme-bg-scrim);
+  background:
+    radial-gradient(520px circle at var(--cursor-x, 50%) var(--cursor-y, 35%), color-mix(in srgb, var(--chrome-accent) 16%, transparent), transparent 66%),
+    var(--theme-bg-scrim);
+  transition: background 0.35s ease;
+}
+
+html[data-art-theme="atelier-classic"] body::before {
+  animation: none;
+}
+
+@keyframes painter-drift {
+  0%   { transform: scale(1.03) translate(0%, 0%); }
+  50%  { transform: scale(1.07) translate(-1%, -0.7%); }
+  100% { transform: scale(1.05) translate(0.8%, 0.6%); }
+}
+
+@keyframes brush-shimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+#theme-ambient-fx {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+html[data-art-theme="atelier-classic"] #theme-ambient-fx {
+  display: none;
+}
+
+.theme-mote {
+  position: absolute;
+  bottom: -24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--chrome-accent) 55%, transparent 78%);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--chrome-accent) 55%, transparent);
+  opacity: 0;
+  animation: theme-mote-float linear infinite;
+}
+
+@keyframes theme-mote-float {
+  0%   { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+  14%  { opacity: 0.65; }
+  78%  { opacity: 0.45; }
+  100% { transform: translate3d(var(--mote-drift, 18px), -108vh, 0) scale(1.15); opacity: 0; }
 }
 
 img,
@@ -495,11 +700,13 @@ button {
   position: absolute;
   left: 0;
   bottom: -2px;
-  width: 148px;
+  width: 156px;
   height: 3px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--vermilion), var(--amber), var(--indigo));
-  opacity: 0.9;
+  background: linear-gradient(90deg, var(--vermilion), var(--amber), var(--indigo), var(--vermilion));
+  background-size: 200% 100%;
+  opacity: 0.92;
+  animation: brush-shimmer 7s ease-in-out infinite alternate;
 }
 
 .muted { color: var(--stone); }
@@ -520,6 +727,8 @@ button {
 
 /* ---------- 4. Nút ---------- */
 .btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -535,17 +744,31 @@ button {
   color: var(--ink);
   cursor: pointer;
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease,
-    transform 0.18s ease, box-shadow 0.18s ease;
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
   text-transform: uppercase;
 }
 
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+  transform: translateX(-115%);
+  transition: transform 0.55s ease;
+  pointer-events: none;
+}
+
+.btn:hover:not(:disabled)::after {
+  transform: translateX(115%);
+}
+
 .btn:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-card);
 }
 
 .btn:active {
-  transform: translateY(0);
+  transform: translateY(0) scale(0.98);
 }
 
 .btn:disabled {
@@ -619,12 +842,18 @@ button {
 
 /* ---------- 5. Thẻ kiểu khung tranh ---------- */
 .card {
-  background: var(--surface);
+  position: relative;
+  background-color: var(--surface);
+  background-image: radial-gradient(300px circle at var(--card-mx, 50%) var(--card-my, 50%), color-mix(in srgb, var(--chrome-accent) 9%, transparent), transparent 70%);
   border: 1px solid var(--soft-border);
   border-radius: var(--radius-md);
   padding: 24px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), var(--shadow-card);
-  transition: box-shadow 0.22s ease, transform 0.22s ease, border-color 0.22s ease;
+  transition: box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--vermilion) 28%, var(--soft-border));
 }
 
 /* Khung tranh hai lớp: viền ngoài mềm + passe-partout giấy bên trong */
@@ -1873,6 +2102,10 @@ html:not([data-art-theme="atelier-classic"]) .app-main {
     scroll-behavior: auto;
   }
 
+  #theme-ambient-fx {
+    display: none !important;
+  }
+
   *,
   *::before,
   *::after {
@@ -2301,9 +2534,30 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
   width: 52px;
   height: 44px;
   object-fit: cover;
-  border-radius: 2px;
-  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  border: 1px solid var(--soft-border);
   flex: none;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-atelier-ribbon:hover .theme-ribbon-thumb {
+  transform: scale(1.1) rotate(-1.5deg);
+}
+
+.theme-pill-btn:hover .theme-pill-img {
+  transform: scale(1.12);
+}
+
+.theme-pill-img {
+  transition: transform 0.3s ease;
+}
+
+.palette-swatches span {
+  transition: flex-grow 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.palette-swatches span:hover {
+  flex-grow: 1.75;
 }
 
 .theme-ribbon-info {
@@ -2349,12 +2603,69 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
 }
 
 .theme-dot {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
+  padding: 0;
   border-radius: 50%;
   border: 1px solid rgba(28, 25, 23, 0.28);
   display: inline-block;
   flex: none;
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.theme-dot:hover {
+  transform: translateY(-3px) scale(1.26);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.24);
+}
+
+/* Bộ lọc Vùng / Danh họa (Việt Nam & Thế giới) */
+.theme-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.theme-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border: 1px solid var(--soft-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.theme-filter-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--vermilion);
+  color: var(--vermilion);
+}
+
+.theme-filter-pill.is-active {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+  color: #FFFFFF;
+}
+
+.theme-filter-count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(28, 25, 23, 0.08);
+  color: inherit;
+}
+
+.theme-filter-pill.is-active .theme-filter-count {
+  background: rgba(255, 255, 255, 0.22);
 }
 
 /* Modal Triển lãm Chủ đề Danh họa */
@@ -2384,8 +2695,8 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
 }
 
 .theme-choice-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-pop);
   border-color: var(--vermilion);
 }
 
@@ -2402,16 +2713,41 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
   overflow: hidden;
 }
 
+.theme-choice-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
+  transform: translateX(-110%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+
+.theme-choice-card:hover .theme-choice-thumb::after {
+  transform: translateX(110%);
+}
+
 .theme-choice-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-choice-card:hover .theme-choice-thumb img {
+  transform: scale(1.07);
 }
 
 .theme-choice-active {
   position: absolute;
   top: 8px;
   right: 8px;
+}
+
+.theme-choice-origin {
+  position: absolute;
+  top: 8px;
+  left: 8px;
 }
 
 .theme-choice-body {
