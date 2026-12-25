@@ -15,17 +15,18 @@
   <main id="app-main" class="visitor-editorial">
     <section class="editorial-cover" aria-labelledby="cover-title">
       <div class="cover-copy">
-        <p class="folio"><span>01</span> Nhật ký họa sĩ</p>
+        <p class="folio"><span>01</span> <em id="cover-master-era" style="font-style:normal">Phòng tranh Danh họa</em></p>
         <h1 id="cover-title">Nhìn thế giới<br> <em>bằng màu sắc.</em></h1>
-        <p>Từ nét chì đầu tiên đến bức tranh hoàn chỉnh, ArtCanvas giúp bạn học cách nhìn, phối màu và kể câu chuyện của riêng mình.</p>
+        <p>Khám phá ngôn ngữ bố cục, ánh sáng và hòa sắc từ kiệt tác của Van Gogh, Monet, Hokusai, Vermeer và Klimt — rồi tự tay vẽ lại câu chuyện của bạn.</p>
         <div class="editorial-actions">
           <a class="btn btn-primary" href="visitor-gallery-preview.html">Vào triển lãm <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="#hoc-phan">Khám phá học phần <span aria-hidden="true">↓</span></a>
+          <button type="button" class="btn btn-outline" id="cover-theme-btn" data-open-theme-picker>Đổi tranh chủ đề</button>
+          <a class="text-link" href="#danh-hoa">Thư viện danh họa <span aria-hidden="true">↓</span></a>
         </div>
       </div>
       <figure class="cover-art">
-        <img src="assets/visitor/pond.png" width="1536" height="1024" fetchpriority="high" alt="Tranh minh họa ao súng, với hoa hồng nhạt trên nền nước xanh lúc bình minh">
-        <figcaption><span>Hình 01 / Mặt nước buổi sớm</span><span>Minh họa ArtCanvas</span></figcaption>
+        <img id="cover-master-img" src="assets/themes/van-gogh-starry-night.jpg" width="1280" height="1014" fetchpriority="high" alt="Đêm đầy sao — Vincent van Gogh (1889)">
+        <figcaption><span id="cover-master-caption">Vincent van Gogh · Đêm đầy sao (1889)</span><span>Chủ đề đang áp dụng</span></figcaption>
       </figure>
     </section>
 
@@ -35,6 +36,14 @@
         <p>Bắt đầu từ cách đặt hình, chọn màu rồi dựng chiều sâu cho khung tranh.</p>
       </div>
       <div class="editorial-grid study-grid" id="visitor-genres" aria-live="polite"></div>
+    </section>
+
+    <section class="editorial-section" id="danh-hoa" aria-labelledby="masters-title">
+      <div class="editorial-heading">
+        <div><p class="kicker">Thư viện Danh họa &amp; Chủ đề giao diện</p><h2 id="masters-title">Học từ kiệt tác Van Gogh và các bậc thầy</h2></div>
+        <p>Chọn một bức tranh nổi tiếng để đổi toàn bộ sắc màu trang web hoặc mở phân tích chi tiết bố cục và hòa sắc.</p>
+      </div>
+      <div class="editorial-grid masters-grid" id="visitor-masters" aria-live="polite"></div>
     </section>
 
     <section class="editorial-section" aria-labelledby="preview-title">
@@ -50,7 +59,12 @@
       <a class="btn btn-outline" href="visitor-art-feedback.html">Mở sổ lưu bút <span aria-hidden="true">↗</span></a>
     </section>
   </main>
+  <dialog class="visitor-dialog" id="masterpiece-dialog" aria-labelledby="masterpiece-dialog-title">
+    <form method="dialog" class="dialog-toolbar"><button class="btn btn-outline btn-sm" autofocus>Đóng <span aria-hidden="true">×</span></button></form>
+    <div id="masterpiece-details"></div>
+  </dialog>
   <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/visitor.js"></script>
 </body>

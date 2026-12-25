@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Phòng tranh của tôi — ArtCanvas</title>
-  <meta name="description" content="Gallery cá nhân của Học sinh: mọi phiên bản tranh và tính năng so sánh Trước & Sau sửa.">
+  <meta name="description" content="Gallery cá nhân của Học sinh: phòng trưng bày hiệu ứng đèn rọi bảo tàng, zoom soi nét và so sánh Trước & Sau sửa.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/student.css">
 </head>
 <body data-role="student" data-page="student-gallery" data-resource="artworks" data-query="studentId=4">
 
@@ -17,8 +18,8 @@
       <p class="kicker">ArtCanvas · Học sinh</p>
       <h1 class="page-title">Phòng tranh của tôi</h1>
       <p class="page-desc">
-        Nhật ký họa sĩ thu nhỏ: mọi tác phẩm của học sinh đang đăng nhập, từ bản nháp
-        đến bản đã chấm — đặc biệt là cặp so sánh "Trước &amp; Sau sửa" theo <code>parentArtworkId</code>.
+        Không gian trưng bày riêng: chiêm ngưỡng tác phẩm dưới ánh đèn rọi bảo tàng, phóng to soi từng nét cọ
+        và kéo thanh so sánh "Trước &amp; Sau sửa" theo nhận xét giáo viên.
       </p>
     </header>
 
@@ -41,30 +42,101 @@
       <p class="api-ok" data-state="ok" hidden></p>
     </section>
 
-    <section class="card frame-card scaffold-card">
-      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
-      <ul class="task-list">
-        <li>Lọc tranh theo phiên: <code>artworks?studentId=…</code> (id lấy từ <code>getCurrentUser()</code>, demo hiện cố định 4).</li>
-        <li>Badge trạng thái: draft (xám đá), submitted (chàm), graded (rêu), revised (đỏ son).</li>
-        <li>Bộ lọc trạng thái + sắp xếp theo ngày cập nhật / điểm số; tìm theo tên tranh.</li>
-        <li><strong>So sánh Trước &amp; Sau:</strong> gom cặp theo <code>parentArtworkId</code>, dựng slider kéo đối chiếu hai phiên bản kèm nhận xét giáo viên ở giữa.</li>
-        <li>Mở bản nháp → chuyển tiếp sang Xưởng vẽ (<code>student-canvas.html?artworkId=…</code>).</li>
-        <li>Đủ 3 trạng thái Loading / Empty / Error cho lưới tranh.</li>
-      </ul>
-      <div class="data-chips">
-        <span class="chip">GET /artworks?studentId=…</span>
-        <span class="chip">GET /reviews?artworkId=…</span>
-        <span class="chip">GET /assignments/:id</span>
-        <span class="chip">GET /colorPalettes/:id</span>
-      </div>
-      <p class="owner-line">
-        <span class="badge badge-indigo">Phụ trách: Thành viên 1</span>
-        <span>Nhánh gợi ý: <code>feature/student-gallery</code></span>
-      </p>
+    <div class="sv-filter-bar" role="search" aria-label="Lọc và ánh sáng phòng tranh">
+      <input type="search" id="gallery-search" class="form-control sv-search" placeholder="Tìm theo tên tác phẩm…" aria-label="Tìm theo tên tác phẩm">
+      <select id="gallery-status-filter" class="form-control" style="width:auto;min-width:140px" aria-label="Lọc theo trạng thái">
+        <option value="">Tất cả trạng thái</option>
+        <option value="draft">Nháp</option>
+        <option value="submitted">Đã nộp</option>
+        <option value="graded">Đã chấm</option>
+        <option value="revised">Sửa lại</option>
+      </select>
+      <select id="gallery-sort" class="form-control" style="width:auto;min-width:165px" aria-label="Sắp xếp">
+        <option value="updated-desc">Mới cập nhật nhất</option>
+        <option value="updated-asc">Cũ nhất</option>
+        <option value="score-desc">Điểm cao → thấp</option>
+        <option value="score-asc">Điểm thấp → cao</option>
+      </select>
+      <button class="btn btn-indigo btn-sm" type="button" id="btn-toggle-spotlight" aria-pressed="false">
+        ✦ Đèn rọi bảo tàng: Tắt
+      </button>
+    </div>
+
+    <section class="sv-gallery-stage" id="gallery-stage" aria-label="Lưới tác phẩm trưng bày">
+      <div class="sv-gallery-grid" id="gallery-grid" aria-live="polite"></div>
     </section>
+
+    <section class="sv-compare-section" aria-label="So sánh Trước và Sau sửa">
+      <div class="section-head">
+        <div>
+          <h2>So sánh Trước &amp; Sau sửa</h2>
+          <p class="muted small" style="margin:2px 0 0">Kéo thanh trượt giữa khung hình để đối chiếu bản gốc và bản đã chỉnh sửa theo nhận xét.</p>
+        </div>
+      </div>
+      <div id="compare-container" aria-live="polite"></div>
+    </section>
+
+    <!-- Modal Nhận xét nhanh -->
+    <div class="modal-overlay" id="review-modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="review-modal-title">Đánh giá tác phẩm</h3>
+          <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <div class="modal-body" id="review-modal-body"></div>
+        <div class="modal-foot">
+          <button class="btn btn-outline btn-sm" type="button" data-modal-close>Đóng</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lightbox Chiêm ngưỡng & Zoom + Đèn chiếu nghệ thuật -->
+    <div class="modal-overlay sv-lightbox-overlay" id="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+      <div class="modal sv-lightbox-modal">
+        <div class="modal-head">
+          <div>
+            <span class="badge badge-vermilion" id="lightbox-badge" style="margin-bottom:4px">Chiêm ngưỡng</span>
+            <h3 id="lightbox-title">Tên tác phẩm</h3>
+          </div>
+          <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+
+        <div class="sv-lightbox-body">
+          <div class="sv-lightbox-stage" id="lightbox-stage" data-light="warm">
+            <div class="sv-lightbox-canvas-wrap" id="lightbox-canvas-wrap" title="Lăn chuột để zoom, kéo chuột để di chuyển khi phóng to">
+              <div class="sv-lightbox-cone" aria-hidden="true"></div>
+              <div class="sv-lightbox-frame" id="lightbox-frame">
+                <img id="lightbox-img" src="" alt="">
+              </div>
+            </div>
+
+            <div class="sv-lightbox-controls">
+              <div class="action-group">
+                <button class="sv-lightbox-btn" type="button" id="lb-zoom-out" aria-label="Thu nhỏ">−</button>
+                <span id="lb-zoom-val" style="font-size:12px;font-weight:700;min-width:44px;text-align:center;color:#FAF6F0">100%</span>
+                <button class="sv-lightbox-btn" type="button" id="lb-zoom-in" aria-label="Phóng to">+</button>
+                <button class="sv-lightbox-btn is-active" type="button" data-zoom="1">100%</button>
+                <button class="sv-lightbox-btn" type="button" data-zoom="1.5">150%</button>
+                <button class="sv-lightbox-btn" type="button" data-zoom="2.2">220%</button>
+              </div>
+              <div class="action-group">
+                <button class="sv-lightbox-btn is-active" type="button" data-light-mode="warm">Đèn vàng rọi</button>
+                <button class="sv-lightbox-btn" type="button" data-light-mode="cursor">Đèn theo chuột</button>
+                <button class="sv-lightbox-btn" type="button" data-light-mode="daylight">Ban ngày</button>
+                <button class="sv-lightbox-btn" type="button" data-light-mode="off">Tắt đèn</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="sv-lightbox-info" id="lightbox-info"></aside>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/student-gallery.js"></script>
 </body>
 </html>

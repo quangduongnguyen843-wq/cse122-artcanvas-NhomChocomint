@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Xưởng vẽ Canvas — ArtCanvas</title>
-  <meta name="description" content="Xưởng vẽ của Học sinh: canvas HTML5 với bộ màu kinh điển và preset nét bút do Admin cấu hình.">
+  <meta name="description" content="Xưởng vẽ chi tiết của Học sinh: bút, tẩy, hình khối, đổ màu, hút màu, lưới 1/3, phối cảnh tùy chỉnh điểm tụ và bộ màu kinh điển.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/student.css">
 </head>
 <body data-role="student" data-page="student-canvas" data-resource="brushPresets" data-query="status=active">
 
@@ -17,8 +18,8 @@
       <p class="kicker">ArtCanvas · Học sinh</p>
       <h1 class="page-title">Xưởng vẽ Canvas</h1>
       <p class="page-desc">
-        Giá vẽ số: thẻ <code>&lt;canvas&gt;</code> HTML5 với bộ màu kinh điển (Monet, Van Gogh,
-        gốm Chu Đậu) và preset nét bút lấy từ cấu hình của Admin — lưu nháp bất cứ lúc nào.
+        Giá vẽ số chuyên sâu: đầy đủ công cụ dựng hình, đổ màu, hút màu, 3 lớp lưới hỗ trợ không dính vào ảnh PNG,
+        chọn tông giấy vẽ và bộ màu kinh điển do Admin cấu hình.
       </p>
     </header>
 
@@ -41,32 +42,191 @@
       <p class="api-ok" data-state="ok" hidden></p>
     </section>
 
-    <section class="card frame-card scaffold-card">
-      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
-      <ul class="task-list">
-        <li>Canvas vẽ bằng chuột / cảm ứng (Pointer Events), một vòng <code>requestAnimationFrame</code> duy nhất.</li>
-        <li>Bảng công cụ luôn hiển thị: cỡ nét, độ mờ, độ cứng, màu đang chọn, undo/redo, xóa khung, lưới bố cục 3×3.</li>
-        <li>Nạp preset từ <code>brushPresets?status=active</code> — áp <code>params</code> (size, opacity, hardness, flow) vào nét vẽ.</li>
-        <li>Thư viện bộ màu từ <code>colorPalettes?status=active</code> — dải swatch dùng class <code>.palette</code>.</li>
-        <li>Lưu nháp: <code>apiPost("artworks", { status: "draft", canvasData, paletteId, brushPresetId, … })</code>.</li>
-        <li>Mở lại tranh nháp theo <code>?artworkId=…</code> và tiếp tục vẽ (PATCH bản ghi).</li>
-        <li>Đủ 3 trạng thái Loading / Empty / Error khi nạp preset và bộ màu.</li>
-      </ul>
-      <div class="data-chips">
-        <span class="chip">GET /brushPresets?status=active</span>
-        <span class="chip">GET /colorPalettes?status=active</span>
-        <span class="chip">GET /artworks/:id</span>
-        <span class="chip">POST /artworks</span>
-        <span class="chip">PATCH /artworks/:id</span>
+    <section class="sv-canvas-topbar" aria-label="Thông tin tác phẩm và khung giấy">
+      <div class="form-group">
+        <label for="artwork-title-input">Tên tác phẩm</label>
+        <input class="form-control" type="text" id="artwork-title-input" maxlength="100" placeholder="Ví dụ: Tĩnh vật bình hoa ban mai">
       </div>
-      <p class="owner-line">
-        <span class="badge badge-vermilion">Phụ trách: Thành viên 2</span>
-        <span>Nhánh gợi ý: <code>feature/student-canvas</code></span>
-      </p>
+      <div class="form-group">
+        <label for="canvas-assignment-select">Gắn với đề vẽ (tùy chọn)</label>
+        <select class="form-control" id="canvas-assignment-select">
+          <option value="">Vẽ tự do (không gắn đề)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tông giấy vẽ</label>
+        <div class="sv-paper-tones" role="group" aria-label="Chọn màu giấy vẽ">
+          <button class="sv-paper-dot is-active" type="button" data-paper="#FFFFFF" style="background:#FFFFFF" title="Giấy trắng tinh" aria-label="Giấy trắng tinh"></button>
+          <button class="sv-paper-dot" type="button" data-paper="#FAF6EE" style="background:#FAF6EE" title="Giấy ngà ấm" aria-label="Giấy ngà ấm"></button>
+          <button class="sv-paper-dot" type="button" data-paper="#ECEAE4" style="background:#ECEAE4" title="Giấy xám trung tính" aria-label="Giấy xám trung tính"></button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="canvas-zoom-select">Thu phóng khung</label>
+        <select class="form-control" id="canvas-zoom-select" style="width:auto;min-width:98px">
+          <option value="1">100%</option>
+          <option value="1.25">125%</option>
+          <option value="1.5">150%</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="sv-canvas-layout">
+      <aside class="sv-toolbar" aria-label="Công cụ vẽ">
+        <div class="sv-tool-group">
+          <p class="sv-tool-group-label">Công cụ vẽ &amp; dựng hình</p>
+          <div class="sv-tool-grid">
+            <button class="sv-tool-btn is-active" type="button" data-tool="brush" id="tool-brush" aria-pressed="true" title="Phím B">Bút vẽ</button>
+            <button class="sv-tool-btn" type="button" data-tool="eraser" id="tool-eraser" aria-pressed="false" title="Phím E">Tẩy</button>
+            <button class="sv-tool-btn" type="button" data-tool="line" id="tool-line" aria-pressed="false" title="Phím L">Đường thẳng</button>
+            <button class="sv-tool-btn" type="button" data-tool="rect" id="tool-rect" aria-pressed="false" title="Phím R">Chữ nhật</button>
+            <button class="sv-tool-btn" type="button" data-tool="circle" id="tool-circle" aria-pressed="false" title="Phím O">Hình tròn</button>
+            <button class="sv-tool-btn" type="button" data-tool="fill" id="tool-fill" aria-pressed="false" title="Phím G">Đổ màu</button>
+            <button class="sv-tool-btn" type="button" data-tool="eyedropper" id="tool-eyedropper" aria-pressed="false" title="Phím I">Hút màu</button>
+            <label class="sv-tool-btn sv-fill-chip" title="Tô đặc khi vẽ Chữ nhật hoặc Hình tròn">
+              <input type="checkbox" id="shape-fill-toggle">
+              <span>Tô đặc</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sv-tool-group">
+          <p class="sv-tool-group-label">Màu sắc &amp; Xem trước nét</p>
+          <div class="sv-tool-row" style="align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:8px">
+              <input type="color" id="color-picker" value="#1C1917" aria-label="Chọn màu vẽ" style="width:36px;height:34px;padding:0;border:1px solid var(--line-strong);border-radius:var(--radius-sm);cursor:pointer;background:transparent">
+              <span id="color-hex-label" class="small-caps" style="margin:0">#1C1917</span>
+            </div>
+            <div class="sv-brush-dot-preview" title="Kích cỡ nét hiện tại">
+              <span id="brush-dot-sample" style="width:4px;height:4px;background:#1C1917"></span>
+            </div>
+          </div>
+          <div class="sv-recent-colors" id="recent-colors" aria-label="Màu vừa dùng"></div>
+        </div>
+
+        <div class="sv-tool-group">
+          <p class="sv-tool-group-label">Thông số nét</p>
+          <div class="sv-range-row">
+            <label for="brush-size" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Cỡ nét</label>
+            <input type="range" id="brush-size" min="1" max="60" value="4" aria-label="Độ dày nét vẽ">
+            <span class="sv-range-val" id="brush-size-val">4px</span>
+          </div>
+          <div class="sv-range-row">
+            <label for="brush-opacity" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Độ mờ</label>
+            <input type="range" id="brush-opacity" min="5" max="100" value="90" aria-label="Độ mờ nét vẽ">
+            <span class="sv-range-val" id="brush-opacity-val">90%</span>
+          </div>
+          <div class="sv-range-row">
+            <label for="brush-hardness" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Độ cứng</label>
+            <input type="range" id="brush-hardness" min="0" max="100" value="80" aria-label="Độ cứng nét vẽ">
+            <span class="sv-range-val" id="brush-hardness-val">80%</span>
+          </div>
+        </div>
+
+        <div class="sv-tool-group">
+          <p class="sv-tool-group-label">Thao tác lịch sử</p>
+          <div class="sv-guide-grid">
+            <button class="sv-tool-btn" type="button" id="btn-undo" aria-label="Hoàn tác">↶ Hoàn tác</button>
+            <button class="sv-tool-btn" type="button" id="btn-redo" aria-label="Làm lại">↷ Làm lại</button>
+            <button class="sv-tool-btn" type="button" id="btn-clear" aria-label="Xóa khung vẽ">Xóa sạch</button>
+          </div>
+        </div>
+
+        <div class="sv-tool-group">
+          <p class="sv-tool-group-label">Lưới hướng dẫn (không dính PNG)</p>
+          <div class="sv-guide-grid">
+            <button class="sv-tool-btn" type="button" id="btn-grid-third" aria-pressed="false">Lưới 1/3</button>
+            <button class="sv-tool-btn" type="button" id="btn-grid-diag" aria-pressed="false">Đường chéo</button>
+            <button class="sv-tool-btn" type="button" id="btn-perspective" aria-pressed="false">Phối cảnh</button>
+          </div>
+          <div id="vp-controls" class="sv-vp-controls" hidden>
+            <div class="sv-range-row">
+              <label for="vp-x-range" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Điểm tụ X</label>
+              <input type="range" id="vp-x-range" min="10" max="90" value="50">
+              <span class="sv-range-val" id="vp-x-val">50%</span>
+            </div>
+            <div class="sv-range-row">
+              <label for="vp-y-range" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Chân trời</label>
+              <input type="range" id="vp-y-range" min="15" max="85" value="40">
+              <span class="sv-range-val" id="vp-y-val">40%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sv-tool-group">
+          <p class="sv-tool-group-label">Preset nét bút từ Admin</p>
+          <div class="sv-preset-pills" id="preset-list"></div>
+        </div>
+      </aside>
+
+      <div class="sv-canvas-area">
+        <div class="sv-canvas-viewport" id="canvas-viewport">
+          <div class="sv-canvas-frame" id="canvas-frame">
+            <canvas id="draw-canvas" width="900" height="600" aria-label="Khung vẽ chính"></canvas>
+            <canvas id="preview-overlay" width="900" height="600" aria-hidden="true" style="position:absolute;top:0;left:0;pointer-events:none;"></canvas>
+            <canvas id="guide-overlay" width="900" height="600" aria-hidden="true"></canvas>
+          </div>
+        </div>
+
+        <div class="sv-canvas-statusbar" aria-live="polite">
+          <span>Công cụ: <strong id="status-tool">Bút vẽ</strong> · Tọa độ: <strong id="status-coords">0, 0</strong></span>
+          <span class="muted">Phím tắt: B Bút · E Tẩy · L Đường · R Chữ nhật · O Tròn · G Đổ màu · Ctrl+Z</span>
+        </div>
+
+        <div class="sv-canvas-actions">
+          <button class="btn btn-primary btn-sm" type="button" id="btn-save-draft">Lưu bản nháp</button>
+          <button class="btn btn-moss btn-sm" type="button" id="btn-save-final">Lưu hoàn thiện</button>
+          <button class="btn btn-outline btn-sm" type="button" id="btn-download-png">Tải ảnh PNG</button>
+          <button class="btn btn-indigo btn-sm" type="button" id="btn-perspective-demo">Mô phỏng phối cảnh</button>
+        </div>
+
+        <div id="perspective-demo" hidden>
+          <div class="card">
+            <div class="section-head" style="margin-bottom:8px">
+              <h3 style="margin:0;font-size:19px">Phối cảnh 1 điểm tụ — Minh họa dựng hình</h3>
+              <button class="btn btn-ghost btn-sm" type="button" id="persp-close">Đóng ×</button>
+            </div>
+            <div class="sv-perspective-steps" id="perspective-steps">
+              <div class="sv-persp-step" data-step="0">
+                <span class="sv-persp-step-num">1</span>
+                <span>Vẽ đường chân trời ngang tầm mắt</span>
+              </div>
+              <div class="sv-persp-step" data-step="1">
+                <span class="sv-persp-step-num">2</span>
+                <span>Đặt điểm tụ (VP) trên đường chân trời</span>
+              </div>
+              <div class="sv-persp-step" data-step="2">
+                <span class="sv-persp-step-num">3</span>
+                <span>Kẻ các tia hội tụ về điểm tụ</span>
+              </div>
+              <div class="sv-persp-step" data-step="3">
+                <span class="sv-persp-step-num">4</span>
+                <span>Dựng khối nhà &amp; con phố nhỏ dần vào sâu</span>
+              </div>
+            </div>
+            <div class="sv-tool-row" style="margin-top:12px">
+              <button class="btn btn-outline btn-sm" type="button" id="persp-prev">← Bước trước</button>
+              <button class="btn btn-primary btn-sm" type="button" id="persp-next">Bước sau →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section-gap" aria-label="Bộ màu kinh điển">
+      <div class="section-head" style="margin-bottom:12px">
+        <div>
+          <h2>Bộ màu kinh điển</h2>
+          <p class="muted small" style="margin:2px 0 0">Nhấp trực tiếp vào từng chấm màu bên dưới để chọn nhanh màu hòa sắc chuẩn theo danh họa.</p>
+        </div>
+      </div>
+      <div class="sv-palette-grid" id="palette-list"></div>
     </section>
   </main>
 
   <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/student-canvas.js"></script>
 </body>
 </html>

@@ -91,21 +91,64 @@
       "id": "1",
       "genreId": 1,
       "teacherId": 2,
-      "tieuDe": "Quy tắc một phần ba trong bố cục tranh",
-      "tomTat": "Chia khung tranh thành lưới 3×3 và đặt chủ thể vào giao điểm để bố cục tự nhiên, có nhịp.",
-      "noiDung": "Lưới một phần ba chia bức tranh thành 9 ô bằng nhau. Đặt đường chân trời ở vạch ngang trên hoặc dưới, đặt chủ thể chính tại một trong bốn giao điểm. Tránh đặt chủ thể chính giữa trừ khi muốn nhấn mạnh tính đối xứng trang trọng.",
+      "thoiLuong": "25 phút",
+      "diagramType": "rule-of-thirds",
+      "tieuDe": "Quy tắc một phần ba & Điểm nhấn thị giác",
+      "tomTat": "Chia khung tranh thành lưới 3×3, đặt chủ thể tại 4 điểm mạnh và giữ khoảng thở để bố cục tự nhiên, có nhịp điệu.",
+      "noiDung": "Lưới một phần ba chia bức tranh thành 9 ô bằng nhau nhờ 2 đường dọc và 2 đường ngang. Đặt đường chân trời ở vạch ngang trên hoặc dưới, đặt chủ thể chính tại một trong bốn giao điểm (điểm mạnh) để tạo chuyển động thị giác và tránh sự đơn điệu khi đặt mọi thứ ở chính giữa.",
+      "mucTieu": [
+        "Hiểu cách dựng lưới 3×3 và xác định 4 giao điểm mạnh trong khung tranh.",
+        "Biết cách đặt đường chân trời ở vạch 1/3 trên hoặc 1/3 dưới tùy vào chủ ý nhấn mặt đất hay bầu trời.",
+        "Kết hợp 'khoảng thở' (negative space) theo hướng nhìn của chủ thể."
+      ],
+      "noiDungChiTiet": [
+        {
+          "tieuMuc": "1. Lưới 3×3 và 4 điểm mạnh (Power Points)",
+          "doan": "Thay vì đặt vật thể ngay chính tâm khung hình — vốn dễ tạo cảm giác tĩnh, cứng và chia đôi bức tranh — hãy chia chiều ngang và chiều dọc khung vẽ thành 3 phần bằng nhau. Bốn giao điểm giữa các đường kẻ tạo thành 4 điểm mạnh nơi mắt người xem dừng lại tự nhiên nhất."
+        },
+        {
+          "tieuMuc": "2. Vị trí đường chân trời (Horizon Line)",
+          "doan": "Nếu muốn tôn vinh bầu trời, mây hoặc kiến trúc cao, hãy hạ đường chân trời xuống vạch 1/3 dưới. Ngược lại, nếu trọng tâm là mặt nước, tĩnh vật trên bàn hoặc con đường tiền cảnh, hãy nâng đường chân trời lên vạch 1/3 trên."
+        },
+        {
+          "tieuMuc": "3. Hướng nhìn và khoảng thở (Lead Room)",
+          "doan": "Khi vẽ bình hoa nghiêng, nhân vật quay mặt hoặc con thuyền đang đi, hãy đặt chủ thể ở một bên điểm mạnh và chừa phần không gian trống (khoảng thở) rộng hơn ở phía trước hướng chuyển động/hướng nhìn để tranh không bị cảm giác bí bách, đâm vào mép khung."
+        }
+      ],
+      "cacBuocThucHanh": [
+        "Mở Xưởng vẽ Canvas, bật công cụ 'Lưới 1/3' (không dính vào ảnh khi xuất PNG).",
+        "Dùng nét chì 2B phác nhẹ đường chân trời nằm trùng vạch ngang trên hoặc dưới.",
+        "Đặt vật thể chính (ví dụ bình gốm hoặc thân cây lớn) vào 1 trong 4 điểm mạnh.",
+        "Thêm 1–2 chi tiết phụ nhỏ hơn ở góc đối diện để giữ thăng bằng khối lượng thị giác."
+      ],
+      "loiThuongGap": [
+        "Đặt chủ thể chính giữa 50/50 khiến bức tranh bị chia đôi, thiếu chiều sâu.",
+        "Đẩy chủ thể quá sát mép khung hoặc để khoảng trống phía sau lớn hơn phía trước hướng nhìn."
+      ],
       "flashcards": [
         {
           "matTruoc": "Quy tắc một phần ba là gì?",
-          "matSau": "Chia khung tranh thành lưới 3×3, đặt chủ thể tại giao điểm các đường."
+          "matSau": "Chia khung tranh thành lưới 3×3 bằng 2 đường dọc và 2 đường ngang, đặt chủ thể tại 1 trong 4 giao điểm."
         },
         {
-          "matTruoc": "Đường chân trời nên đặt ở đâu?",
-          "matSau": "Ở vạch ngang 1/3 trên hoặc dưới, không đặt chính giữa khung."
+          "matTruoc": "Đường chân trời nên đặt ở đâu theo quy tắc 1/3?",
+          "matSau": "Ở vạch ngang 1/3 trên (nếu nhấn mặt đất/mặt bàn) hoặc 1/3 dưới (nếu nhấn bầu trời), tránh cắt đôi 50/50."
         },
         {
-          "matTruoc": "Khi nào được đặt chủ thể chính giữa?",
-          "matSau": "Khi cần bố cục đối xứng, trang trọng có chủ đích."
+          "matTruoc": "Khi nào được phép đặt chủ thể chính giữa khung?",
+          "matSau": "Khi muốn nhấn mạnh tính đối xứng tuyệt đối, trang nghiêm hoặc phản chiếu gương."
+        },
+        {
+          "matTruoc": "Khoảng thở (Negative Space) có tác dụng gì?",
+          "matSau": "Là vùng trống quanh chủ thể giúp mắt nghỉ ngơi, làm nổi bật điểm nhấn và tránh cảm giác chật chội."
+        },
+        {
+          "matTruoc": "Nếu vẽ bình gốm đặt ở giao điểm phải, nên đặt chi tiết phụ ở đâu?",
+          "matSau": "Đặt ở vùng thấp phía trái (đối chéo nhẹ) để cân bằng trọng lượng thị giác cho toàn khung tranh."
+        },
+        {
+          "matTruoc": "Tại sao lưới hướng dẫn 1/3 trên ArtCanvas không dính vào ảnh PNG?",
+          "matSau": "Vì lưới nằm trên lớp canvas phủ riêng (guide-overlay), tách biệt với lớp vẽ chính."
         }
       ],
       "quiz": [
@@ -113,11 +156,12 @@
           "cauHoi": "Chủ thể chính nên đặt ở vị trí nào theo quy tắc một phần ba?",
           "luaChon": [
             "Chính giữa khung tranh",
-            "Tại giao điểm các đường chia ba",
+            "Tại một trong bốn giao điểm của lưới chia ba",
             "Sát mép dưới khung tranh",
-            "Bất kỳ vị trí nào"
+            "Bất kỳ vị trí nào ngẫu nhiên"
           ],
-          "dapAnDung": 1
+          "dapAnDung": 1,
+          "giaiThich": "Bốn giao điểm trên lưới 3×3 là các điểm mạnh tự nhiên giúp mắt người xem tập trung mà vẫn giữ bố cục linh hoạt."
         },
         {
           "cauHoi": "Lưới một phần ba chia bức tranh thành bao nhiêu ô?",
@@ -127,7 +171,41 @@
             "9 ô",
             "12 ô"
           ],
-          "dapAnDung": 2
+          "dapAnDung": 2,
+          "giaiThich": "2 đường ngang và 2 đường dọc chia khung tranh thành lưới 3 × 3 = 9 ô bằng nhau."
+        },
+        {
+          "cauHoi": "Khi vẽ phong cảnh muốn nhấn mạnh bầu trời hoàng hôn rực rỡ, đường chân trời nên đặt ở đâu?",
+          "luaChon": [
+            "Vạch ngang 1/3 phía dưới",
+            "Đúng đường giữa 50%",
+            "Vạch ngang 1/3 phía trên",
+            "Loại bỏ hoàn toàn đường chân trời"
+          ],
+          "dapAnDung": 0,
+          "giaiThich": "Đặt đường chân trời ở vạch 1/3 dưới dành tới 2/3 diện tích khung tranh cho bầu trời hoàng hôn."
+        },
+        {
+          "cauHoi": "Nếu vẽ con thuyền đang hướng mũi sang phải, vị trí đặt thuyền hợp lý nhất là?",
+          "luaChon": [
+            "Sát mép phải khung tranh",
+            "Ở giao điểm bên trái, chừa khoảng trống bên phải",
+            "Ở giao điểm trên cùng bên phải",
+            "Cắt đôi ngay giữa mép dưới"
+          ],
+          "dapAnDung": 1,
+          "giaiThich": "Chừa khoảng thở phía trước hướng di chuyển (bên phải) giúp tranh có cảm giác thông thoáng và chuyển động."
+        },
+        {
+          "cauHoi": "Lỗi phổ biến nhất của người mới khi sắp xếp tĩnh vật là gì?",
+          "luaChon": [
+            "Dùng ít hơn 5 màu",
+            "Đặt mọi vật thẳng hàng chính giữa và đều nhau chằn chặn",
+            "Bật lưới hướng dẫn khi phác thảo",
+            "Để khoảng trống xung quanh chủ thể"
+          ],
+          "dapAnDung": 1,
+          "giaiThich": "Xếp đều nhau ở chính giữa khiến nhịp điệu bức tranh đơn điệu, thiếu điểm nhấn và thiếu sự liên kết lớn–nhỏ."
         }
       ],
       "status": "active",
@@ -137,21 +215,69 @@
       "id": "2",
       "genreId": 2,
       "teacherId": 3,
-      "tieuDe": "Vòng thuần sắc & hòa sắc tương đồng",
-      "tomTat": "Đọc vòng thuần sắc, chọn 3 màu cạnh nhau để dựng hòa sắc dịu như tranh Monet.",
-      "noiDung": "Hòa sắc tương đồng dùng các màu nằm cạnh nhau trên vòng thuần sắc (ví dụ lam – lam lục – lục). Giữ một màu làm chủ đạo chiếm diện tích lớn, màu còn lại làm phụ và nhấn. Tham khảo bộ màu 'Monet — Ao súng' trong thư viện.",
+      "thoiLuong": "30 phút",
+      "diagramType": "color-wheel",
+      "tieuDe": "Vòng thuần sắc, Hòa sắc Tương đồng & Quy tắc 60–30–10",
+      "tomTat": "Đọc vòng thuần sắc, chọn 3 màu đứng cạnh nhau để dựng hòa sắc dịu như tranh Monet và phân bổ tỷ lệ màu hợp lý.",
+      "noiDung": "Hòa sắc tương đồng sử dụng các màu nằm cạnh nhau trên vòng thuần sắc (ví dụ lam – lam lục – lục). Kết hợp tỷ lệ 60% màu chủ đạo, 30% màu phụ và 10% màu nhấn giúp bức tranh vừa êm dịu vừa có điểm thu hút thị giác.",
       "paletteRefs": [
         1,
-        2
+        2,
+        3
+      ],
+      "mucTieu": [
+        "Phân biệt được 3 cặp hòa sắc cơ bản: Tương đồng, Bổ túc (Tương phản) và Đơn sắc.",
+        "Áp dụng quy tắc phân bổ diện tích 60% chủ đạo – 30% phụ – 10% điểm nhấn.",
+        "Hiểu sự tương phản nóng – lạnh để tạo chiều sâu không gian bằng màu sắc."
+      ],
+      "noiDungChiTiet": [
+        {
+          "tieuMuc": "1. Vòng thuần sắc và Hòa sắc tương đồng",
+          "doan": "Trên vòng thuần sắc 12 màu, 3 màu gốc (Đỏ, Vàng, Lam) phối thành màu bậc hai (Cam, Lục, Tím). Khi chọn 2–3 màu nằm kề sát nhau (như Lam – Lam lục – Lục trong bộ màu 'Monet — Ao súng'), bức tranh đạt độ chuyển mượt mà, thống nhất cảm xúc."
+        },
+        {
+          "tieuMuc": "2. Hòa sắc bổ túc & Nhiệt độ màu",
+          "doan": "Các cặp màu đối diện nhau trên vòng thuần sắc (Đỏ – Lục, Lam – Cam, Vàng – Tím) gọi là màu bổ túc. Bộ màu 'Van Gogh — Đêm đầy sao' dùng Lam chàm lạnh đối chọi Vàng hổ phách ấm để tạo hiệu ứng ánh sao bừng sáng."
+        },
+        {
+          "tieuMuc": "3. Quy tắc tỷ lệ 60 – 30 – 10",
+          "doan": "Không bao giờ chia đều các màu bằng nhau trong tranh vì mắt người xem sẽ bị rối, không biết nhìn vào đâu. Hãy dành ~60% diện tích cho màu nền/chủ đạo, ~30% cho mảng phụ hỗ trợ và chỉ ~10% cho màu nhấn rực rỡ ở điểm mạnh."
+        }
+      ],
+      "cacBuocThucHanh": [
+        "Trong Xưởng vẽ Canvas, chọn bộ màu 'Monet — Ao súng' hoặc 'Gốm Chu Đậu — Men lam'.",
+        "Chọn 1 màu dịu nhất làm nền/mảng lớn (60% diện tích) với cọ bản lớn, độ mờ 40–60%.",
+        "Dùng màu kề cạnh có sắc độ đậm hơn để dựng mảng trung gian (30%).",
+        "Dùng đúng 1 màu tương phản (ví dụ hồng phấn hoặc đỏ son) chấm nhỏ vào điểm nhấn (10%)."
+      ],
+      "loiThuongGap": [
+        "Dùng quá nhiều màu nguyên chất độ bão hòa 100% khiến tranh bị 'chói' và rời rạc.",
+        "Phân chia diện tích các màu bằng nhau (33%–33%–33%) làm mất màu chủ đạo."
       ],
       "flashcards": [
         {
           "matTruoc": "Hòa sắc tương đồng là gì?",
-          "matSau": "Phối các màu nằm cạnh nhau trên vòng thuần sắc."
+          "matSau": "Phối 2–4 màu nằm cạnh nhau trên vòng thuần sắc (ví dụ Lam – Lam lục – Lục), tạo cảm giác hài hòa, êm dịu."
         },
         {
-          "matTruoc": "Màu chủ đạo nên chiếm bao nhiêu diện tích?",
-          "matSau": "Khoảng 60–70% diện tích tranh, còn lại là phụ và nhấn."
+          "matTruoc": "Quy tắc 60–30–10 trong phối màu là gì?",
+          "matSau": "60% diện tích màu chủ đạo, 30% màu phụ trợ, 10% màu điểm nhấn để tranh có trọng tâm rõ ràng."
+        },
+        {
+          "matTruoc": "Màu bổ túc (Complementary) nằm ở đâu trên vòng thuần sắc?",
+          "matSau": "Nằm đối diện trực tiếp nhau (Đỏ–Lục, Vàng–Tím, Lam–Cam), đặt cạnh nhau sẽ làm nhau rực rỡ hơn."
+        },
+        {
+          "matTruoc": "Nhiệt độ màu (ấm – lạnh) tạo chiều sâu thế nào?",
+          "matSau": "Màu ấm (đỏ, cam, vàng) có xu hướng tiến lại gần; màu lạnh (lam, tím, lục lam) tạo cảm giác lùi ra xa."
+        },
+        {
+          "matTruoc": "Bộ màu 'Monet — Ao súng' thuộc kiểu hòa sắc nào?",
+          "matSau": "Chủ đạo tương đồng lam lục dịu (~80%), nhấn nhẹ sắc hồng phấn bổ túc (~10%) cho hoa súng."
+        },
+        {
+          "matTruoc": "Sắc độ (Value) khác gì với Tông màu (Hue)?",
+          "matSau": "Hue là tên màu (đỏ, lam, vàng); Value là độ sáng – tối của màu đó, quyết định độ rõ của hình khối."
         }
       ],
       "quiz": [
@@ -163,7 +289,52 @@
             "Đỏ – Xanh lục",
             "Vàng – Tím"
           ],
-          "dapAnDung": 1
+          "dapAnDung": 1,
+          "giaiThich": "Lam, Lam lục và Lục đứng liền kề nhau trên vòng thuần sắc nên tạo ra hòa sắc tương đồng."
+        },
+        {
+          "cauHoi": "Theo quy tắc 60–30–10, màu điểm nhấn rực rỡ nhất nên chiếm khoảng bao nhiêu diện tích?",
+          "luaChon": [
+            "60% diện tích",
+            "50% diện tích",
+            "30% diện tích",
+            "10% diện tích"
+          ],
+          "dapAnDung": 3,
+          "giaiThich": "Điểm nhấn chỉ cần khoảng 10% diện tích tại giao điểm mạnh để tạo sức hút mà không làm lóa mắt."
+        },
+        {
+          "cauHoi": "Cặp màu nào trong bộ màu 'Van Gogh — Đêm đầy sao' tạo tương phản bổ túc mạnh nhất?",
+          "luaChon": [
+            "Lam chàm và Vàng hổ phách",
+            "Trắng và Xám",
+            "Lục nhạt và Lam nhạt",
+            "Đen và Nâu"
+          ],
+          "dapAnDung": 0,
+          "giaiThich": "Lam (lạnh) và Vàng cam (ấm) đối diện nhau trên vòng thuần sắc, khiến ánh sao và trăng nổi bật rực rỡ trên nền trời đêm."
+        },
+        {
+          "cauHoi": "Trong phong cảnh có dãy núi xa và khóm hoa gần, gam màu nào hợp cho dãy núi ở hậu cảnh?",
+          "luaChon": [
+            "Đỏ tươi nguyên chất",
+            "Vàng rực độ bão hòa cao",
+            "Lam xám nhạt, độ bão hòa thấp",
+            "Đen tuyền sắc nét"
+          ],
+          "dapAnDung": 2,
+          "giaiThich": "Do tán xạ khí quyển (phối cảnh không gian), vật ở xa ngả về gam lạnh (lam/xám) và giảm độ bão hòa."
+        },
+        {
+          "cauHoi": "Muốn tránh bức tranh bị 'rối màu' khi mới tập vẽ, cách tốt nhất là gì?",
+          "luaChon": [
+            "Dùng tất cả 12 màu trên vòng thuần sắc",
+            "Giới hạn bảng màu 4–5 sắc độ từ một bộ màu chuẩn",
+            "Chỉ tô viền đen thật dày",
+            "Đổi màu mới cho mỗi nét cọ"
+          ],
+          "dapAnDung": 1,
+          "giaiThich": "Giới hạn bảng màu (Limited Palette) giúp mọi mảng màu tự nhiên ăn nhập và dễ kiểm soát hòa sắc."
         }
       ],
       "status": "active",
@@ -173,17 +344,59 @@
       "id": "3",
       "genreId": 3,
       "teacherId": 2,
-      "tieuDe": "Phối cảnh một điểm tụ",
-      "tomTat": "Dựng con phố hội tụ về một điểm trên đường chân trời để tạo chiều sâu.",
-      "noiDung": "Vẽ đường chân trời ngang tầm mắt người xem. Chọn một điểm tụ trên đường chân trời; mọi đường song song hướng xa dần đều hội tụ về điểm đó. Vật càng xa càng nhỏ, nhạt và ít chi tiết hơn.",
-      "flashcards": [
+      "thoiLuong": "30 phút",
+      "diagramType": "one-point-perspective",
+      "tieuDe": "Phối cảnh một điểm tụ & Chiều sâu không gian",
+      "tomTat": "Dựng đường chân trời ngang tầm mắt, xác định điểm tụ và các tia hội tụ để biến mặt phẳng 2D thành không gian 3D sâu hút.",
+      "noiDung": "Mọi đường thẳng song song hướng thẳng ra xa người xem đều hội tụ về một điểm tụ nằm trên đường chân trời. Kết hợp 3 lớp không gian (Tiền cảnh – Trung cảnh – Hậu cảnh) cùng độ mờ nhạt dần theo khoảng cách giúp tranh có chiều sâu tự nhiên.",
+      "mucTieu": [
+        "Hiểu vai trò của đường chân trời (Horizon Line) tương ứng với tầm mắt người quan sát.",
+        "Dựng được các tia hội tụ (Orthogonals) từ góc khung tranh về điểm tụ (Vanishing Point).",
+        "Phân tách rõ 3 lớp không gian: Tiền cảnh, Trung cảnh và Hậu cảnh."
+      ],
+      "noiDungChiTiet": [
         {
-          "matTruoc": "Điểm tụ nằm ở đâu?",
-          "matSau": "Trên đường chân trời, ngang tầm mắt người xem."
+          "tieuMuc": "1. Đường chân trời và Tầm mắt",
+          "doan": "Đường chân trời chính là đường ngang tầm mắt của người nhìn. Nếu hạ thấp tầm mắt (ngồi sát đất), ta nhìn thấy mặt dưới của mái nhà; nếu nâng cao tầm mắt (nhìn từ tầng cao), ta nhìn thấy rõ mặt đường và nóc các vật bên dưới."
         },
         {
-          "matTruoc": "Vật ở xa thay đổi thế nào?",
-          "matSau": "Nhỏ hơn, nhạt hơn và ít chi tiết hơn vật ở gần."
+          "tieuMuc": "2. Điểm tụ và Các đường hội tụ",
+          "doan": "Trong phối cảnh 1 điểm tụ, mặt chính diện của ngôi nhà hoặc tủ bàn giữ nguyên nét ngang – dọc vuông góc với khung tranh; chỉ có các cạnh chiều sâu chạy ra xa mới chụm dần vào đúng 1 điểm tụ trên đường chân trời."
+        },
+        {
+          "tieuMuc": "3. Ba lớp không gian & Phối cảnh khí quyển",
+          "doan": "Vật ở tiền cảnh có kích thước lớn nhất, nét vẽ đậm rõ và độ tương phản cao. Càng lùi về trung cảnh và hậu cảnh, vật càng nhỏ dần, khoảng cách giữa các cột đèn/hàng cây hẹp dần và nét mờ nhạt hơn."
+        }
+      ],
+      "cacBuocThucHanh": [
+        "Trên Xưởng vẽ Canvas, bấm nút 'Mô phỏng phối cảnh từng bước' để xem trình tự 4 bước dựng hình.",
+        "Bật lớp phủ 'Phối cảnh' kết hợp công cụ 'Đường thẳng' để vẽ con đường hoặc hàng cây chạy về điểm tụ.",
+        "Dùng nét lớn + màu đậm cho vật ở tiền cảnh (20% phía dưới khung), chuyển sang nét nhỏ + opacity thấp dần khi tiến gần điểm tụ."
+      ],
+      "loiThuongGap": [
+        "Vẽ các cạnh chiều sâu song song nhau hoàn toàn hoặc loe rộng ra khi đi vào xa (phối cảnh ngược).",
+        "Quên giảm kích thước và độ đậm của chi tiết ở hậu cảnh khiến người xa và người gần to ngang nhau."
+      ],
+      "flashcards": [
+        {
+          "matTruoc": "Điểm tụ (Vanishing Point) nằm ở đâu trong phối cảnh 1 điểm tụ?",
+          "matSau": "Luôn nằm trên đường chân trời, ngang tầm mắt người xem."
+        },
+        {
+          "matTruoc": "Các đường song song hướng ra xa thay đổi thế nào?",
+          "matSau": "Chụm dần và hội tụ tại một điểm duy nhất trên đường chân trời."
+        },
+        {
+          "matTruoc": "Vật ở xa thay đổi thế nào so với vật ở gần?",
+          "matSau": "Kích thước nhỏ hơn, khoảng cách khít hơn, màu nhạt hơn và ít chi tiết hơn."
+        },
+        {
+          "matTruoc": "Trong phối cảnh 1 điểm tụ, mặt chính diện vật thể được vẽ ra sao?",
+          "matSau": "Giữ thẳng ngang và thẳng đứng song song với mép khung tranh, không bị nghiêng chéo."
+        },
+        {
+          "matTruoc": "Ba lớp không gian giúp tranh có chiều sâu là gì?",
+          "matSau": "Tiền cảnh (gần, rõ, đậm) – Trung cảnh (chủ thể chính) – Hậu cảnh (xa, mờ, nhạt)."
         }
       ],
       "quiz": [
@@ -195,11 +408,153 @@
             "Tỏa rộng ra ngoài khung",
             "Cong lên phía trên"
           ],
-          "dapAnDung": 1
+          "dapAnDung": 1,
+          "giaiThich": "Theo quy luật thị giác, hai mép đường thẳng song song chạy ra xa luôn chụm vào 1 điểm tụ trên đường chân trời."
+        },
+        {
+          "cauHoi": "Nếu vẽ hàng cột đèn chạy dọc con phố thẳng tắp, khoảng cách giữa các cột khi càng ra xa sẽ?",
+          "luaChon": [
+            "Rộng dần ra",
+            "Bằng nhau tuyệt đối trên mặt giấy",
+            "Thu hẹp và khít dần lại",
+            "Ngẫu nhiên không theo quy luật"
+          ],
+          "dapAnDung": 2,
+          "giaiThich": "Không chỉ chiều cao cột giảm dần mà khoảng cách ngang giữa các cột cũng thu hẹp dần về phía điểm tụ."
+        },
+        {
+          "cauHoi": "Đường chân trời trong tranh thể hiện điều gì?",
+          "luaChon": [
+            "Mép trên cùng của bầu trời",
+            "Độ cao tầm mắt của người quan sát",
+            "Độ dày của nét cọ",
+            "Vị trí đặt chữ ký họa sĩ"
+          ],
+          "dapAnDung": 1,
+          "giaiThich": "Đường chân trời luôn nằm ngang đúng độ cao tầm mắt người nhìn: vật nằm dưới đường này ta thấy mặt trên, vật nằm trên ta thấy mặt dưới."
+        },
+        {
+          "cauHoi": "Yếu tố nào giúp tách bạch rõ tiền cảnh và hậu cảnh?",
+          "luaChon": [
+            "Vẽ tiền cảnh đậm nét, tương phản mạnh; hậu cảnh nhạt và ít chi tiết hơn",
+            "Vẽ tất cả cùng một kích thước nét và độ đậm",
+            "Tô hậu cảnh bằng màu đen đặc",
+            "Không vẽ tiền cảnh"
+          ],
+          "dapAnDung": 0,
+          "giaiThich": "Sự suy giảm độ tương phản và độ chi tiết theo khoảng cách (phối cảnh khí quyển) giúp mắt nhận ra độ sâu ngay lập tức."
         }
       ],
       "status": "active",
       "updatedAt": "2026-12-15T16:00:00.000Z"
+    },
+    {
+      "id": "5",
+      "genreId": 1,
+      "teacherId": 2,
+      "thoiLuong": "20 phút",
+      "diagramType": "leading-lines",
+      "tieuDe": "Đường dẫn mắt, Nhịp điệu & Cân bằng bất đối xứng",
+      "tomTat": "Dùng đường cong, dòng suối, bóng đổ và sự tương phản lớn–nhỏ để dẫn ánh nhìn người xem đi khắp bức tranh.",
+      "noiDung": "Một bố cục tốt không chỉ đặt chủ thể đúng chỗ mà còn tạo ra hành trình cho đôi mắt người xem thông qua các đường dẫn (Leading Lines) và sự cân bằng khối lượng thị giác giữa một mảng lớn nhẹ nhàng với một điểm nhỏ đậm nét.",
+      "mucTieu": [
+        "Nhận diện và tạo đường dẫn mắt tự nhiên (con đường, bóng đổ, bờ tường, hướng lá cây).",
+        "Biết cách cân bằng bất đối xứng (một vật lớn màu nhạt cân với một vật nhỏ màu đậm).",
+        "Tránh để đường dẫn chạy thẳng tuột ra ngoài mép khung tranh."
+      ],
+      "noiDungChiTiet": [
+        {
+          "tieuMuc": "1. Đường dẫn mắt (Leading Lines)",
+          "doan": "Đường dẫn mắt có thể là con đường uốn lượn, lan can, bóng đổ trên mặt bàn hoặc hướng sắp xếp các vật phụ. Chúng dẫn ánh nhìn từ tiền cảnh tiến thẳng tới điểm nhấn chính."
+        },
+        {
+          "tieuMuc": "2. Cân bằng bất đối xứng (Asymmetrical Balance)",
+          "doan": "Giống như chiếc bập bênh: một vật nặng đặt gần tâm có thể cân bằng với một vật nhẹ đặt xa tâm. Trong hội họa, một mảng trời lớn màu nhạt ở bên trái cân bằng rất tốt với một nhành hoa nhỏ màu đỏ son rực rỡ ở bên phải."
+        },
+        {
+          "tieuMuc": "3. Nhịp điệu lớn – vừa – nhỏ",
+          "doan": "Khi vẽ cụm tĩnh vật hoặc cụm cây, hãy thay đổi kích thước theo tỷ lệ Lớn – Vừa – Nhỏ và cho các hình chồng lấn nhẹ lên nhau (overlap) để tạo sự gắn kết và chiều sâu."
+        }
+      ],
+      "cacBuocThucHanh": [
+        "Phác 3 vật thể tĩnh vật với kích thước khác nhau rõ rệt (1 lớn, 1 vừa, 1 nhỏ).",
+        "Đặt vật vừa hơi chồng lên mép vật lớn để tạo chiều sâu lớp trước – lớp sau.",
+        "Kéo một đường bóng đổ chéo nhẹ dẫn mắt hướng về phía vật chính."
+      ],
+      "loiThuongGap": [
+        "Vẽ các vật tách rời nhau hoàn toàn và cao bằng nhau.",
+        "Tạo đường thẳng chạy đâm thẳng ra góc mép tranh khiến mắt người xem bị trượt ra ngoài."
+      ],
+      "flashcards": [
+        {
+          "matTruoc": "Đường dẫn mắt (Leading Line) dùng để làm gì?",
+          "matSau": "Hướng ánh nhìn của người xem từ tiền cảnh đi thẳng tới chủ thể chính trong tranh."
+        },
+        {
+          "matTruoc": "Cân bằng bất đối xứng hoạt động ra sao?",
+          "matSau": "Hai bên không giống hệt nhau nhưng cân bằng trọng lượng thị giác (ví dụ mảng lớn nhạt cân với điểm nhỏ đậm)."
+        },
+        {
+          "matTruoc": "Kỹ thuật chồng lấn (Overlapping) mang lại hiệu quả gì?",
+          "matSau": "Khi vật trước che một phần vật sau, người xem cảm nhận ngay được trật tự gần – xa trên mặt phẳng 2D."
+        },
+        {
+          "matTruoc": "Tại sao nên dùng nhịp điệu Lớn – Vừa – Nhỏ cho cụm vật thể?",
+          "matSau": "Tránh sự lặp lại đều tăm tắp gây nhàm chán, tạo sinh động tự nhiên cho bố cục."
+        },
+        {
+          "matTruoc": "Nên tránh điều gì với các đường nét gần mép khung tranh?",
+          "matSau": "Tránh để đường chéo hoặc đường dẫn đâm thẳng ra góc khung làm 'tuột' ánh nhìn khỏi tranh."
+        }
+      ],
+      "quiz": [
+        {
+          "cauHoi": "Kỹ thuật đặt một vật ở trước che nhẹ một phần vật phía sau gọi là gì?",
+          "luaChon": [
+            "Đối xứng trục",
+            "Chồng lấn tạo chiều sâu (Overlapping)",
+            "Phối màu đơn sắc",
+            "Tỉ lệ đều"
+          ],
+          "dapAnDung": 1,
+          "giaiThich": "Overlapping là cách đơn giản nhưng cực kỳ hiệu quả để xác lập lớp trước – lớp sau."
+        },
+        {
+          "cauHoi": "Trong bố cục cân bằng bất đối xứng, điều gì giúp một điểm nhấn nhỏ cân bằng được với mảng nền lớn?",
+          "luaChon": [
+            "Độ tương phản sắc độ hoặc màu sắc rực rỡ hơn",
+            "Vẽ mờ đi cho giống nền",
+            "Xóa bớt nền đi một nửa",
+            "Đặt vật nhỏ chồng vào chính giữa"
+          ],
+          "dapAnDung": 0,
+          "giaiThich": "Màu rực, sắc độ đậm hoặc chi tiết sắc nét có 'trọng lượng thị giác' lớn hơn vùng trống nhạt màu."
+        },
+        {
+          "cauHoi": "Khi sắp xếp 3 quả táo trong bài tĩnh vật, cách nào tạo nhịp điệu đẹp nhất?",
+          "luaChon": [
+            "3 quả bằng nhau xếp cách đều theo hàng ngang",
+            "1 quả lớn làm chính, 1 quả vừa và 1 quả nhỏ xếp lệch tự nhiên có chồng lấn",
+            "Đặt 3 quả ở 3 góc sát mép giấy",
+            "Giấu 2 quả ra sau khung"
+          ],
+          "dapAnDung": 1,
+          "giaiThich": "Biến thiên kích thước Lớn–Vừa–Nhỏ kết hợp chồng lấn giúp nhóm tĩnh vật tự nhiên và có trọng tâm."
+        },
+        {
+          "cauHoi": "Đâu là ví dụ về đường dẫn mắt hiệu quả trong tranh phong cảnh?",
+          "luaChon": [
+            "Con đường nhỏ uốn cong từ góc dưới dẫn tới ngôi nhà ở điểm mạnh 1/3",
+            "Đường viền khung màu đen bao quanh tranh",
+            "Các nét gạch ngang che kín chủ thể",
+            "Chấm tròn đều khắp bầu trời"
+          ],
+          "dapAnDung": 0,
+          "giaiThich": "Con đường uốn nhẹ từ tiền cảnh dẫn thẳng về chủ thể ở điểm mạnh giúp ánh nhìn đi sâu vào không gian tranh."
+        }
+      ],
+      "status": "active",
+      "updatedAt": "2026-12-22T09:00:00.000Z"
     },
     {
       "id": "4",
@@ -525,6 +880,62 @@
         "#F5EFE0"
       ],
       "status": "archived"
+    },
+    {
+      "id": "5",
+      "ten": "Van Gogh — Hoa hướng dương",
+      "nguonGoc": "Vincent van Gogh, Sunflowers (1888)",
+      "moTa": "Vàng crôm rực rỡ, nâu đất và nét nhấn lục bình gốm đặc trưng vùng Arles.",
+      "colors": [
+        "#5E4518",
+        "#C68B0A",
+        "#F4C430",
+        "#3F6A58",
+        "#FCF7E1"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "6",
+      "ten": "Hokusai — Sóng lừng Kanagawa",
+      "nguonGoc": "Katsushika Hokusai, Thirty-Six Views of Mount Fuji (1831)",
+      "moTa": "Chàm Phổ sắc nét đối trọng nền giấy ngà Edo và điểm nhấn đất nung ấm.",
+      "colors": [
+        "#153B64",
+        "#2E6091",
+        "#B53D26",
+        "#D9C9AE",
+        "#F6EFE2"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "7",
+      "ten": "Vermeer — Thiếu nữ Ngọc trai",
+      "nguonGoc": "Johannes Vermeer, Girl with a Pearl Earring (1665)",
+      "moTa": "Ánh sáng Chiaroscuro kết hợp Lapis Lazuli quý giá và vàng hoàng thổ.",
+      "colors": [
+        "#1B1917",
+        "#1C447A",
+        "#B67B1B",
+        "#C8896D",
+        "#F7F3EA"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "8",
+      "ten": "Klimt — Nụ hôn dát vàng",
+      "nguonGoc": "Gustav Klimt, The Kiss (1907–1908)",
+      "moTa": "Ánh kim vàng lá Byzantine hòa cùng đồng thau cổ và thảm hoa lục tươi.",
+      "colors": [
+        "#2C2318",
+        "#C69214",
+        "#E5B93B",
+        "#466838",
+        "#F9F4E8"
+      ],
+      "status": "active"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

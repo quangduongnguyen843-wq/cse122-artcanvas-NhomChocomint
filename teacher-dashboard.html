@@ -4,21 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bảng điều khiển Giáo viên — ArtCanvas</title>
-  <meta name="description" content="Tổng quan công việc Giáo viên: bài chờ chấm, bài tập đang mở, tiến độ lớp và nhận xét gần đây.">
+  <meta name="description" content="Tổng quan lớp học cho Giáo viên: đề vẽ đang mở, bài chờ chấm gấp, thông báo lớp và hoạt động gần đây.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/teacher.css">
 </head>
-<body data-role="teacher" data-page="teacher-dashboard" data-resource="assignments" data-query="teacherId=2">
+<body data-role="teacher" data-page="teacher-dashboard" data-resource="assignments">
 
   <main id="app-main">
     <header class="page-head">
       <p class="kicker">ArtCanvas · Giáo viên</p>
-      <h1 class="page-title">Bảng điều khiển</h1>
+      <h1 class="page-title">Bảng điều khiển lớp học</h1>
       <p class="page-desc">
-        Bàn làm việc của giáo viên mỗi sáng: bao nhiêu bài đang chờ chấm, bài tập nào
-        sắp hết hạn, lớp nào cần nhắc nhở — tất cả trong một trang báo.
+        Theo dõi tiến độ nộp bài, nhắc hạn thông báo và ưu tiên chấm các tác phẩm mới chỉnh sửa của học sinh.
       </p>
     </header>
 
@@ -30,7 +31,7 @@
       <div class="state-empty" data-state="empty" hidden>
         <span class="state-icon" aria-hidden="true">◌</span>
         <p class="state-title">Chưa có dữ liệu</p>
-        <p class="state-note">Chưa có bài tập nào của giáo viên này. Tạo bài đầu tiên trong trang Ra bài tập.</p>
+        <p class="state-note">Chưa có đề vẽ hoặc bài nộp nào trong hệ thống.</p>
       </div>
       <div class="state-error" data-state="error" hidden>
         <span class="state-icon" aria-hidden="true">✕</span>
@@ -41,30 +42,117 @@
       <p class="api-ok" data-state="ok" hidden></p>
     </section>
 
-    <section class="card frame-card scaffold-card">
-      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
-      <ul class="task-list">
-        <li>Thẻ số liệu: bài chờ chấm (<code>artworks?status=submitted</code> theo bài của giáo viên), bài tập đang mở, học sinh đang học.</li>
-        <li>Hàng đợi chấm bài: 5 bản nộp mới nhất, nút dẫn thẳng tới <code>teacher-grading.html?artworkId=…</code>.</li>
-        <li>Bài tập sắp đến hạn nộp (so <code>hanNop</code> với hôm nay), badge cảnh báo màu hổ phách.</li>
-        <li>Nhận xét gần đây của chính giáo viên (<code>reviews?teacherId=…</code> từ phiên đăng nhập).</li>
-        <li>Lối tắt hành động: Ra bài tập mới, Soạn lý thuyết, Xem phân tích lớp.</li>
-        <li>Đủ 3 trạng thái Loading / Empty / Error cho từng khối.</li>
-      </ul>
-      <div class="data-chips">
-        <span class="chip">GET /assignments?teacherId=…</span>
-        <span class="chip">GET /artworks?status=submitted</span>
-        <span class="chip">GET /reviews?teacherId=…</span>
-        <span class="chip">GET /users?role=student</span>
+    <section class="tv-kpi-grid" aria-label="Thống kê giáo viên">
+      <div class="sv-kpi">
+        <p class="sv-kpi-label">Đề vẽ đang mở</p>
+        <p class="sv-kpi-value" id="kpi-assign">—</p>
+        <p class="sv-kpi-sub">đề đang nhận bài</p>
       </div>
-      <p class="owner-line">
-        <span class="badge badge-vermilion">Phụ trách: Thành viên 2</span>
-        <span>Nhánh gợi ý: <code>feature/teacher-dashboard</code></span>
-      </p>
+      <div class="sv-kpi">
+        <p class="sv-kpi-label">Bài chờ chấm</p>
+        <p class="sv-kpi-value" id="kpi-pending">—</p>
+        <p class="sv-kpi-sub">chờ phản hồi</p>
+      </div>
+      <div class="sv-kpi">
+        <p class="sv-kpi-label">Cần chấm gấp</p>
+        <p class="sv-kpi-value" id="kpi-urgent">—</p>
+        <p class="sv-kpi-sub">bản sửa hoặc quá 2 ngày</p>
+      </div>
+      <div class="sv-kpi">
+        <p class="sv-kpi-label">Đã chấm xong</p>
+        <p class="sv-kpi-value" id="kpi-graded">—</p>
+        <p class="sv-kpi-sub">tổng bài hoàn tất</p>
+      </div>
     </section>
+
+    <div class="tv-split-grid">
+      <section class="card" aria-label="Bảng tin thông báo">
+        <div class="section-head">
+          <h2>Bảng tin lớp học</h2>
+          <button class="btn btn-outline btn-sm" type="button" id="btn-open-ann">+ Thêm thông báo</button>
+        </div>
+        <div class="tv-announcement-list" id="announcements-list"></div>
+      </section>
+
+      <section class="card" aria-label="Bài cần chấm gấp">
+        <div class="section-head">
+          <h2>Bài cần chấm ưu tiên</h2>
+          <span class="badge badge-vermilion" id="urgent-count-badge">0 bài</span>
+        </div>
+        <div class="table-wrap">
+          <table class="table-editorial" style="min-width:0">
+            <thead>
+              <tr>
+                <th>Học sinh</th>
+                <th>Đề vẽ</th>
+                <th>Mức độ</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="urgent-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" aria-label="Hoạt động gần đây">
+      <div class="section-head">
+        <h2>Hoạt động gần đây</h2>
+        <a class="btn btn-primary btn-sm" href="teacher-grading.html">Mở trang Chấm điểm →</a>
+      </div>
+      <div class="table-wrap">
+        <table class="table-editorial">
+          <thead>
+            <tr>
+              <th>Cập nhật</th>
+              <th>Học sinh</th>
+              <th>Tác phẩm &amp; Đề vẽ</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody id="activity-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="modal-overlay" id="announcement-modal" role="dialog" aria-modal="true" aria-labelledby="ann-modal-title">
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="ann-modal-title">Đăng thông báo lớp học</h3>
+          <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <form id="announcement-form">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="ann-title">Tiêu đề *</label>
+              <input class="form-control" id="ann-title" required placeholder="VD: Nhắc lịch nộp bài tuần này">
+            </div>
+            <div class="form-group">
+              <label for="ann-type">Phân loại</label>
+              <select class="form-control" id="ann-type">
+                <option value="general">Thông báo chung</option>
+                <option value="deadline">Nhắc hạn nộp</option>
+                <option value="exhibition">Triển lãm lớp</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label for="ann-content">Nội dung *</label>
+              <textarea class="form-control" id="ann-content" required placeholder="Nhập nội dung gửi tới học sinh…"></textarea>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn btn-outline btn-sm" type="button" data-modal-close>Hủy</button>
+            <button class="btn btn-primary btn-sm" type="submit">Đăng thông báo</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </main>
 
   <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/teacher-common.js"></script>
+  <script src="js/teacher-dashboard.js"></script>
 </body>
 </html>

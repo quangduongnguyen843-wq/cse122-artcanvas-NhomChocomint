@@ -4,21 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ra bài tập — ArtCanvas</title>
-  <meta name="description" content="Giáo viên tạo và quản lý bài tập vẽ theo học phần, lớp, hạn nộp và thang điểm.">
+  <meta name="description" content="Giao đề vẽ theo học phần, chọn nhanh từ ngân hàng mẫu và quản lý hạn nộp.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/teacher.css">
 </head>
 <body data-role="teacher" data-page="teacher-assignment" data-resource="assignments">
 
   <main id="app-main">
     <header class="page-head">
       <p class="kicker">ArtCanvas · Giáo viên</p>
-      <h1 class="page-title">Ra bài tập</h1>
+      <h1 class="page-title">Ra bài tập &amp; Đề vẽ</h1>
       <p class="page-desc">
-        Xưởng đề bài: giao bài vẽ theo học phần và lớp, đặt yêu cầu bố cục — màu sắc —
-        phối cảnh cụ thể, hẹn ngày nộp và theo dõi số bài đã về.
+        Tạo đề vẽ mới với tiêu chí chấm rõ ràng hoặc chọn nhanh từ ngân hàng mẫu để phát hành tới trang Nộp bài của học sinh.
       </p>
     </header>
 
@@ -30,7 +30,7 @@
       <div class="state-empty" data-state="empty" hidden>
         <span class="state-icon" aria-hidden="true">◌</span>
         <p class="state-title">Chưa có dữ liệu</p>
-        <p class="state-note">Chưa có bài tập nào được giao. Bấm "Ra bài mới" để mở đề đầu tiên.</p>
+        <p class="state-note">Chưa có đề vẽ nào. Bấm "+ Tạo đề vẽ" để giao bài mới.</p>
       </div>
       <div class="state-error" data-state="error" hidden>
         <span class="state-icon" aria-hidden="true">✕</span>
@@ -41,31 +41,119 @@
       <p class="api-ok" data-state="ok" hidden></p>
     </section>
 
-    <section class="card frame-card scaffold-card">
-      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
-      <ul class="task-list">
-        <li>Danh sách bài tập dạng thẻ: tiêu đề, học phần, lớp, hạn nộp, thang điểm, số bài đã nộp / đã chấm.</li>
-        <li>Modal tạo / sửa bài: tiêu đề, yêu cầu, chọn <code>genreId</code>, lớp, <code>hanNop</code> (datetime-local), thang điểm.</li>
-        <li>Validate: hạn nộp phải sau hôm nay, tiêu đề và yêu cầu bắt buộc; <code>teacherId</code> lấy từ phiên.</li>
-        <li>Đếm bài nộp theo từng bài: <code>artworks?assignmentId=…</code> gom theo trạng thái.</li>
-        <li>Đóng bài (hết hạn / xong): chuyển <code>status: "archived"</code>, không xóa cứng.</li>
-        <li>Đủ 3 trạng thái Loading / Empty / Error cho danh sách bài tập.</li>
-      </ul>
-      <div class="data-chips">
-        <span class="chip">GET /assignments</span>
-        <span class="chip">GET /genres?status=active</span>
-        <span class="chip">GET /artworks?assignmentId=…</span>
-        <span class="chip">POST /assignments</span>
-        <span class="chip">PATCH /assignments/:id</span>
+    <section class="card" style="margin-bottom:22px" aria-label="Ngân hàng đề vẽ mẫu">
+      <div class="section-head">
+        <div>
+          <h2>Ngân hàng đề vẽ gợi ý</h2>
+          <p class="muted small" style="margin:2px 0 0">Nhấp vào một mẫu bên dưới để điền nhanh nội dung đề bài &amp; tiêu chí chấm.</p>
+        </div>
+        <select class="form-control" id="bank-level" style="width:auto;min-width:160px">
+          <option value="">Tất cả cấp độ</option>
+          <option value="beginner">Cơ bản</option>
+          <option value="intermediate">Trung bình</option>
+          <option value="advanced">Nâng cao</option>
+        </select>
       </div>
-      <p class="owner-line">
-        <span class="badge badge-vermilion">Phụ trách: Thành viên 2</span>
-        <span>Nhánh gợi ý: <code>feature/teacher-assignment</code></span>
-      </p>
+      <div class="tv-bank-grid" id="bank-list"></div>
     </section>
+
+    <section aria-label="Danh sách đề vẽ hiện có">
+      <div class="admin-toolbar">
+        <div class="admin-filters">
+          <input class="form-control admin-search" id="assign-search" type="search" placeholder="Tìm tên đề vẽ hoặc yêu cầu…">
+          <select class="form-control" id="filter-genre"><option value="">Tất cả học phần</option></select>
+          <select class="form-control" id="filter-status">
+            <option value="">Tất cả trạng thái</option>
+            <option value="active">Đang mở</option>
+            <option value="archived">Đã đóng</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-sm" type="button" id="btn-new-assign">+ Tạo đề vẽ</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table-editorial">
+          <thead>
+            <tr>
+              <th>Tên đề vẽ &amp; Yêu cầu</th>
+              <th>Học phần</th>
+              <th>Hạn nộp</th>
+              <th>Số bài nộp</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="assignments-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="modal-overlay" id="assignment-modal" role="dialog" aria-modal="true" aria-labelledby="assign-modal-title">
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="assign-modal-title">Tạo đề vẽ mới</h3>
+          <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <form id="assignment-form">
+          <input type="hidden" id="assign-id">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="assign-title">Tên đề vẽ *</label>
+              <input class="form-control" id="assign-title" required placeholder="VD: Bài 4: Chép tranh Đêm đầy sao">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="assign-genre">Học phần *</label>
+                <select class="form-control" id="assign-genre" required></select>
+              </div>
+              <div class="form-group">
+                <label for="assign-level">Cấp độ</label>
+                <select class="form-control" id="assign-level">
+                  <option value="beginner">Cơ bản</option>
+                  <option value="intermediate">Trung bình</option>
+                  <option value="advanced">Nâng cao</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="assign-deadline">Hạn nộp *</label>
+                <input class="form-control" id="assign-deadline" type="date" required>
+              </div>
+              <div class="form-group">
+                <label for="assign-status">Trạng thái</label>
+                <select class="form-control" id="assign-status">
+                  <option value="active">Đang mở</option>
+                  <option value="archived">Đã đóng</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="assign-req">Mô tả yêu cầu chi tiết *</label>
+              <textarea class="form-control" id="assign-req" required placeholder="Hướng dẫn học sinh kích thước, bảng màu hoặc lưới gợi ý…"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="assign-criteria">Tiêu chí chấm (mỗi dòng một tiêu chí)</label>
+              <textarea class="form-control" id="assign-criteria" style="min-height:80px"></textarea>
+            </div>
+            <div class="tv-rubric-preview" id="rubric-preview" hidden>
+              <p class="small-caps" style="margin:0 0 6px">Xem trước phân bổ điểm (Thang 10)</p>
+              <div id="rubric-list"></div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn btn-outline btn-sm" type="button" data-modal-close>Hủy</button>
+            <button class="btn btn-primary btn-sm" type="submit">Lưu đề vẽ</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </main>
 
   <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/teacher-common.js"></script>
+  <script src="js/teacher-assignment.js"></script>
 </body>
 </html>

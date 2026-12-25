@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nộp bài & Phiên bản — ArtCanvas</title>
+  <title>Nộp bài &amp; Phiên bản — ArtCanvas</title>
   <meta name="description" content="Học sinh nộp tác phẩm theo bài tập, quản lý phiên bản nháp — nộp — sửa lại và theo dõi hạn nộp.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/student.css">
 </head>
 <body data-role="student" data-page="student-submission" data-resource="assignments" data-query="status=active">
 
@@ -41,31 +42,80 @@
       <p class="api-ok" data-state="ok" hidden></p>
     </section>
 
-    <section class="card frame-card scaffold-card">
-      <h2 class="card-title">Nhiệm vụ màn hình này</h2>
-      <ul class="task-list">
-        <li>Danh sách bài tập đang mở (<code>assignments?status=active</code>) kèm đếm ngược hạn nộp <code>hanNop</code>.</li>
-        <li>Chọn bản nháp của mình cho từng bài (<code>artworks?studentId=…&assignmentId=…&status=draft</code>).</li>
-        <li>Nộp bài: <code>apiPatch("artworks/:id", { status: "submitted" })</code> + toast xác nhận, chặn nộp sau hạn.</li>
-        <li>Sửa lại theo nhận xét: tạo bản mới <code>version + 1</code>, <code>parentArtworkId</code> trỏ bản cũ, <code>status: "revised"</code>.</li>
-        <li>Bảng lịch sử phiên bản dùng <code>.table-editorial</code>: phiên bản, trạng thái, ngày, điểm, nhận xét.</li>
-        <li>Đủ 3 trạng thái Loading / Empty / Error cho danh sách bài tập và lịch sử nộp.</li>
-      </ul>
-      <div class="data-chips">
-        <span class="chip">GET /assignments?status=active</span>
-        <span class="chip">GET /artworks?studentId=…&assignmentId=…</span>
-        <span class="chip">PATCH /artworks/:id</span>
-        <span class="chip">POST /artworks</span>
-        <span class="chip">GET /reviews?artworkId=…</span>
+    <section aria-label="Các đề vẽ đang mở">
+      <div class="section-head">
+        <h2>Đề vẽ đang mở</h2>
       </div>
-      <p class="owner-line">
-        <span class="badge badge-vermilion">Phụ trách: Thành viên 2</span>
-        <span>Nhánh gợi ý: <code>feature/student-submission</code></span>
-      </p>
+      <div class="sv-assignment-grid" id="submission-assignments" aria-live="polite"></div>
+    </section>
+
+    <section class="sv-submit-form" aria-label="Biểu mẫu nộp bài">
+      <h2 class="card-title">Nộp bài</h2>
+      <form id="submit-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="submit-assignment">Chọn đề vẽ</label>
+            <select id="submit-assignment" class="form-control" required>
+              <option value="">— Chọn đề vẽ —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="submit-artwork">Chọn tác phẩm</label>
+            <select id="submit-artwork" class="form-control" required>
+              <option value="">— Chọn tác phẩm từ Xưởng —</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sv-submit-split">
+          <div class="form-group">
+            <label for="submit-idea-note">Mô tả ý tưởng (tối thiểu 15 ký tự)</label>
+            <textarea id="submit-idea-note" class="form-control" rows="5" placeholder="Mô tả ý đồ sáng tác, nguồn cảm hứng, kỹ thuật sử dụng…" required minlength="15" aria-describedby="idea-note-hint idea-note-error"></textarea>
+            <p class="form-hint" id="idea-note-hint"><span id="idea-note-count">0</span> / tối thiểu 15 ký tự · Giáo viên sẽ đọc phần mô tả này khi chấm bài.</p>
+            <p class="form-error" id="idea-note-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label>Xem trước tác phẩm</label>
+            <div class="sv-submit-preview" id="submit-preview">
+              <span>Chọn tác phẩm để xem trước</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sv-tool-row">
+          <button class="btn btn-primary" type="submit" id="submit-btn">Nộp bài</button>
+          <button class="btn btn-outline" type="button" id="submit-revise-btn" hidden>Sửa lại theo nhận xét</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="sv-version-history" aria-label="Lịch sử phiên bản">
+      <div class="section-head">
+        <h2>Lịch sử phiên bản</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="table-editorial" id="version-table">
+          <thead>
+            <tr>
+              <th scope="col">Phiên bản</th>
+              <th scope="col">Tác phẩm</th>
+              <th scope="col">Trạng thái</th>
+              <th scope="col">Ngày nộp</th>
+              <th scope="col" class="num">Điểm</th>
+              <th scope="col">Nhận xét</th>
+              <th scope="col">Hành động</th>
+            </tr>
+          </thead>
+          <tbody id="version-tbody" aria-live="polite"></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
   <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/student-submission.js"></script>
 </body>
 </html>

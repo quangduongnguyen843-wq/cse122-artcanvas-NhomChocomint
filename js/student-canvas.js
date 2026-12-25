@@ -1,0 +1,983 @@
+/* ============================================================
+   ArtCanvas — js/student-canvas.js
+   Xưởng vẽ chi tiết: Bút/Tẩy/Hình khối/Đổ màu/Hút màu, tông giấy,
+   3 lưới hướng dẫn, Preset nét bút, Bộ màu kinh điển, lưu nháp/hoàn thiện.
+   ============================================================ */
+"use strict";
+
+(function () {
+  var user = getCurrentUser();
+  var studentId = user && user.role === "student" && user.id != null ? user.id : 4;
+  var sameId = function (a, b) { return a != null && b != null && String(a) === String(b); };
+
+  var canvas, ctx, previewCanvas, pctx, overlay, octx;
+  var isDrawing = false;
+  var startX = 0, startY = 0, lastX = 0, lastY = 0;
+
+  var currentTool = "brush";
+  var currentColor = "#1C1917";
+  var paperColor = "#FFFFFF";
+  var brushSize = 4;
+  var brushOpacity = 0.9;
+  var brushHardness = 0.8;
+  var currentBrushType = "ink";
+
+  var undoStack = [];
+  var redoStack = [];
+  var maxStack = 35;
+
+  var showGridThird = false;
+  var showGridDiag = false;
+  var showPerspective = false;
+  var vpXRatio = 0.5;
+  var vpYRatio = 0.4;
+
+  var allPresets = [];
+  var allPalettes = [];
+  var allAssignments = [];
+  var selectedPresetId = null;
+  var selectedPaletteId = null;
+  var currentArtworkId = null;
+  var perspStep = -1;
+
+  var recentColors = ["#1C1917", "#1E3A5F", "#C2410C", "#3F6212", "#F2C14E", "#E8B4B8"];
+
+  var TOOL_LABELS = {
+    brush: "Bút vẽ",
+    eraser: "Tẩy",
+    line: "Đường thẳng",
+    rect: "Hình chữ nhật",
+    circle: "Hình tròn",
+    fill: "Đổ màu",
+    eyedropper: "Hút màu"
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    canvas = document.getElementById("draw-canvas");
+    ctx = canvas.getContext("2d", { willReadFrequently: true });
+    previewCanvas = document.getElementById("preview-overlay");
+    pctx = previewCanvas.getContext("2d");
+    overlay = document.getElementById("guide-overlay");
+    octx = overlay.getContext("2d");
+
+    fillPaperBackground(paperColor);
+    initTools();
+    initSliders();
+    initPaperAndZoom();
+    initGuideButtons();
+    initPerspectiveDemo();
+    initSaveButtons();
+    initKeyboardShortcuts();
+    renderRecentColors();
+    updateBrushSample();
+    loadServerData();
+
+    var params = new URLSearchParams(window.location.search);
+    var artworkId = params.get("artworkId");
+    if (artworkId) {
+      currentArtworkId = artworkId;
+      loadArtwork(artworkId);
+    }
+
+    saveState();
+  });
+
+  function fillPaperBackground(color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+
+  /* ---------- Tools & Pointer Drawing ---------- */
+  function initTools() {
+    canvas.addEventListener("pointerdown", onPointerDown);
+    canvas.addEventListener("pointermove", onPointerMove);
+    canvas.addEventListener("pointerup", onPointerUp);
+    canvas.addEventListener("pointercancel", onPointerUp);
+
+    document.querySelectorAll("[data-tool]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setTool(btn.getAttribute("data-tool"));
+      });
+    });
+
+    var colorPicker = document.getElementById("color-picker");
+    colorPicker.addEventListener("input", function () {
+      applyColor(colorPicker.value, false);
+    });
+    colorPicker.addEventListener("change", function () {
+      applyColor(colorPicker.value, true);
+    });
+  }
+
+  function setTool(tool) {
+    if (!TOOL_LABELS[tool]) return;
+    currentTool = tool;
+    document.querySelectorAll("[data-tool]").forEach(function (btn) {
+      var active = btn.getAttribute("data-tool") === tool;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+    var statusTool = document.getElementById("status-tool");
+    if (statusTool) statusTool.textContent = TOOL_LABELS[tool];
+    canvas.style.cursor = tool === "eyedropper" ? "copy" : "crosshair";
+  }
+
+  function applyColor(hex, pushRecent) {
+    currentColor = hex.toUpperCase();
+    document.getElementById("color-picker").value = currentColor;
+    document.getElementById("color-hex-label").textContent = currentColor;
+    updateBrushSample();
+    if (pushRecent) {
+      recentColors = [currentColor].concat(recentColors.filter(function (c) { return c.toUpperCase() !== currentColor; })).slice(0, 8);
+      renderRecentColors();
+    }
+  }
+
+  function renderRecentColors() {
+    var box = document.getElementById("recent-colors");
+    if (!box) return;
+    box.innerHTML = "";
+    recentColors.forEach(function (hex) {
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "sv-color-dot" + (hex.toUpperCase() === currentColor.toUpperCase() ? " is-active" : "");
+      dot.style.background = hex;
+      dot.title = "Màu " + hex;
+      dot.setAttribute("aria-label", "Chọn màu " + hex);
+      dot.addEventListener("click", function () {
+        applyColor(hex, false);
+        renderRecentColors();
+      });
+      box.appendChild(dot);
+    });
+  }
+
+  function updateBrushSample() {
+    var dot = document.getElementById("brush-dot-sample");
+    if (!dot) return;
+    var size = Math.min(26, Math.max(2, brushSize));
+    dot.style.width = size + "px";
+    dot.style.height = size + "px";
+    dot.style.background = currentTool === "eraser" ? "#FFFFFF" : currentColor;
+    dot.style.border = currentTool === "eraser" ? "1px solid #1C1917" : "none";
+    dot.style.opacity = String(currentTool === "eraser" ? 1 : brushOpacity);
+  }
+
+  function getCanvasPos(e) {
+    var rect = canvas.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(canvas.width, (e.clientX - rect.left) * (canvas.width / rect.width))),
+      y: Math.max(0, Math.min(canvas.height, (e.clientY - rect.top) * (canvas.height / rect.height)))
+    };
+  }
+
+  function onPointerDown(e) {
+    e.preventDefault();
+    var pos = getCanvasPos(e);
+    updateCoords(pos);
+
+    if (currentTool === "eyedropper") {
+      pickColorAt(Math.floor(pos.x), Math.floor(pos.y));
+      return;
+    }
+
+    if (currentTool === "fill") {
+      floodFill(Math.floor(pos.x), Math.floor(pos.y), currentColor);
+      saveState();
+      return;
+    }
+
+    canvas.setPointerCapture(e.pointerId);
+    isDrawing = true;
+    startX = pos.x;
+    startY = pos.y;
+    lastX = pos.x;
+    lastY = pos.y;
+
+    if (currentTool === "brush" || currentTool === "eraser") {
+      applyColor(currentColor, true);
+      drawDot(pos.x, pos.y);
+    }
+  }
+
+  function onPointerMove(e) {
+    var pos = getCanvasPos(e);
+    updateCoords(pos);
+    if (!isDrawing) return;
+    e.preventDefault();
+
+    if (currentTool === "brush" || currentTool === "eraser") {
+      drawLine(lastX, lastY, pos.x, pos.y);
+      lastX = pos.x;
+      lastY = pos.y;
+    } else if (currentTool === "line" || currentTool === "rect" || currentTool === "circle") {
+      pctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      drawShape(pctx, currentTool, startX, startY, pos.x, pos.y);
+    }
+  }
+
+  function onPointerUp(e) {
+    if (!isDrawing) return;
+    var pos = getCanvasPos(e);
+    isDrawing = false;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (ignored) {}
+
+    if (currentTool === "line" || currentTool === "rect" || currentTool === "circle") {
+      pctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      drawShape(ctx, currentTool, startX, startY, pos.x, pos.y);
+      applyColor(currentColor, true);
+    }
+    saveState();
+  }
+
+  function updateCoords(pos) {
+    var el = document.getElementById("status-coords");
+    if (el) el.textContent = Math.round(pos.x) + ", " + Math.round(pos.y);
+  }
+
+  function drawDot(x, y) {
+    ctx.save();
+    if (currentTool === "eraser") {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = paperColor;
+      ctx.beginPath();
+      ctx.arc(x, y, brushSize / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (currentBrushType === "pencil") {
+      ctx.globalAlpha = brushOpacity * 0.85;
+      ctx.fillStyle = currentColor;
+      var grains = Math.max(3, Math.round(brushSize));
+      for (var i = 0; i < grains; i++) {
+        var angle = Math.random() * Math.PI * 2;
+        var dist = Math.random() * (brushSize / 2);
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(angle) * dist, y + Math.sin(angle) * dist, Math.max(0.7, brushSize * 0.22), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      ctx.globalAlpha = brushOpacity;
+      ctx.fillStyle = currentColor;
+      var r = brushSize / 2;
+      if (brushHardness >= 0.9) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        var gradient = ctx.createRadialGradient(x, y, r * brushHardness, x, y, r);
+        gradient.addColorStop(0, currentColor);
+        gradient.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawLine(x0, y0, x1, y1) {
+    if (currentBrushType === "pencil" && currentTool === "brush") {
+      var dist = Math.hypot(x1 - x0, y1 - y0);
+      var steps = Math.max(1, Math.ceil(dist / 2));
+      for (var i = 0; i <= steps; i++) {
+        var t = i / steps;
+        drawDot(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+      }
+      return;
+    }
+
+    ctx.save();
+    if (currentTool === "eraser") {
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = paperColor;
+    } else {
+      ctx.globalAlpha = brushOpacity;
+      ctx.strokeStyle = currentColor;
+      if (brushHardness < 0.5) {
+        ctx.shadowBlur = brushSize * (1 - brushHardness);
+        ctx.shadowColor = currentColor;
+      }
+    }
+    ctx.lineWidth = brushSize;
+    ctx.lineCap = currentBrushType === "oil" ? "square" : "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawShape(targetCtx, tool, x0, y0, x1, y1) {
+    var fillShapes = document.getElementById("shape-fill-toggle").checked;
+    targetCtx.save();
+    targetCtx.globalAlpha = brushOpacity;
+    targetCtx.strokeStyle = currentColor;
+    targetCtx.fillStyle = currentColor;
+    targetCtx.lineWidth = Math.max(1, brushSize);
+    targetCtx.lineCap = "round";
+    targetCtx.lineJoin = "round";
+
+    if (tool === "line") {
+      targetCtx.beginPath();
+      targetCtx.moveTo(x0, y0);
+      targetCtx.lineTo(x1, y1);
+      targetCtx.stroke();
+    } else if (tool === "rect") {
+      var rx = Math.min(x0, x1);
+      var ry = Math.min(y0, y1);
+      var rw = Math.abs(x1 - x0);
+      var rh = Math.abs(y1 - y0);
+      if (fillShapes) targetCtx.fillRect(rx, ry, rw, rh);
+      else targetCtx.strokeRect(rx, ry, rw, rh);
+    } else if (tool === "circle") {
+      var cx = (x0 + x1) / 2;
+      var cy = (y0 + y1) / 2;
+      var radX = Math.abs(x1 - x0) / 2;
+      var radY = Math.abs(y1 - y0) / 2;
+      targetCtx.beginPath();
+      targetCtx.ellipse(cx, cy, Math.max(1, radX), Math.max(1, radY), 0, 0, Math.PI * 2);
+      if (fillShapes) targetCtx.fill();
+      else targetCtx.stroke();
+    }
+    targetCtx.restore();
+  }
+
+  function pickColorAt(px, py) {
+    var x = Math.max(0, Math.min(canvas.width - 1, px));
+    var y = Math.max(0, Math.min(canvas.height - 1, py));
+    var data = ctx.getImageData(x, y, 1, 1).data;
+    var hex = "#" + [data[0], data[1], data[2]].map(function (v) {
+      return v.toString(16).padStart(2, "0");
+    }).join("");
+    applyColor(hex, true);
+    setTool("brush");
+    showToast("Đã hút màu " + hex.toUpperCase(), "info");
+  }
+
+  function hexToRgb(hex) {
+    var clean = hex.replace("#", "");
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16)
+    ];
+  }
+
+  function floodFill(startPx, startPy, fillHex) {
+    var w = canvas.width;
+    var h = canvas.height;
+    var sx = Math.max(0, Math.min(w - 1, startPx));
+    var sy = Math.max(0, Math.min(h - 1, startPy));
+    var imgData = ctx.getImageData(0, 0, w, h);
+    var data = imgData.data;
+    var startIdx = (sy * w + sx) * 4;
+    var tr = data[startIdx], tg = data[startIdx + 1], tb = data[startIdx + 2];
+    var rgb = hexToRgb(fillHex);
+    if (Math.abs(tr - rgb[0]) < 4 && Math.abs(tg - rgb[1]) < 4 && Math.abs(tb - rgb[2]) < 4) return;
+
+    var tolerance = 28;
+    var visited = new Uint8Array(w * h);
+    var stack = [sx, sy];
+
+    while (stack.length > 0) {
+      var y = stack.pop();
+      var x = stack.pop();
+      var pos = y * w + x;
+      if (visited[pos]) continue;
+      var i = pos * 4;
+      if (
+        Math.abs(data[i] - tr) > tolerance ||
+        Math.abs(data[i + 1] - tg) > tolerance ||
+        Math.abs(data[i + 2] - tb) > tolerance
+      ) continue;
+
+      visited[pos] = 1;
+      data[i] = rgb[0];
+      data[i + 1] = rgb[1];
+      data[i + 2] = rgb[2];
+      data[i + 3] = Math.round(brushOpacity * 255);
+
+      if (x > 0) stack.push(x - 1, y);
+      if (x < w - 1) stack.push(x + 1, y);
+      if (y > 0) stack.push(x, y - 1);
+      if (y < h - 1) stack.push(x, y + 1);
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    applyColor(fillHex, true);
+  }
+
+  /* ---------- Paper Tone & Zoom ---------- */
+  function initPaperAndZoom() {
+    document.querySelectorAll("[data-paper]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var nextPaper = btn.getAttribute("data-paper");
+        document.querySelectorAll("[data-paper]").forEach(function (b) { b.classList.remove("is-active"); });
+        btn.classList.add("is-active");
+        paperColor = nextPaper;
+        document.getElementById("canvas-frame").style.background = paperColor;
+        if (undoStack.length <= 1) {
+          fillPaperBackground(paperColor);
+          undoStack = [canvas.toDataURL()];
+        } else {
+          showToast("Đã đổi màu giấy cho vùng tẩy và khi xóa mới.", "info");
+        }
+      });
+    });
+
+    var zoomSelect = document.getElementById("canvas-zoom-select");
+    zoomSelect.addEventListener("change", function () {
+      var scale = Number(zoomSelect.value) || 1;
+      var frame = document.getElementById("canvas-frame");
+      frame.style.width = (scale * 100) + "%";
+    });
+  }
+
+  /* ---------- Undo / Redo & Sliders ---------- */
+  function saveState() {
+    undoStack.push(canvas.toDataURL());
+    if (undoStack.length > maxStack) undoStack.shift();
+    redoStack = [];
+  }
+
+  function undo() {
+    if (undoStack.length <= 1) return;
+    redoStack.push(undoStack.pop());
+    restoreState(undoStack[undoStack.length - 1]);
+  }
+
+  function redo() {
+    if (redoStack.length === 0) return;
+    var state = redoStack.pop();
+    undoStack.push(state);
+    restoreState(state);
+  }
+
+  function initSliders() {
+    var sizeSlider = document.getElementById("brush-size");
+    var opacitySlider = document.getElementById("brush-opacity");
+    var hardnessSlider = document.getElementById("brush-hardness");
+
+    sizeSlider.addEventListener("input", function () {
+      brushSize = Number(sizeSlider.value);
+      document.getElementById("brush-size-val").textContent = brushSize + "px";
+      updateBrushSample();
+    });
+    opacitySlider.addEventListener("input", function () {
+      brushOpacity = Number(opacitySlider.value) / 100;
+      document.getElementById("brush-opacity-val").textContent = opacitySlider.value + "%";
+      updateBrushSample();
+    });
+    hardnessSlider.addEventListener("input", function () {
+      brushHardness = Number(hardnessSlider.value) / 100;
+      document.getElementById("brush-hardness-val").textContent = hardnessSlider.value + "%";
+    });
+
+    document.getElementById("btn-undo").addEventListener("click", undo);
+    document.getElementById("btn-redo").addEventListener("click", redo);
+    document.getElementById("btn-clear").addEventListener("click", function () {
+      fillPaperBackground(paperColor);
+      saveState();
+      drawOverlay();
+    });
+  }
+
+  function restoreState(dataUrl) {
+    var img = new Image();
+    img.onload = function () {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      drawOverlay();
+    };
+    img.src = dataUrl;
+  }
+
+  function initKeyboardShortcuts() {
+    document.addEventListener("keydown", function (e) {
+      var tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) redo(); else undo();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        redo();
+        return;
+      }
+      var map = { b: "brush", e: "eraser", l: "line", r: "rect", o: "circle", g: "fill", i: "eyedropper" };
+      var tool = map[e.key.toLowerCase()];
+      if (tool) setTool(tool);
+    });
+  }
+
+  /* ---------- Guide Overlays ---------- */
+  function initGuideButtons() {
+    document.getElementById("btn-grid-third").addEventListener("click", function () {
+      showGridThird = !showGridThird;
+      this.classList.toggle("is-active", showGridThird);
+      this.setAttribute("aria-pressed", String(showGridThird));
+      drawOverlay();
+    });
+    document.getElementById("btn-grid-diag").addEventListener("click", function () {
+      showGridDiag = !showGridDiag;
+      this.classList.toggle("is-active", showGridDiag);
+      this.setAttribute("aria-pressed", String(showGridDiag));
+      drawOverlay();
+    });
+    document.getElementById("btn-perspective").addEventListener("click", function () {
+      showPerspective = !showPerspective;
+      this.classList.toggle("is-active", showPerspective);
+      this.setAttribute("aria-pressed", String(showPerspective));
+      document.getElementById("vp-controls").hidden = !showPerspective;
+      drawOverlay();
+    });
+
+    var vpX = document.getElementById("vp-x-range");
+    var vpY = document.getElementById("vp-y-range");
+    vpX.addEventListener("input", function () {
+      vpXRatio = Number(vpX.value) / 100;
+      document.getElementById("vp-x-val").textContent = vpX.value + "%";
+      drawOverlay();
+    });
+    vpY.addEventListener("input", function () {
+      vpYRatio = Number(vpY.value) / 100;
+      document.getElementById("vp-y-val").textContent = vpY.value + "%";
+      drawOverlay();
+    });
+  }
+
+  function drawOverlay() {
+    octx.clearRect(0, 0, overlay.width, overlay.height);
+    var w = overlay.width;
+    var h = overlay.height;
+
+    if (showGridThird) {
+      octx.save();
+      octx.strokeStyle = "rgba(194, 65, 12, 0.55)";
+      octx.lineWidth = 1.25;
+      octx.setLineDash([7, 5]);
+      for (var i = 1; i <= 2; i++) {
+        octx.beginPath();
+        octx.moveTo((w * i) / 3, 0);
+        octx.lineTo((w * i) / 3, h);
+        octx.stroke();
+        octx.beginPath();
+        octx.moveTo(0, (h * i) / 3);
+        octx.lineTo(w, (h * i) / 3);
+        octx.stroke();
+      }
+      octx.setLineDash([]);
+      octx.fillStyle = "rgba(194, 65, 12, 0.8)";
+      for (var gi = 1; gi <= 2; gi++) {
+        for (var gj = 1; gj <= 2; gj++) {
+          octx.beginPath();
+          octx.arc((w * gi) / 3, (h * gj) / 3, 4.5, 0, Math.PI * 2);
+          octx.fill();
+        }
+      }
+      octx.restore();
+    }
+
+    if (showGridDiag) {
+      octx.save();
+      octx.strokeStyle = "rgba(63, 98, 18, 0.45)";
+      octx.lineWidth = 1.2;
+      octx.setLineDash([5, 5]);
+      octx.beginPath();
+      octx.moveTo(0, 0); octx.lineTo(w, h);
+      octx.moveTo(w, 0); octx.lineTo(0, h);
+      octx.moveTo(w / 2, 0); octx.lineTo(w / 2, h);
+      octx.moveTo(0, h / 2); octx.lineTo(w, h / 2);
+      octx.stroke();
+      octx.restore();
+    }
+
+    if (showPerspective) {
+      octx.save();
+      var horizonY = h * vpYRatio;
+      var vpX = w * vpXRatio;
+
+      octx.strokeStyle = "rgba(30, 58, 95, 0.65)";
+      octx.lineWidth = 1.6;
+      octx.setLineDash([8, 5]);
+      octx.beginPath();
+      octx.moveTo(0, horizonY);
+      octx.lineTo(w, horizonY);
+      octx.stroke();
+
+      octx.strokeStyle = "rgba(30, 58, 95, 0.35)";
+      octx.lineWidth = 1;
+      octx.setLineDash([4, 4]);
+      var anchors = [[0, 0], [w * 0.5, 0], [w, 0], [0, h], [w * 0.25, h], [w * 0.75, h], [w, h]];
+      anchors.forEach(function (c) {
+        octx.beginPath();
+        octx.moveTo(c[0], c[1]);
+        octx.lineTo(vpX, horizonY);
+        octx.stroke();
+      });
+
+      octx.setLineDash([]);
+      octx.fillStyle = "rgba(194, 65, 12, 0.9)";
+      octx.beginPath();
+      octx.arc(vpX, horizonY, 6, 0, Math.PI * 2);
+      octx.fill();
+      octx.restore();
+    }
+  }
+
+  /* ---------- Perspective Simulation ---------- */
+  function initPerspectiveDemo() {
+    var demo = document.getElementById("perspective-demo");
+    document.getElementById("btn-perspective-demo").addEventListener("click", function () {
+      demo.hidden = false;
+      perspStep = 0;
+      updatePerspectiveStep();
+    });
+    document.getElementById("persp-close").addEventListener("click", function () {
+      demo.hidden = true;
+      perspStep = -1;
+      drawOverlay();
+    });
+    document.getElementById("persp-next").addEventListener("click", function () {
+      if (perspStep < 3) perspStep++;
+      updatePerspectiveStep();
+    });
+    document.getElementById("persp-prev").addEventListener("click", function () {
+      if (perspStep > 0) perspStep--;
+      updatePerspectiveStep();
+    });
+  }
+
+  function updatePerspectiveStep() {
+    document.querySelectorAll(".sv-persp-step").forEach(function (el) {
+      var s = Number(el.getAttribute("data-step"));
+      el.classList.toggle("is-active", s <= perspStep);
+    });
+    document.getElementById("persp-prev").disabled = perspStep <= 0;
+    document.getElementById("persp-next").disabled = perspStep >= 3;
+
+    octx.clearRect(0, 0, overlay.width, overlay.height);
+    var w = overlay.width;
+    var h = overlay.height;
+    var horizonY = h * 0.4;
+    var vpX = w * 0.5;
+
+    if (perspStep >= 0) {
+      octx.save();
+      octx.strokeStyle = "rgba(30, 58, 95, 0.7)";
+      octx.lineWidth = 2;
+      octx.beginPath();
+      octx.moveTo(0, horizonY);
+      octx.lineTo(w, horizonY);
+      octx.stroke();
+      octx.restore();
+    }
+    if (perspStep >= 1) {
+      octx.save();
+      octx.fillStyle = "rgba(194, 65, 12, 0.9)";
+      octx.beginPath();
+      octx.arc(vpX, horizonY, 7, 0, Math.PI * 2);
+      octx.fill();
+      octx.font = "bold 13px Inter, sans-serif";
+      octx.fillText("Điểm tụ (VP)", vpX + 12, horizonY - 8);
+      octx.restore();
+    }
+    if (perspStep >= 2) {
+      octx.save();
+      octx.strokeStyle = "rgba(30, 58, 95, 0.42)";
+      octx.lineWidth = 1.2;
+      octx.setLineDash([5, 4]);
+      [[0, 0], [w, 0], [0, h], [w, h], [w * 0.28, h], [w * 0.72, h]].forEach(function (c) {
+        octx.beginPath();
+        octx.moveTo(c[0], c[1]);
+        octx.lineTo(vpX, horizonY);
+        octx.stroke();
+      });
+      octx.restore();
+    }
+    if (perspStep >= 3) {
+      octx.save();
+      octx.fillStyle = "rgba(30, 58, 95, 0.14)";
+      octx.beginPath();
+      octx.moveTo(w * 0.28, h);
+      octx.lineTo(vpX - 24, horizonY);
+      octx.lineTo(vpX + 24, horizonY);
+      octx.lineTo(w * 0.72, h);
+      octx.closePath();
+      octx.fill();
+
+      octx.strokeStyle = "rgba(194, 65, 12, 0.75)";
+      octx.fillStyle = "rgba(251, 237, 228, 0.45)";
+      octx.lineWidth = 1.8;
+      octx.fillRect(w * 0.1, h * 0.26, w * 0.12, h * 0.46);
+      octx.strokeRect(w * 0.1, h * 0.26, w * 0.12, h * 0.46);
+      octx.beginPath();
+      octx.moveTo(w * 0.22, h * 0.26);
+      octx.lineTo(w * 0.31, h * 0.31);
+      octx.lineTo(w * 0.31, h * 0.62);
+      octx.lineTo(w * 0.22, h * 0.72);
+      octx.closePath();
+      octx.fill();
+      octx.stroke();
+      octx.restore();
+    }
+  }
+
+  /* ---------- Server Data ---------- */
+  function loadServerData() {
+    Promise.all([
+      apiGet("brushPresets", { status: "active" }).catch(function () { return []; }),
+      apiGet("colorPalettes", { status: "active" }).catch(function () { return []; }),
+      apiGet("assignments", { status: "active" }).catch(function () { return []; })
+    ]).then(function (results) {
+      allPresets = results[0] || [];
+      allPalettes = results[1] || [];
+      allAssignments = results[2] || [];
+      renderPresets();
+      renderPalettes();
+      renderAssignmentSelect();
+    });
+  }
+
+  function renderAssignmentSelect() {
+    var select = document.getElementById("canvas-assignment-select");
+    if (!select) return;
+    select.innerHTML = '<option value="">Vẽ tự do (không gắn đề)</option>';
+    allAssignments.forEach(function (a) {
+      var opt = document.createElement("option");
+      opt.value = String(a.id);
+      opt.textContent = a.tieuDe;
+      select.appendChild(opt);
+    });
+  }
+
+  function renderPresets() {
+    var container = document.getElementById("preset-list");
+    container.innerHTML = "";
+    if (allPresets.length === 0) {
+      container.innerHTML = '<span class="muted small">Chưa có preset.</span>';
+      return;
+    }
+
+    allPresets.forEach(function (preset, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sv-tool-btn" + (idx === 0 ? " is-active" : "");
+      btn.textContent = preset.ten;
+      btn.title = preset.moTa || preset.ten;
+      btn.addEventListener("click", function () {
+        applyPreset(preset);
+        container.querySelectorAll(".sv-tool-btn").forEach(function (b) { b.classList.remove("is-active"); });
+        btn.classList.add("is-active");
+      });
+      container.appendChild(btn);
+    });
+    applyPreset(allPresets[0]);
+  }
+
+  function applyPreset(preset) {
+    selectedPresetId = preset.id;
+    currentBrushType = preset.loai || "ink";
+    if (!preset.params) return;
+    var p = preset.params;
+    if (p.size != null) {
+      brushSize = p.size;
+      document.getElementById("brush-size").value = brushSize;
+      document.getElementById("brush-size-val").textContent = brushSize + "px";
+    }
+    if (p.opacity != null) {
+      brushOpacity = p.opacity;
+      document.getElementById("brush-opacity").value = Math.round(brushOpacity * 100);
+      document.getElementById("brush-opacity-val").textContent = Math.round(brushOpacity * 100) + "%";
+    }
+    if (p.hardness != null) {
+      brushHardness = p.hardness;
+      document.getElementById("brush-hardness").value = Math.round(brushHardness * 100);
+      document.getElementById("brush-hardness-val").textContent = Math.round(brushHardness * 100) + "%";
+    }
+    updateBrushSample();
+  }
+
+  function renderPalettes() {
+    var container = document.getElementById("palette-list");
+    container.innerHTML = "";
+    if (allPalettes.length === 0) {
+      container.innerHTML = '<div class="state-empty" style="grid-column:1/-1"><span class="state-icon" aria-hidden="true">◌</span><p class="state-title">Chưa có bộ màu</p><p class="state-note">Admin sẽ thêm bộ màu trong trang Cấu hình Danh mục.</p></div>';
+      return;
+    }
+
+    allPalettes.forEach(function (palette) {
+      var card = document.createElement("div");
+      card.className = "palette palette-card sv-palette-card";
+      var colors = Array.isArray(palette.colors) ? palette.colors : [];
+
+      var swatchesHtml = '<div class="palette-swatches">' +
+        colors.map(function (c) { return '<span style="background:' + escapeHtml(c) + '" title="' + escapeHtml(c) + '"></span>'; }).join("") +
+      "</div>";
+
+      var dotsHtml = '<div class="sv-color-strip">' +
+        colors.map(function (c) {
+          return '<button type="button" class="sv-color-dot" style="background:' + escapeHtml(c) + '" data-color="' + escapeHtml(c) + '" title="Chọn màu ' + escapeHtml(c) + '" aria-label="Chọn màu ' + escapeHtml(c) + '"></button>';
+        }).join("") +
+      "</div>";
+
+      card.innerHTML =
+        swatchesHtml +
+        '<div class="palette-meta">' +
+          '<p class="palette-name">' + escapeHtml(palette.ten) + "</p>" +
+          '<p class="muted small" style="margin:2px 0 0">' + escapeHtml(palette.nguonGoc || "") + "</p>" +
+          dotsHtml +
+        "</div>";
+
+      card.querySelectorAll(".sv-color-dot").forEach(function (dot) {
+        dot.addEventListener("click", function (e) {
+          e.stopPropagation();
+          selectPaletteColor(dot.getAttribute("data-color"), palette.id, card, dot);
+        });
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  function selectPaletteColor(color, paletteId, paletteCard, clickedDot) {
+    selectedPaletteId = paletteId;
+    applyColor(color, true);
+    if (currentTool === "eraser" || currentTool === "eyedropper") setTool("brush");
+    document.querySelectorAll(".sv-palette-card").forEach(function (c) { c.classList.remove("is-selected"); });
+    document.querySelectorAll("#palette-list .sv-color-dot").forEach(function (d) { d.classList.remove("is-active"); });
+    if (paletteCard) paletteCard.classList.add("is-selected");
+    if (clickedDot) clickedDot.classList.add("is-active");
+  }
+
+  /* ---------- Save / Load / Export ---------- */
+  function initSaveButtons() {
+    document.getElementById("btn-save-draft").addEventListener("click", function () {
+      saveArtwork("draft");
+    });
+    document.getElementById("btn-save-final").addEventListener("click", function () {
+      saveArtwork("submitted");
+    });
+    document.getElementById("btn-download-png").addEventListener("click", downloadPNG);
+  }
+
+  function exportCompactArtwork() {
+    var srcW = canvas.width || 900;
+    var srcH = canvas.height || 620;
+    var off = document.createElement("canvas");
+    off.width = srcW;
+    off.height = srcH;
+    var octx = off.getContext("2d");
+    octx.fillStyle = "#FFFFFF";
+    octx.fillRect(0, 0, srcW, srcH);
+    octx.drawImage(canvas, 0, 0);
+
+    var qualities = [0.82, 0.72, 0.58, 0.45, 0.34];
+    var canvasData = off.toDataURL("image/jpeg", qualities[0]);
+    for (var i = 1; i < qualities.length && canvasData.length > 62000; i += 1) {
+      canvasData = off.toDataURL("image/jpeg", qualities[i]);
+    }
+
+    var thumbW = 320;
+    var thumbH = Math.max(180, Math.round((srcH / srcW) * thumbW));
+    var tCanvas = document.createElement("canvas");
+    tCanvas.width = thumbW;
+    tCanvas.height = thumbH;
+    var tctx = tCanvas.getContext("2d");
+    tctx.fillStyle = "#FFFFFF";
+    tctx.fillRect(0, 0, thumbW, thumbH);
+    tctx.drawImage(off, 0, 0, thumbW, thumbH);
+    var thumbnail = tCanvas.toDataURL("image/jpeg", 0.72);
+
+    return { canvasData: canvasData, thumbnail: thumbnail };
+  }
+
+  function saveArtwork(status) {
+    var titleInput = document.getElementById("artwork-title-input");
+    var tieuDe = titleInput.value.trim() || (status === "submitted" ? "Tác phẩm hoàn thiện" : "Bản nháp xưởng vẽ");
+    var assignVal = document.getElementById("canvas-assignment-select").value;
+    var exported = exportCompactArtwork();
+
+    var payload = {
+      studentId: Number.isFinite(Number(studentId)) ? Number(studentId) : studentId,
+      assignmentId: assignVal ? (Number.isFinite(Number(assignVal)) ? Number(assignVal) : assignVal) : null,
+      tieuDe: tieuDe,
+      paletteId: selectedPaletteId ? (Number.isFinite(Number(selectedPaletteId)) ? Number(selectedPaletteId) : selectedPaletteId) : null,
+      brushPresetId: selectedPresetId ? (Number.isFinite(Number(selectedPresetId)) ? Number(selectedPresetId) : selectedPresetId) : null,
+      canvasData: exported.canvasData,
+      thumbnail: exported.thumbnail,
+      status: status,
+      updatedAt: new Date().toISOString()
+    };
+
+    var promise;
+    if (currentArtworkId) {
+      promise = apiPatch("artworks/" + encodeURIComponent(currentArtworkId), payload);
+    } else {
+      payload.version = 1;
+      payload.parentArtworkId = null;
+      payload.isFeatured = false;
+      payload.diem = null;
+      payload.createdAt = new Date().toISOString();
+      promise = apiPost("artworks", payload);
+    }
+
+    promise.then(function (result) {
+      if (result && result.id) currentArtworkId = result.id;
+      showToast(status === "draft" ? 'Đã lưu bản nháp "' + tieuDe + '".' : 'Đã lưu hoàn thiện "' + tieuDe + '"!', "success");
+    }).catch(function (err) {
+      showToast("Lỗi lưu tác phẩm: " + err.message, "error");
+    });
+  }
+
+  function loadArtwork(artworkId) {
+    apiGet("artworks/" + encodeURIComponent(artworkId)).then(function (artwork) {
+      if (!artwork) return;
+      currentArtworkId = artwork.id;
+      var titleInput = document.getElementById("artwork-title-input");
+      if (titleInput && artwork.tieuDe) titleInput.value = artwork.tieuDe;
+      var assignSelect = document.getElementById("canvas-assignment-select");
+      if (assignSelect && artwork.assignmentId != null) assignSelect.value = String(artwork.assignmentId);
+
+      var src = artwork.canvasData || artwork.thumbnail;
+      if (!src) {
+        showToast("Đã mở tác phẩm (chưa có dữ liệu ảnh).", "info");
+        return;
+      }
+      var img = new Image();
+      img.onload = function () {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        saveState();
+        drawOverlay();
+        showToast("Đã mở tranh: " + (artwork.tieuDe || ""), "info");
+      };
+      img.src = src;
+    }).catch(function (err) {
+      showToast("Lỗi tải tranh: " + err.message, "error");
+    });
+  }
+
+  function downloadPNG() {
+    var title = (document.getElementById("artwork-title-input").value.trim() || "artcanvas").replace(/[^\w\u00C0-\u024F-]+/g, "-");
+    var link = document.createElement("a");
+    link.download = title + "-" + Date.now() + ".png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    showToast("Đã tải ảnh PNG (tách sạch lưới hướng dẫn).", "success");
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+})();

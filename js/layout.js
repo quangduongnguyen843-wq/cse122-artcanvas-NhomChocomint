@@ -205,10 +205,13 @@ function renderVisitorLayout(cfg, page, user) {
   if (!main) return;
   main.classList.add("visitor-main");
 
+  const themePickerHtml = window.ArtThemes ? window.ArtThemes.pillButtonHtml(true) : "";
+
   const topbar = el(`
     <header class="visitor-topbar">
       ${brandHtml(cfg.home)}
       <div class="topbar-actions">
+        ${themePickerHtml}
         ${switcherHtml("visitor", true)}
         ${userChipHtml(user && user.role === "visitor" ? user : null, "Khách tham quan")}
       </div>
@@ -287,6 +290,7 @@ function renderAppLayout(cfg, role, page, user) {
       </div>
       <nav class="sidebar-nav">${navLinks}</nav>
       <div class="sidebar-foot">
+        ${window.ArtThemes ? window.ArtThemes.pillButtonHtml(false) : ""}
         ${switcherHtml(role, false)}
         <div class="sidebar-user">
           <span class="user-avatar">${escapeHtml(initialsOf(shownUser ? shownUser.hoTen : "?"))}</span>
@@ -307,6 +311,7 @@ function renderAppLayout(cfg, role, page, user) {
       <div class="breadcrumb">
         ${escapeHtml(cfg.label)}<span class="crumb-sep">/</span><strong>${escapeHtml(currentLabel)}</strong>
       </div>
+      ${window.ArtThemes ? window.ArtThemes.pillButtonHtml(true) : ""}
       ${userChipHtml(shownUser, cfg.label)}
     </header>`);
 
