@@ -67,17 +67,19 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="submit-idea-note">Mô tả ý tưởng (tối thiểu 15 ký tự)</label>
-          <textarea id="submit-idea-note" class="form-control" rows="3" placeholder="Mô tả ý đồ sáng tác, nguồn cảm hứng, kỹ thuật sử dụng…" required minlength="15" aria-describedby="idea-note-hint idea-note-error"></textarea>
-          <p class="form-hint" id="idea-note-hint">Giáo viên sẽ đọc phần mô tả này khi chấm bài.</p>
-          <p class="form-error" id="idea-note-error" hidden></p>
-        </div>
+        <div class="sv-submit-split">
+          <div class="form-group">
+            <label for="submit-idea-note">Mô tả ý tưởng (tối thiểu 15 ký tự)</label>
+            <textarea id="submit-idea-note" class="form-control" rows="5" placeholder="Mô tả ý đồ sáng tác, nguồn cảm hứng, kỹ thuật sử dụng…" required minlength="15" aria-describedby="idea-note-hint idea-note-error"></textarea>
+            <p class="form-hint" id="idea-note-hint"><span id="idea-note-count">0</span> / tối thiểu 15 ký tự · Giáo viên sẽ đọc phần mô tả này khi chấm bài.</p>
+            <p class="form-error" id="idea-note-error" hidden></p>
+          </div>
 
-        <div class="form-group">
-          <label>Xem trước tác phẩm</label>
-          <div class="sv-submit-preview" id="submit-preview">
-            <span>Chọn tác phẩm để xem trước</span>
+          <div class="form-group">
+            <label>Xem trước tác phẩm</label>
+            <div class="sv-submit-preview" id="submit-preview">
+              <span>Chọn tác phẩm để xem trước</span>
+            </div>
           </div>
         </div>
 
@@ -112,6 +114,7 @@
   </main>
 
   <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/student-submission.js"></script>
 </body>

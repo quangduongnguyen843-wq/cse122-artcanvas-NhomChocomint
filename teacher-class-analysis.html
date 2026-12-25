@@ -1,249 +1,154 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Báo cáo thành tích lớp - Giáo viên</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        :root { --accent: #e94560; --accent2: #667eea; --accent3: #38a169; --bg: #06060f; --card: rgba(255,255,255,0.03); --border: rgba(255,255,255,0.06); --text: #e8e8f0; --text-dim: rgba(255,255,255,0.35); }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
-        .mesh-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
-        .mesh-bg .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.1; animation: orbFloat 20s ease-in-out infinite; }
-        .mesh-bg .orb:nth-child(1) { width: 500px; height: 500px; background: #667eea; top: -150px; right: -100px; }
-        .mesh-bg .orb:nth-child(2) { width: 450px; height: 450px; background: #38a169; bottom: -100px; left: -80px; animation-delay: -7s; }
-        .mesh-bg .orb:nth-child(3) { width: 350px; height: 350px; background: #e94560; top: 40%; left: 50%; animation-delay: -14s; }
-        @keyframes orbFloat { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(50px,-30px) scale(1.08)} 66%{transform:translate(-20px,40px) scale(0.95)} }
-        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-        .particle { position: absolute; border-radius: 50%; animation: particleFloat linear infinite; }
-        @keyframes particleFloat { 0%{transform:translateY(100vh) rotate(0deg);opacity:0} 10%{opacity:1} 90%{opacity:1} 100%{transform:translateY(-10vh) rotate(720deg);opacity:0} }
-        .sidebar { width: 250px; position: fixed; height: 100vh; z-index: 100; background: rgba(10,10,20,0.8); backdrop-filter: blur(20px); border-right: 1px solid var(--border); }
-        .sidebar-brand { padding: 28px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 14px; }
-        .sidebar-brand .logo { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #e94560, #c23152); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 20px rgba(233,69,96,0.4); }
-        .sidebar-brand h2 { font-size: 16px; font-weight: 800; color: #fff; }
-        .sidebar-brand span { font-size: 11px; color: var(--text-dim); }
-        .sidebar nav { padding: 20px 14px; }
-        .sidebar nav a { display: flex; align-items: center; gap: 14px; padding: 13px 18px; color: rgba(255,255,255,0.4); text-decoration: none; font-size: 13.5px; font-weight: 500; border-radius: 12px; transition: all 0.3s ease; margin-bottom: 3px; position: relative; overflow: hidden; }
-        .sidebar nav a::before { content: ''; position: absolute; left: 0; top: 0; width: 3px; height: 100%; background: var(--accent); transform: scaleY(0); transition: transform 0.3s; }
-        .sidebar nav a:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.8); }
-        .sidebar nav a:hover::before { transform: scaleY(1); }
-        .sidebar nav a.active { background: linear-gradient(135deg, rgba(233,69,96,0.12), rgba(233,69,96,0.03)); color: var(--accent); }
-        .sidebar nav a.active::before { transform: scaleY(1); }
-        .sidebar nav a .nav-icon { font-size: 18px; width: 24px; text-align: center; }
-        .main { margin-left: 250px; padding: 36px 44px; position: relative; z-index: 1; }
-        .page-header { margin-bottom: 36px; animation: fadeSlideUp 0.6s ease; }
-        .page-header h1 { font-size: 32px; font-weight: 900; color: #fff; letter-spacing: -1px; }
-        .page-header p { font-size: 14px; color: var(--text-dim); margin-top: 6px; }
-        @keyframes fadeSlideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
-        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-bottom: 32px; }
-        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; text-align: center; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); position: relative; overflow: hidden; animation: fadeSlideUp 0.6s ease backwards; }
-        .stat-card:nth-child(1){animation-delay:0.1s} .stat-card:nth-child(2){animation-delay:0.2s} .stat-card:nth-child(3){animation-delay:0.3s} .stat-card:nth-child(4){animation-delay:0.4s}
-        .stat-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.12); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
-        .stat-card .glow { position: absolute; top: -30px; right: -30px; width: 100px; height: 100px; border-radius: 50%; filter: blur(40px); opacity: 0.15; transition: opacity 0.3s; }
-        .stat-card:hover .glow { opacity: 0.3; }
-        .stat-card:nth-child(1) .glow { background: #667eea; }
-        .stat-card:nth-child(2) .glow { background: #e94560; }
-        .stat-card:nth-child(3) .glow { background: #38a169; }
-        .stat-card:nth-child(4) .glow { background: #f6ad55; }
-        .stat-card .value { font-size: 40px; font-weight: 900; color: #fff; letter-spacing: -2px; position: relative; z-index: 1; }
-        .stat-card .label { font-size: 13px; color: var(--text-dim); margin-top: 6px; font-weight: 500; position: relative; z-index: 1; }
-        .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 30px; margin-bottom: 24px; backdrop-filter: blur(10px); animation: fadeSlideUp 0.6s ease backwards; }
-        .tabs { display: flex; gap: 0; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
-        .tab { padding: 14px 28px; cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--text-dim); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.3s ease; }
-        .tab:hover { color: rgba(255,255,255,0.6); }
-        .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; animation: fadeSlideUp 0.4s ease; }
-        .filter-row { display: flex; gap: 12px; margin-bottom: 20px; }
-        .filter-row select { padding: 11px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; color: #fff; font-size: 13px; font-family: 'Inter', sans-serif; transition: all 0.3s; }
-        .filter-row select option { background: #0a0a18; }
-        .filter-row select:focus { outline: none; border-color: rgba(233,69,96,0.5); box-shadow: 0 0 0 3px rgba(233,69,96,0.1); }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 15px 18px; text-align: left; font-size: 13.5px; }
-        th { color: var(--text-dim); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; transition: color 0.2s; }
-        th:hover { color: rgba(255,255,255,0.6); }
-        td { border-bottom: 1px solid rgba(255,255,255,0.03); color: rgba(255,255,255,0.65); }
-        tr:hover td { background: rgba(255,255,255,0.02); }
-        .student-name { font-weight: 700; color: #fff; }
-        .student-avatar { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, #667eea, #764ba2); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: #fff; margin-right: 12px; flex-shrink: 0; }
-        .student-cell { display: flex; align-items: center; }
-        .badge { padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block; }
-        .badge.excellent { background: rgba(56,161,105,0.12); color: #38a169; }
-        .badge.good { background: rgba(102,126,234,0.12); color: #667eea; }
-        .badge.needs-improvement { background: rgba(233,69,96,0.12); color: #e94560; }
-        .badge.ungraded { background: rgba(255,255,255,0.06); color: var(--text-dim); }
-        .table-wrap { overflow-x: auto; }
-        .progress-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden; }
-        .progress-fill { height: 100%; border-radius: 4px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
-        .progress-fill.green { background: linear-gradient(90deg, #38a169, #48bb78); }
-        .progress-fill.blue { background: linear-gradient(90deg, #667eea, #764ba2); }
-        .progress-fill.orange { background: linear-gradient(90deg, #f6ad55, #ed8936); }
-        .grade-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-bottom: 32px; }
-        .grade-card { border-radius: 20px; padding: 28px; text-align: center; border: 1px solid; transition: all 0.4s ease; position: relative; overflow: hidden; }
-        .grade-card:hover { transform: translateY(-3px); }
-        .grade-card.excellent { background: rgba(56,161,105,0.05); border-color: rgba(56,161,105,0.15); }
-        .grade-card.good { background: rgba(102,126,234,0.05); border-color: rgba(102,126,234,0.15); }
-        .grade-card.needs-improvement { background: rgba(233,69,96,0.05); border-color: rgba(233,69,96,0.15); }
-        .grade-card .value { font-size: 44px; font-weight: 900; letter-spacing: -2px; }
-        .grade-card.excellent .value { color: #38a169; }
-        .grade-card.good .value { color: #667eea; }
-        .grade-card.needs-improvement .value { color: #e94560; }
-        .grade-card .label { font-size: 14px; color: rgba(255,255,255,0.5); margin-top: 4px; font-weight: 600; }
-        .grade-card .range { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
-        .bar-chart { display: flex; align-items: flex-end; gap: 32px; height: 200px; padding: 20px 0; justify-content: center; }
-        .bar-item { display: flex; flex-direction: column; align-items: center; gap: 12px; flex: 1; max-width: 140px; }
-        .bar-value { font-size: 22px; font-weight: 900; color: #fff; }
-        .bar { width: 72px; border-radius: 12px 12px 4px 4px; transition: height 0.8s cubic-bezier(0.4,0,0.2,1); min-height: 4px; position: relative; }
-        .bar::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,0.2); border-radius: 12px 12px 0 0; }
-        .bar-label { font-size: 13px; color: rgba(255,255,255,0.5); font-weight: 600; }
-        .section-title { font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 18px; }
-        .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-        .portfolio-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 16px; transition: all 0.3s; }
-        .portfolio-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.12); }
-        .portfolio-card .student-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-        .portfolio-card .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; }
-        .portfolio-card .stat { background: rgba(255,255,255,0.03); padding: 8px; border-radius: 8px; }
-        .portfolio-card .stat-label { color: var(--text-dim); font-size: 10px; }
-        .portfolio-card .stat-value { color: #fff; font-weight: 700; font-size: 14px; }
-        .row-enter { animation: rowIn 0.4s ease backwards; }
-        @keyframes rowIn { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
-        @media (max-width: 900px) { .sidebar { position: static; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); } .sidebar nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; } .sidebar nav a { margin-bottom: 0; padding: 10px 14px; } .main { margin-left: 0; padding: 24px 16px; } .stats-grid { grid-template-columns: repeat(2, 1fr); } .grade-cards { grid-template-columns: 1fr; } .tabs { overflow-x: auto; } .tab { white-space: nowrap; } }
-        @media (max-width: 560px) { .stats-grid { grid-template-columns: 1fr; } .portfolio-grid { grid-template-columns: 1fr; } .card { padding: 16px; } .page-header h1 { font-size: 26px; } .bar-chart { gap: 16px; } }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phân tích Lớp học — ArtCanvas</title>
+  <meta name="description" content="Thống kê điểm trung bình, tỷ lệ hoàn thành theo học sinh, theo đề vẽ và portfolio lớp học.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/teacher.css">
 </head>
-<body>
-    <div class="mesh-bg"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
-    <div class="particles" id="particles"></div>
-    <div class="sidebar">
-        <div class="sidebar-brand"><div class="logo">🎨</div><div><h2>ArtClass</h2><span>Hệ thống dạy vẽ</span></div></div>
-        <nav>
-            <a href="teacher-dashboard.html"><span class="nav-icon">📊</span> Tổng quan</a>
-            <a href="teacher-theory-manage.html"><span class="nav-icon">📚</span> Bài giảng</a>
-            <a href="teacher-assignment.html"><span class="nav-icon">📝</span> Đề vẽ</a>
-            <a href="teacher-grading.html"><span class="nav-icon">✅</span> Chấm điểm</a>
-            <a href="teacher-class-analysis.html" class="active"><span class="nav-icon">📈</span> Phân tích</a>
-        </nav>
+<body data-role="teacher" data-page="teacher-class-analysis" data-resource="artworks">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Giáo viên</p>
+      <h1 class="page-title">Phân tích Lớp học</h1>
+      <p class="page-desc">
+        Tổng hợp kết quả chấm điểm, tiến độ hoàn thành theo từng đề vẽ và portfolio sáng tác của học sinh.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có dữ liệu</p>
+        <p class="state-note">Chưa có dữ liệu tác phẩm để phân tích.</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được dữ liệu</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="tv-kpi-grid" aria-label="Chỉ số lớp học">
+      <div class="sv-kpi">
+        <p class="sv-kpi-label">Tổng học sinh</p>
+        <p class="sv-kpi-value" id="kpi-students">—</p>
+        <p class="sv-kpi-sub">đang tham gia</p>
+      </div>
+      <div class="sv-kpi">
+        <p class="sv-kpi-label">Điểm trung bình</p>
+        <p class="sv-kpi-value" id="kpi-avg">—</p>
+        <p class="sv-kpi-sub">trên thang 10</p>
+      </div>
+      <div class="sv-kpi">
+        <p class="sv-kpi-label">Tỷ lệ đã chấm</p>
+        <p class="sv-kpi-value" id="kpi-rate">—</p>
+        <p class="sv-kpi-sub">trên tổng bài nộp</p>
+      </div>
+      <div class="sv-kpi">
+        <p class="sv-kpi-label">Tỷ lệ Giỏi (≥ 8.0)</p>
+        <p class="sv-kpi-value" id="kpi-excellent">—</p>
+        <p class="sv-kpi-sub">trong số bài có điểm</p>
+      </div>
+    </section>
+
+    <div class="tabs-bar" role="tablist">
+      <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-analysis-tab="byStudent">Theo học sinh</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-analysis-tab="byAssignment">Theo đề vẽ</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-analysis-tab="portfolio">Portfolio</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-analysis-tab="overview">Phân bố điểm</button>
     </div>
-    <div class="main">
-        <div class="page-header"><h1>Báo cáo thành tích lớp</h1><p>Thống kê điểm số, tỷ lệ hoàn thành và phân loại học sinh</p></div>
-        <div class="stats-grid">
-            <div class="stat-card"><div class="glow"></div><div class="value" id="totalStudents">0</div><div class="label">Tổng học sinh</div></div>
-            <div class="stat-card"><div class="glow"></div><div class="value" id="avgScore">0</div><div class="label">Điểm trung bình</div></div>
-            <div class="stat-card"><div class="glow"></div><div class="value" id="completionRate">0%</div><div class="label">Tỷ lệ hoàn thành</div></div>
-            <div class="stat-card"><div class="glow"></div><div class="value" id="excellentRate">0%</div><div class="label">Tỷ lệ Giỏi</div></div>
+
+    <section id="panel-byStudent">
+      <div class="admin-toolbar">
+        <div class="admin-filters">
+          <select class="form-control" id="filter-grade">
+            <option value="">Tất cả xếp loại</option>
+            <option value="excellent">Giỏi (≥ 8.0)</option>
+            <option value="good">Khá (6.5–7.9)</option>
+            <option value="needs">Cần cải thiện (&lt; 6.5)</option>
+            <option value="ungraded">Chưa có điểm</option>
+          </select>
         </div>
-        <div class="card">
-            <div class="tabs">
-                <div class="tab active" data-tab="byStudent" onclick="switchTab('byStudent')">👥 Theo học sinh</div>
-                <div class="tab" data-tab="byAssignment" onclick="switchTab('byAssignment')">📝 Theo đề vẽ</div>
-                <div class="tab" data-tab="portfolio" onclick="switchTab('portfolio')">🎨 Portfolio</div>
-                <div class="tab" data-tab="overview" onclick="switchTab('overview')">📊 Tổng quan</div>
-            </div>
-            <div class="tab-content active" id="tab-byStudent">
-                <div class="filter-row"><select id="filterGrade" onchange="renderByStudent()"><option value="">Tất cả xếp loại</option><option value="excellent">Giỏi</option><option value="good">Khá</option><option value="needs-improvement">Cần cải thiện</option><option value="ungraded">Chưa có điểm</option></select></div>
-                <div class="table-wrap"><table><thead><tr><th onclick="sortTable('name')">Học sinh ↕</th><th onclick="sortTable('submitted')">Bài nộp ↕</th><th onclick="sortTable('graded')">Đã chấm ↕</th><th onclick="sortTable('avgScore')">Điểm TB ↕</th><th>Hoàn thành</th><th>Xếp loại</th></tr></thead><tbody id="studentTable"></tbody></table></div>
-            </div>
-            <div class="tab-content" id="tab-byAssignment">
-                <div class="table-wrap"><table><thead><tr><th>Đề vẽ</th><th>Thể loại</th><th>Bài nộp</th><th>Đã chấm</th><th>Điểm TB</th><th>Hoàn thành</th></tr></thead><tbody id="assignmentTable"></tbody></table></div>
-            </div>
-            <div class="tab-content" id="tab-portfolio">
-                <div class="section-title">📁 Portfolio học sinh</div>
-                <div class="portfolio-grid" id="portfolioGrid"></div>
-            </div>
-            <div class="tab-content" id="tab-overview">
-                <div class="section-title">Phân loại mức điểm</div>
-                <div class="grade-cards">
-                    <div class="grade-card excellent"><div class="value" id="excellentCount">0</div><div class="label">Giỏi</div><div class="range">25 - 30 điểm</div></div>
-                    <div class="grade-card good"><div class="value" id="goodCount">0</div><div class="label">Khá</div><div class="range">18 - 24 điểm</div></div>
-                    <div class="grade-card needs-improvement"><div class="value" id="needsImprovementCount">0</div><div class="label">Cần cải thiện</div><div class="range">0 - 17 điểm</div></div>
-                </div>
-                <div class="section-title">Biểu đồ phân bố điểm</div>
-                <div class="bar-chart" id="scoreChart"></div>
-            </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table-editorial">
+          <thead>
+            <tr>
+              <th data-sort-col="name">Học sinh ↕</th>
+              <th data-sort-col="submitted">Bài nộp ↕</th>
+              <th data-sort-col="graded">Đã chấm ↕</th>
+              <th data-sort-col="avg" class="num">Điểm TB ↕</th>
+              <th>Tiến độ chấm</th>
+              <th>Xếp loại</th>
+            </tr>
+          </thead>
+          <tbody id="student-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="panel-byAssignment" hidden>
+      <div class="table-wrap">
+        <table class="table-editorial">
+          <thead>
+            <tr>
+              <th>Đề vẽ</th>
+              <th>Học phần</th>
+              <th>Bài nộp</th>
+              <th>Đã chấm</th>
+              <th class="num">Điểm TB</th>
+              <th>Tiến độ</th>
+            </tr>
+          </thead>
+          <tbody id="assign-analysis-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="panel-portfolio" hidden>
+      <div class="tv-portfolio-grid" id="portfolio-grid"></div>
+    </section>
+
+    <section id="panel-overview" hidden>
+      <div class="tv-grade-summary">
+        <div class="sv-kpi">
+          <p class="sv-kpi-label">Mức Giỏi (≥ 8.0)</p>
+          <p class="sv-kpi-value" id="cnt-excellent">0</p>
+          <p class="sv-kpi-sub">tác phẩm</p>
         </div>
-    </div>
-    <script>
-        (function(){const c=document.getElementById('particles');for(let i=0;i<25;i++){const p=document.createElement('div');p.className='particle';p.style.left=Math.random()*100+'%';p.style.animationDuration=(8+Math.random()*15)+'s';p.style.animationDelay=(Math.random()*10)+'s';p.style.width=p.style.height=(2+Math.random()*3)+'px';p.style.background=['rgba(102,126,234,0.2)','rgba(56,161,105,0.2)','rgba(233,69,96,0.15)'][Math.floor(Math.random()*3)];c.appendChild(p);}})();
-        function escapeHtml(str) { return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-        function loadData(key, fb) { try { const d = localStorage.getItem(key); return d ? JSON.parse(d) : fb; } catch { return fb; } }
-        let sortField = 'name', sortDir = 1;
-        function animateCounter(el, target, suffix) { suffix = suffix || ''; let current = 0; const isFloat = !Number.isInteger(target); const step = target > 0 ? (isFloat ? Math.max(0.1, target / 30) : Math.max(1, Math.ceil(target / 30))) : 1; const timer = setInterval(() => { current += step; if (current >= target) { current = target; clearInterval(timer); } el.textContent = (isFloat ? current.toFixed(1) : Math.round(current)) + suffix; }, 40); }
-        function initMockData() {
-            if (!localStorage.getItem('assignments')) localStorage.setItem('assignments', JSON.stringify([
-                { id: 1, name: 'Vẽ phong cảnh mùa xuân', genre: 'Phong cảnh', level: 'beginner', description: 'Vẽ tranh phong cảnh mùa xuân với hoa đào, cây cối xanh tươi. Kích thước A3.', criteria: ['Bố cục cân đối, có điểm nhấn', 'Màu sắc tươi sáng, hài hòa', 'Phối cảnh đúng tỷ lệ'], deadline: '2026-12-20', status: 'active' },
-                { id: 2, name: 'Chân dung tự họa', genre: 'Chân dung', level: 'intermediate', description: 'Vẽ chân dung tự họa bằng bút chì hoặc than chì.', criteria: ['Tỷ lệ khuôn mặt chính xác', 'Ánh sáng và bóng đổ tự nhiên', 'Biểu cảm rõ ràng'], deadline: '2026-12-25', status: 'active' },
-                { id: 3, name: 'Tĩnh vật hoa quả', genre: 'Tĩnh vật', level: 'beginner', description: 'Vẽ tĩnh vật gồm ít nhất 3 loại quả. Sử dụng màu nước.', criteria: ['Hình khối rõ ràng', 'Màu sắc chân thực', 'Bố cục hợp lý'], deadline: '2026-12-15', status: 'archived' },
-                { id: 4, name: 'Minh họa truyện cổ tích', genre: 'Minh họa', level: 'advanced', description: 'Chọn một đoạn truyện cổ tích và minh họa bằng kỹ thuật số.', criteria: ['Sáng tạo và độc đáo', 'Kể chuyện qua hình ảnh', 'Kỹ thuật hoàn thiện'], deadline: '2027-01-10', status: 'active' }
-            ]));
-            if (!localStorage.getItem('artworks')) localStorage.setItem('artworks', JSON.stringify([
-                { id: 1, studentId: 1, studentName: 'Nguyễn Văn An', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-18', status: 'graded', isFeatured: false, imageUrl: '' },
-                { id: 2, studentId: 2, studentName: 'Trần Thị Bình', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-19', status: 'graded', isFeatured: false, imageUrl: '' },
-                { id: 3, studentId: 3, studentName: 'Lê Minh Cường', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-20', status: 'pending', isFeatured: false, imageUrl: '' },
-                { id: 4, studentId: 4, studentName: 'Phạm Thu Dung', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-17', status: 'graded', isFeatured: true, imageUrl: '' },
-                { id: 5, studentId: 5, studentName: 'Hoàng Đức Em', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-21', status: 'graded', isFeatured: false, imageUrl: '' },
-                { id: 6, studentId: 1, studentName: 'Nguyễn Văn An', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-22', status: 'graded', isFeatured: false, imageUrl: '' },
-                { id: 7, studentId: 6, studentName: 'Vũ Thị Phương', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-16', status: 'graded', isFeatured: false, imageUrl: '' },
-                { id: 8, studentId: 2, studentName: 'Trần Thị Bình', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-23', status: 'pending', isFeatured: false, imageUrl: '' },
-                { id: 9, studentId: 3, studentName: 'Lê Minh Cường', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-14', status: 'graded', isFeatured: false, imageUrl: '' },
-                { id: 10, studentId: 4, studentName: 'Phạm Thu Dung', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-21', status: 'graded', isFeatured: true, imageUrl: '' },
-                { id: 11, studentId: 5, studentName: 'Hoàng Đức Em', assignmentId: 1, assignmentName: 'Vẽ phong cảnh mùa xuân', submittedAt: '2026-12-19', status: 'graded', isFeatured: false, imageUrl: '' },
-                { id: 12, studentId: 6, studentName: 'Vũ Thị Phương', assignmentId: 2, assignmentName: 'Chân dung tự họa', submittedAt: '2026-12-22', status: 'pending', isFeatured: false, imageUrl: '' }
-            ]));
-            if (!localStorage.getItem('reviews')) localStorage.setItem('reviews', JSON.stringify([
-                { id: 1, artworkId: 1, composition: 8, color: 7, perspective: 8, totalScore: 23, comment: 'Tốt', annotations: [] },
-                { id: 2, artworkId: 2, composition: 9, color: 8, perspective: 7, totalScore: 24, comment: 'Rất tốt', annotations: [] },
-                { id: 3, artworkId: 4, composition: 8, color: 9, perspective: 7, totalScore: 24, comment: 'Xuất sắc', annotations: [] },
-                { id: 4, artworkId: 5, composition: 6, color: 7, perspective: 6, totalScore: 19, comment: 'Khá', annotations: [] },
-                { id: 5, artworkId: 6, composition: 7, color: 8, perspective: 7, totalScore: 22, comment: 'Tốt', annotations: [] },
-                { id: 6, artworkId: 7, composition: 7, color: 7, perspective: 8, totalScore: 22, comment: 'Tốt', annotations: [] },
-                { id: 7, artworkId: 9, composition: 5, color: 6, perspective: 5, totalScore: 16, comment: 'Cần cải thiện', annotations: [] },
-                { id: 8, artworkId: 10, composition: 9, color: 9, perspective: 8, totalScore: 26, comment: 'Xuất sắc', annotations: [] },
-                { id: 9, artworkId: 11, composition: 7, color: 6, perspective: 7, totalScore: 20, comment: 'Khá', annotations: [] }
-            ]));
-        }
-        function getGrade(score, gradedCount) { if (gradedCount === 0) return { label: 'Chưa có điểm', class: 'ungraded' }; if (score >= 25) return { label: 'Giỏi', class: 'excellent' }; if (score >= 18) return { label: 'Khá', class: 'good' }; return { label: 'Cần cải thiện', class: 'needs-improvement' }; }
-        function switchTab(name) { document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active')); document.querySelector(`[data-tab="${name}"]`).classList.add('active'); document.getElementById('tab-' + name).classList.add('active'); if (name === 'portfolio') renderPortfolio(); }
-        function sortTable(field) { sortDir = sortField === field ? -sortDir : 1; sortField = field; renderByStudent(); }
-        function renderByStudent() {
-            const artworks = loadData('artworks', []); const reviews = loadData('reviews', []); const gradeFilter = document.getElementById('filterGrade').value;
-            const map = {}; artworks.forEach(a => { if (!map[a.studentId]) map[a.studentId] = { name: a.studentName, submitted: 0, graded: 0, totalScore: 0, gradedCount: 0 }; map[a.studentId].submitted++; if (a.status === 'graded') { map[a.studentId].graded++; const r = reviews.find(x => x.artworkId === a.id); if (r) { map[a.studentId].totalScore += r.totalScore; map[a.studentId].gradedCount++; } } });
-            let students = Object.values(map).map(s => ({ ...s, avgScore: s.gradedCount > 0 ? +(s.totalScore / s.gradedCount).toFixed(1) : null, completionRate: s.submitted > 0 ? Math.round((s.graded / s.submitted) * 100) : 0 }));
-            if (gradeFilter) students = students.filter(s => getGrade(s.avgScore, s.gradedCount).class === gradeFilter);
-            students.sort((a, b) => { let va = a[sortField], vb = b[sortField]; if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); } return va < vb ? -sortDir : va > vb ? sortDir : 0; });
-            const tbody = document.getElementById('studentTable');
-            if (!students.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:48px;color:var(--text-dim);">📭 Không có dữ liệu</td></tr>'; return; }
-            tbody.innerHTML = students.map((s, i) => { const g = getGrade(s.avgScore, s.gradedCount); const pc = s.completionRate >= 80 ? 'green' : s.completionRate >= 50 ? 'blue' : 'orange'; const initial = (s.name || '?').trim().split(' ').pop().charAt(0); const avgText = s.gradedCount > 0 ? `<strong style="color:#fff;font-size:15px;">${s.avgScore}</strong><span style="color:var(--text-dim);font-size:11px;">/30</span>` : '<span style="color:var(--text-dim);">—</span>'; return `<tr class="row-enter" style="animation-delay:${i * 0.05}s"><td><div class="student-cell"><span class="student-avatar">${escapeHtml(initial)}</span><span class="student-name">${escapeHtml(s.name)}</span></div></td><td>${s.submitted}</td><td>${s.graded}</td><td>${avgText}</td><td><div class="progress-bar"><div class="progress-fill ${pc}" style="width:${s.completionRate}%"></div></div><span style="font-size:11px;color:var(--text-dim);margin-top:4px;display:block;">${s.completionRate}%</span></td><td><span class="badge ${g.class}">${g.label}</span></td></tr>`; }).join('');
-        }
-        function renderByAssignment() {
-            const artworks = loadData('artworks', []); const assignments = loadData('assignments', []); const reviews = loadData('reviews', []);
-            const map = {}; assignments.forEach(a => { map[a.id] = { name: a.name, genre: a.genre, submitted: 0, graded: 0, totalScore: 0, gradedCount: 0 }; });
-            artworks.forEach(a => { if (map[a.assignmentId]) { map[a.assignmentId].submitted++; if (a.status === 'graded') { map[a.assignmentId].graded++; const r = reviews.find(x => x.artworkId === a.id); if (r) { map[a.assignmentId].totalScore += r.totalScore; map[a.assignmentId].gradedCount++; } } } });
-            const tbody = document.getElementById('assignmentTable');
-            tbody.innerHTML = Object.values(map).map((a, i) => { const avg = a.gradedCount > 0 ? (a.totalScore / a.gradedCount).toFixed(1) : '—'; const cr = a.submitted > 0 ? Math.round((a.graded / a.submitted) * 100) : 0; const pc = cr >= 80 ? 'green' : cr >= 50 ? 'blue' : 'orange'; return `<tr class="row-enter" style="animation-delay:${i * 0.05}s"><td class="student-name">${escapeHtml(a.name)}</td><td><span class="badge good" style="background:rgba(102,126,234,0.1);color:#667eea;">${escapeHtml(a.genre)}</span></td><td>${a.submitted}</td><td>${a.graded}</td><td><strong style="color:#fff;font-size:15px;">${avg}</strong><span style="color:var(--text-dim);font-size:11px;">/30</span></td><td><div class="progress-bar"><div class="progress-fill ${pc}" style="width:${cr}%"></div></div><span style="font-size:11px;color:var(--text-dim);margin-top:4px;display:block;">${cr}%</span></td></tr>`; }).join('');
-        }
-        function renderPortfolio() {
-            const artworks = loadData('artworks', []); const reviews = loadData('reviews', []);
-            const map = {}; artworks.forEach(a => { if (!map[a.studentId]) map[a.studentId] = { name: a.studentName, totalSubmissions: 0, graded: 0, totalScore: 0, gradedCount: 0, featured: 0 }; map[a.studentId].totalSubmissions++; if (a.status === 'graded') { map[a.studentId].graded++; if (a.isFeatured) map[a.studentId].featured++; const r = reviews.find(x => x.artworkId === a.id); if (r) { map[a.studentId].totalScore += r.totalScore; map[a.studentId].gradedCount++; } } });
-            const students = Object.values(map).map(s => ({ ...s, avgScore: s.gradedCount > 0 ? +(s.totalScore / s.gradedCount).toFixed(1) : null }));
-            const grid = document.getElementById('portfolioGrid');
-            if (!students.length) { grid.innerHTML = '<div class="empty-state">📭 Chưa có dữ liệu portfolio</div>'; return; }
-            grid.innerHTML = students.map(s => { const initial = (s.name || '?').trim().split(' ').pop().charAt(0); return `<div class="portfolio-card"><div class="student-header"><span class="student-avatar">${escapeHtml(initial)}</span><div><div class="student-name">${escapeHtml(s.name)}</div><div style="font-size:11px;color:var(--text-dim);">${s.graded}/${s.totalSubmissions} bài đã chấm</div></div></div><div class="stats"><div class="stat"><div class="stat-label">Điểm TB</div><div class="stat-value">${s.avgScore !== null ? `${s.avgScore}/30` : '—'}</div></div><div class="stat"><div class="stat-label">Triển lãm</div><div class="stat-value">${s.featured} bài</div></div></div></div>`; }).join('');
-        }
-        function renderOverview() {
-            const reviews = loadData('reviews', []); let ex = 0, gd = 0, ni = 0; reviews.forEach(r => { const g = getGrade(r.totalScore, 1); if (g.class === 'excellent') ex++; else if (g.class === 'good') gd++; else ni++; });
-            document.getElementById('excellentCount').textContent = ex; document.getElementById('goodCount').textContent = gd; document.getElementById('needsImprovementCount').textContent = ni;
-            const max = Math.max(ex, gd, ni, 1);
-            document.getElementById('scoreChart').innerHTML = `<div class="bar-item"><div class="bar-value">${ex}</div><div class="bar" style="height:${(ex/max)*150}px;background:linear-gradient(180deg,#38a169,#2f855a);"></div><div class="bar-label">Giỏi</div></div><div class="bar-item"><div class="bar-value">${gd}</div><div class="bar" style="height:${(gd/max)*150}px;background:linear-gradient(180deg,#667eea,#764ba2);"></div><div class="bar-label">Khá</div></div><div class="bar-item"><div class="bar-value">${ni}</div><div class="bar" style="height:${(ni/max)*150}px;background:linear-gradient(180deg,#e94560,#c23152);"></div><div class="bar-label">Cần cải thiện</div></div>`;
-        }
-        function renderStats() {
-            const artworks = loadData('artworks', []); const reviews = loadData('reviews', []);
-            const students = [...new Set(artworks.map(a => a.studentId))]; const graded = artworks.filter(a => a.status === 'graded'); const total = artworks.length || 1;
-            const avg = reviews.length ? (reviews.reduce((s, r) => s + r.totalScore, 0) / reviews.length).toFixed(1) : 0;
-            const cr = Math.round((graded.length / total) * 100); const er = reviews.length ? Math.round((reviews.filter(r => r.totalScore >= 25).length / reviews.length) * 100) : 0;
-            animateCounter(document.getElementById('totalStudents'), students.length); animateCounter(document.getElementById('avgScore'), parseFloat(avg)); animateCounter(document.getElementById('completionRate'), cr, '%'); animateCounter(document.getElementById('excellentRate'), er, '%');
-        }
-        initMockData(); renderStats(); renderByStudent(); renderByAssignment(); renderOverview();
-    </script>
+        <div class="sv-kpi">
+          <p class="sv-kpi-label">Mức Khá (6.5–7.9)</p>
+          <p class="sv-kpi-value" id="cnt-good">0</p>
+          <p class="sv-kpi-sub">tác phẩm</p>
+        </div>
+        <div class="sv-kpi">
+          <p class="sv-kpi-label">Cần cải thiện</p>
+          <p class="sv-kpi-value" id="cnt-needs">0</p>
+          <p class="sv-kpi-sub">tác phẩm</p>
+        </div>
+      </div>
+      <div class="tv-bar-chart" id="score-chart"></div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/teacher-common.js"></script>
+  <script src="js/teacher-analysis.js"></script>
 </body>
 </html>

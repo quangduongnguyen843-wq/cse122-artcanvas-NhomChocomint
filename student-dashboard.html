@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Góc học tập — ArtCanvas</title>
-  <meta name="description" content="Bảng điều khiển Học sinh: bài học lý thuyết, flashcard, trắc nghiệm nhanh và bài tập sắp đến hạn.">
+  <meta name="description" content="Bảng điều khiển Học sinh: bài học lý thuyết chi tiết, flashcard, trắc nghiệm nhanh và bài tập sắp đến hạn.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,8 +18,8 @@
       <p class="kicker">ArtCanvas · Học sinh</p>
       <h1 class="page-title" id="dashboard-greeting">Góc học tập</h1>
       <p class="page-desc">
-        Trang mở đầu mỗi buổi học: lý thuyết mới theo học phần, flashcard ôn nhanh,
-        trắc nghiệm khởi động và các bài tập đang chờ trong xưởng vẽ.
+        Trang mở đầu mỗi buổi học: đọc bài giảng lý thuyết trực quan, lật thẻ Flashcard,
+        làm trắc nghiệm có giải thích và theo dõi các bài vẽ sắp đến hạn.
       </p>
     </header>
 
@@ -43,91 +43,100 @@
     </section>
 
     <section class="sv-kpi-grid" aria-label="Tổng quan tiến độ">
-      <div class="sv-kpi card">
+      <div class="sv-kpi">
         <p class="sv-kpi-label">Bài học đã mở</p>
         <p class="sv-kpi-value" id="kpi-lessons">—</p>
         <p class="sv-kpi-sub" id="kpi-lessons-sub">đang tải…</p>
       </div>
-      <div class="sv-kpi card">
+      <div class="sv-kpi">
         <p class="sv-kpi-label">Điểm trung bình</p>
         <p class="sv-kpi-value" id="kpi-avg">—</p>
         <p class="sv-kpi-sub" id="kpi-avg-sub">đang tải…</p>
       </div>
-      <div class="sv-kpi card">
+      <div class="sv-kpi">
         <p class="sv-kpi-label">Tác phẩm đã vẽ</p>
         <p class="sv-kpi-value" id="kpi-artworks">—</p>
         <p class="sv-kpi-sub" id="kpi-artworks-sub">đang tải…</p>
       </div>
-      <div class="sv-kpi card">
+      <div class="sv-kpi">
         <p class="sv-kpi-label">Đề vẽ đang mở</p>
         <p class="sv-kpi-value" id="kpi-assignments">—</p>
         <p class="sv-kpi-sub" id="kpi-assignments-sub">đang tải…</p>
       </div>
     </section>
 
-    <section class="section-gap" aria-label="Flashcard ôn nhanh">
-      <div class="section-head">
-        <h2>Flashcard ôn nhanh</h2>
-        <div class="sv-flashcard-nav">
-          <button class="btn btn-outline btn-sm" type="button" id="flashcard-prev" aria-label="Thẻ trước">← Trước</button>
-          <span class="sv-flashcard-counter" id="flashcard-counter" aria-live="polite">— / —</span>
-          <button class="btn btn-outline btn-sm" type="button" id="flashcard-next" aria-label="Thẻ sau">Sau →</button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="sv-flashcard-wrap">
-          <div class="flashcard" id="sv-flashcard" tabindex="0" role="button" aria-label="Lật thẻ ghi nhớ">
-            <div class="flashcard-inner">
-              <div class="flashcard-face flashcard-front">
-                <span class="flashcard-label" id="flashcard-front-label">Câu hỏi</span>
-                <p id="flashcard-front-text">Đang tải thẻ…</p>
-                <span class="flashcard-hint">Chạm hoặc nhấn Enter để lật thẻ</span>
-              </div>
-              <div class="flashcard-face flashcard-back">
-                <span class="flashcard-label">Trả lời</span>
-                <p id="flashcard-back-text">—</p>
-                <span class="flashcard-hint">Chạm lần nữa để úp thẻ</span>
+    <section class="section-gap" aria-label="Góc ôn tập trực quan">
+      <div class="sv-workbench">
+        <article class="card sv-workbench-panel" aria-label="Flashcard ôn nhanh">
+          <div class="sv-panel-head">
+            <h2>Flashcard ôn nhanh</h2>
+            <span class="badge badge-indigo" id="flashcard-counter" aria-live="polite">0 / 0</span>
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label for="flashcard-lesson-select">Chọn bài giảng</label>
+            <select id="flashcard-lesson-select" class="form-control sv-compact-select"></select>
+          </div>
+          <div class="sv-flashcard-wrap">
+            <div class="flashcard" id="sv-flashcard" tabindex="0" role="button" aria-label="Lật thẻ ghi nhớ">
+              <div class="flashcard-inner">
+                <div class="flashcard-face flashcard-front">
+                  <span class="flashcard-label" id="flashcard-front-label">Câu hỏi</span>
+                  <p id="flashcard-front-text">Đang tải thẻ…</p>
+                  <span class="flashcard-hint">Chạm hoặc nhấn Enter để lật thẻ</span>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <span class="flashcard-label">Trả lời</span>
+                  <p id="flashcard-back-text">—</p>
+                  <span class="flashcard-hint">Chạm lần nữa để úp thẻ</span>
+                </div>
               </div>
             </div>
+            <div class="sv-flashcard-nav">
+              <button class="btn btn-outline btn-sm" type="button" id="flashcard-prev" aria-label="Thẻ trước">← Trước</button>
+              <button class="btn btn-outline btn-sm" type="button" id="flashcard-flip">Lật thẻ</button>
+              <button class="btn btn-outline btn-sm" type="button" id="flashcard-next" aria-label="Thẻ sau">Sau →</button>
+            </div>
           </div>
-          <div class="sv-filter-bar" style="margin-bottom:0">
-            <label for="flashcard-lesson-select" class="small-caps" style="margin:0;white-space:nowrap">Bài học</label>
-            <select id="flashcard-lesson-select" class="form-control" style="width:auto;min-width:200px"></select>
+        </article>
+
+        <article class="card sv-workbench-panel" aria-label="Trắc nghiệm khởi động">
+          <div class="sv-panel-head">
+            <h2>Trắc nghiệm kiến thức</h2>
+            <span class="badge badge-moss" id="quiz-score-badge">Đúng: 0 / 0</span>
           </div>
-        </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label for="quiz-lesson-select">Chọn bài giảng</label>
+            <select id="quiz-lesson-select" class="form-control sv-compact-select"></select>
+          </div>
+          <div class="sv-quiz-wrap">
+            <div class="quiz" id="sv-quiz">
+              <div class="sv-quiz-meta">
+                <span id="quiz-progress">Câu 0 / 0</span>
+              </div>
+              <p class="sv-quiz-question" id="quiz-question">Đang tải câu hỏi…</p>
+              <div class="quiz-options" id="quiz-options" role="radiogroup" aria-label="Các lựa chọn trả lời"></div>
+              <p class="quiz-feedback" id="quiz-feedback" hidden aria-live="polite"></p>
+              <div class="sv-quiz-explain" id="quiz-explain" hidden></div>
+            </div>
+            <div class="sv-quiz-actions">
+              <button class="btn btn-outline btn-sm" type="button" id="quiz-reset" hidden>Làm lại câu này</button>
+              <button class="btn btn-primary btn-sm" type="button" id="quiz-next" hidden>Câu tiếp theo →</button>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
-    <section class="section-gap" aria-label="Trắc nghiệm khởi động">
+    <section class="section-gap" aria-label="Bài giảng chi tiết">
       <div class="section-head">
-        <h2>Trắc nghiệm khởi động</h2>
-        <div class="sv-filter-bar" style="margin-bottom:0">
-          <label for="quiz-lesson-select" class="small-caps" style="margin:0;white-space:nowrap">Bài học</label>
-          <select id="quiz-lesson-select" class="form-control" style="width:auto;min-width:200px"></select>
+        <div>
+          <h2>Bài giảng lý thuyết chi tiết</h2>
+          <p class="muted small" style="margin:2px 0 0">Bấm "Học bài chi tiết" để xem sơ đồ minh họa, kiến thức trọng tâm và hướng dẫn thực hành.</p>
         </div>
-      </div>
-      <div class="card">
-        <div class="sv-quiz-wrap">
-          <div class="quiz" id="sv-quiz">
-            <p class="quiz-question" id="quiz-question">Đang tải câu hỏi…</p>
-            <div class="quiz-options" id="quiz-options" role="radiogroup" aria-label="Các lựa chọn trả lời"></div>
-            <p class="quiz-feedback" id="quiz-feedback" hidden aria-live="polite"></p>
-          </div>
-          <div class="sv-quiz-actions">
-            <button class="btn btn-outline btn-sm" type="button" id="quiz-reset" hidden>Làm lại</button>
-            <button class="btn btn-primary btn-sm" type="button" id="quiz-next" hidden>Câu tiếp theo →</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section-gap" aria-label="Bài giảng mới">
-      <div class="section-head">
-        <h2>Bài giảng mới</h2>
-        <div class="sv-filter-bar" style="margin-bottom:0">
-          <label for="lesson-genre-filter" class="small-caps" style="margin:0;white-space:nowrap">Học phần</label>
-          <select id="lesson-genre-filter" class="form-control" style="width:auto;min-width:160px">
-            <option value="">Tất cả</option>
+        <div class="action-group">
+          <label for="lesson-genre-filter" class="small-caps" style="margin:0;white-space:nowrap">Học phần:</label>
+          <select id="lesson-genre-filter" class="form-control" style="width:auto;min-width:165px">
+            <option value="">Tất cả học phần</option>
           </select>
         </div>
       </div>
@@ -137,12 +146,38 @@
     <section class="section-gap" aria-label="Đề vẽ sắp đến hạn">
       <div class="section-head">
         <h2>Đề vẽ sắp đến hạn</h2>
+        <a class="btn btn-outline btn-sm" href="student-submission.html">Đến trang Nộp bài →</a>
       </div>
       <div class="sv-assignment-list" id="assignment-list" aria-live="polite"></div>
     </section>
   </main>
 
+  <!-- Modal Học bài chi tiết -->
+  <div class="modal-overlay" id="lesson-modal" role="dialog" aria-modal="true" aria-labelledby="lesson-modal-title">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <div>
+          <span class="badge badge-indigo" id="lesson-modal-genre" style="margin-bottom:6px">Học phần</span>
+          <h3 id="lesson-modal-title">Chi tiết bài giảng</h3>
+        </div>
+        <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body" id="lesson-modal-body"></div>
+      <div class="modal-foot" style="justify-content:space-between;flex-wrap:wrap">
+        <div class="action-group">
+          <button class="btn btn-outline btn-sm" type="button" id="lesson-goto-flashcard">Ôn Flashcard bài này</button>
+          <button class="btn btn-indigo btn-sm" type="button" id="lesson-goto-quiz">Làm Trắc nghiệm bài này</button>
+        </div>
+        <div class="action-group">
+          <a class="btn btn-primary btn-sm" href="student-canvas.html">Thực hành trên Canvas →</a>
+          <button class="btn btn-outline btn-sm" type="button" data-modal-close>Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/student-dashboard.js"></script>
 </body>

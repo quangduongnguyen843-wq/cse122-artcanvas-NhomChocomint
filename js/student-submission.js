@@ -1,12 +1,18 @@
 /* ============================================================
-   ArtCanvas — student-submission.js
+   ArtCanvas — js/student-submission.js
    Nộp bài: countdown, form validation, version history, revise.
    ============================================================ */
 "use strict";
 
 (function () {
   var user = getCurrentUser();
-  var studentId = user && user.id ? Number(user.id) : null;
+  var studentId = user && user.role === "student" && user.id != null ? user.id : 4;
+  var sameId = function (a, b) { return a != null && b != null && String(a) === String(b); };
+  var SAMPLE_IMAGES = {
+    "Bình gốm bên cửa sổ": "assets/visitor/ceramic.png",
+    "Bình gốm bên cửa sổ (bản sửa theo nhận xét)": "assets/visitor/ceramic.png",
+    "Ao súng buổi sớm": "assets/visitor/pond.png"
+  };
 
   var allAssignments = [];
   var allArtworks = [];
@@ -14,10 +20,6 @@
   var countdownTimer = null;
 
   document.addEventListener("DOMContentLoaded", function () {
-    if (!studentId) {
-      showToast("Vui lòng đăng nhập để nộp bài.", "error");
-      return;
-    }
     loadData();
     initForm();
   });
@@ -25,11 +27,11 @@
   function loadData() {
     Promise.all([
       apiGet("assignments", { status: "active" }).catch(function () { return []; }),
-      apiGet("artworks", { studentId: studentId }).catch(function () { return []; }),
+      apiGet("artworks").catch(function () { return []; }),
       apiGet("reviews").catch(function () { return []; })
     ]).then(function (results) {
       allAssignments = results[0] || [];
-      allArtworks = results[1] || [];
+      allArtworks = (results[1] || []).filter(function (a) { return sameId(a.studentId, studentId); });
       allReviews = results[2] || [];
       renderAssignments();
       populateFormSelects();
@@ -44,7 +46,7 @@
     container.innerHTML = "";
 
     if (allAssignments.length === 0) {
-      container.innerHTML = '<div class="state-empty"><span class="state-icon" aria-hidden="true">◌</span><p class="state-title">Chưa có đề vẽ</p><p class="state-note">Giáo viên chưa ra bài tập nào.</p></div>';
+      container.innerHTML = '<div class="state-empty" style="grid-column:1/-1"><span class="state-icon" aria-hidden="true">◌</span><p class="state-title">Chưa có đề vẽ</p><p class="state-note">Giáo viên chưa ra bài tập nào.</p></div>';
       return;
     }
 
@@ -65,20 +67,23 @@
       else if (isUrgent) countdownClass += " sv-urgent";
 
       var submittedCount = allArtworks.filter(function (a) {
-        return a.assignmentId === assignment.id && (a.status === "submitted" || a.status === "graded");
+        return sameId(a.assignmentId, assignment.id) &&
+          (a.status === "submitted" || a.status === "graded" || a.status === "revised");
       }).length;
 
       card.innerHTML =
-        '<div class="sv-assignment-head">' +
-          '<p class="sv-assignment-title">' + escapeHtml(assignment.tieuDe) + '</p>' +
-          '<span class="' + countdownClass + '" data-countdown>' + (isExpired ? "Đã quá hạn" : formatCountdown(diff)) + '</span>' +
-        '</div>' +
-        '<p class="sv-assignment-req">' + escapeHtml(assignment.yeuCau) + '</p>' +
+        "<div>" +
+          '<div class="sv-assignment-head">' +
+            '<p class="sv-assignment-title">' + escapeHtml(assignment.tieuDe) + "</p>" +
+            '<span class="' + countdownClass + '" data-countdown>' + (isExpired ? "Đã quá hạn" : formatCountdown(diff)) + "</span>" +
+          "</div>" +
+          '<p class="sv-assignment-req">' + escapeHtml(assignment.yeuCau) + "</p>" +
+        "</div>" +
         '<div class="sv-lesson-meta">' +
-          '<span class="badge badge-vermilion">Thang điểm: ' + assignment.thangDiem + '</span>' +
-          '<span class="badge badge-stone">Hạn: ' + escapeHtml(formatDate(assignment.hanNop)) + '</span>' +
-          '<span class="badge badge-indigo">Đã nộp: ' + submittedCount + '</span>' +
-        '</div>';
+          '<span class="badge badge-vermilion">Thang điểm: ' + assignment.thangDiem + "</span>" +
+          '<span class="badge badge-stone">Hạn: ' + escapeHtml(formatDate(assignment.hanNop)) + "</span>" +
+          '<span class="badge badge-indigo">Đã nộp: ' + submittedCount + "</span>" +
+        "</div>";
 
       container.appendChild(card);
     });
@@ -120,30 +125,28 @@
       var deadline = new Date(a.hanNop);
       var isExpired = deadline <= new Date();
       var opt = document.createElement("option");
-      opt.value = a.id;
+      opt.value = String(a.id);
       opt.textContent = a.tieuDe + (isExpired ? " (QUÁ HẠN)" : "");
       if (isExpired) opt.disabled = true;
       assignSelect.appendChild(opt);
     });
 
     artworkSelect.innerHTML = '<option value="">— Chọn tác phẩm từ Xưởng —</option>';
-    var draftArtworks = allArtworks.filter(function (a) {
-      return a.status === "draft" || a.status === "revised";
+    var selectable = allArtworks.filter(function (a) {
+      return a.status === "draft" || a.status === "revised" || a.status === "graded";
     });
-    draftArtworks.forEach(function (a) {
+    selectable.forEach(function (a) {
       var opt = document.createElement("option");
-      opt.value = a.id;
+      opt.value = String(a.id);
       opt.textContent = a.tieuDe + " (v" + a.version + " — " + getStatusLabel(a.status) + ")";
       artworkSelect.appendChild(opt);
     });
 
-    assignSelect.addEventListener("change", function () {
-      checkReviseButton();
-    });
-    artworkSelect.addEventListener("change", function () {
+    assignSelect.onchange = checkReviseButton;
+    artworkSelect.onchange = function () {
       updatePreview();
       checkReviseButton();
-    });
+    };
   }
 
   function updatePreview() {
@@ -153,39 +156,47 @@
       preview.innerHTML = "<span>Chọn tác phẩm để xem trước</span>";
       return;
     }
-    var artwork = allArtworks.find(function (a) { return String(a.id) === String(artworkId); });
+    var artwork = allArtworks.find(function (a) { return sameId(a.id, artworkId); });
     if (!artwork) {
       preview.innerHTML = "<span>Không tìm thấy tác phẩm</span>";
       return;
     }
-    var src = artwork.canvasData || artwork.thumbnail;
+    var src = artwork.canvasData || artwork.thumbnail || SAMPLE_IMAGES[artwork.tieuDe];
     if (src) {
-      preview.innerHTML = '<img src="' + src + '" alt="' + escapeHtml(artwork.tieuDe) + '">';
+      preview.innerHTML = '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(artwork.tieuDe) + '">';
     } else {
-      preview.innerHTML = "<span>Tác phẩm chưa có ảnh</span>";
+      preview.innerHTML = "<span>Tác phẩm chưa có ảnh xem trước</span>";
     }
   }
 
   function checkReviseButton() {
-    var assignSelect = document.getElementById("submit-assignment");
     var artworkSelect = document.getElementById("submit-artwork");
     var reviseBtn = document.getElementById("submit-revise-btn");
+    var submitBtn = document.getElementById("submit-btn");
 
     var artworkId = artworkSelect.value;
     if (!artworkId) {
       reviseBtn.hidden = true;
+      submitBtn.disabled = false;
       return;
     }
-    var artwork = allArtworks.find(function (a) { return String(a.id) === String(artworkId); });
-    if (artwork && artwork.status === "graded") {
-      reviseBtn.hidden = false;
-    } else {
-      reviseBtn.hidden = true;
-    }
+    var artwork = allArtworks.find(function (a) { return sameId(a.id, artworkId); });
+    var isGraded = artwork && artwork.status === "graded";
+    reviseBtn.hidden = !isGraded;
+    submitBtn.disabled = Boolean(isGraded);
   }
 
   function initForm() {
     var form = document.getElementById("submit-form");
+    var note = document.getElementById("submit-idea-note");
+    var counter = document.getElementById("idea-note-count");
+
+    if (note && counter) {
+      note.addEventListener("input", function () {
+        counter.textContent = String(note.value.trim().length);
+      });
+    }
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       handleSubmit(false);
@@ -226,23 +237,25 @@
     }
     ideaNote.parentElement.classList.remove("has-error");
 
-    var assignment = allAssignments.find(function (a) { return String(a.id) === String(assignmentId); });
+    var assignment = allAssignments.find(function (a) { return sameId(a.id, assignmentId); });
     if (assignment && new Date(assignment.hanNop) <= new Date()) {
       showToast("Đề vẽ đã quá hạn nộp. Không thể nộp bài.", "error");
       return;
     }
 
-    var artwork = allArtworks.find(function (a) { return String(a.id) === String(artworkId); });
+    var artwork = allArtworks.find(function (a) { return sameId(a.id, artworkId); });
     if (!artwork) {
       showToast("Không tìm thấy tác phẩm.", "error");
       return;
     }
 
+    var assignIdValue = Number.isFinite(Number(assignmentId)) ? Number(assignmentId) : assignmentId;
+
     if (isRevise) {
       var newPayload = {
-        studentId: studentId,
-        assignmentId: Number(assignmentId),
-        tieuDe: artwork.tieuDe + " (bản sửa theo nhận xét)",
+        studentId: Number.isFinite(Number(studentId)) ? Number(studentId) : studentId,
+        assignmentId: assignIdValue,
+        tieuDe: artwork.tieuDe + " (bản sửa v" + ((artwork.version || 1) + 1) + ")",
         version: (artwork.version || 1) + 1,
         parentArtworkId: artwork.id,
         status: "revised",
@@ -259,21 +272,24 @@
         allArtworks.push(result);
         renderVersionTable();
         populateFormSelects();
+        renderAssignments();
       }).catch(function (err) {
         showToast("Lỗi: " + err.message, "error");
       });
     } else {
-      apiPatch("artworks/" + artworkId, {
+      apiPatch("artworks/" + encodeURIComponent(artworkId), {
         status: "submitted",
-        assignmentId: Number(assignmentId),
+        assignmentId: assignIdValue,
         ideaNote: note,
         updatedAt: new Date().toISOString()
       }).then(function () {
         showToast("Đã nộp bài thành công!", "success");
         artwork.status = "submitted";
-        artwork.assignmentId = Number(assignmentId);
+        artwork.assignmentId = assignIdValue;
         artwork.ideaNote = note;
+        artwork.updatedAt = new Date().toISOString();
         renderVersionTable();
+        populateFormSelects();
         renderAssignments();
       }).catch(function (err) {
         showToast("Lỗi nộp bài: " + err.message, "error");
@@ -286,9 +302,7 @@
     var tbody = document.getElementById("version-tbody");
     tbody.innerHTML = "";
 
-    var myArtworks = allArtworks.filter(function (a) {
-      return a.studentId === studentId;
-    }).sort(function (a, b) {
+    var myArtworks = allArtworks.slice().sort(function (a, b) {
       return new Date(b.updatedAt) - new Date(a.updatedAt);
     });
 
@@ -298,50 +312,50 @@
     }
 
     myArtworks.forEach(function (artwork) {
-      var review = allReviews.find(function (r) { return r.artworkId === artwork.id; });
+      var review = allReviews.find(function (r) { return sameId(r.artworkId, artwork.id); });
       var tr = document.createElement("tr");
 
-      var reviewText = review ? escapeHtml(truncate(review.nhanXet, 60)) : '<span class="muted">—</span>';
-      var scoreText = artwork.diem != null ? artwork.diem + "" : "—";
+      var reviewFull = review && review.nhanXet ? review.nhanXet : "";
+      var reviewText = reviewFull ? '<span title="' + escapeHtml(reviewFull) + '">' + escapeHtml(truncate(reviewFull, 72)) + "</span>" : '<span class="muted">—</span>';
+      var scoreText = artwork.diem != null ? artwork.diem + "/10" : "—";
       var statusBadge = getStatusBadge(artwork.status);
 
       var actionsHtml = "";
-      if (artwork.status === "draft") {
-        actionsHtml = '<a class="btn btn-ghost btn-sm" href="student-canvas.html?artworkId=' + artwork.id + '">Sửa</a>';
+      if (artwork.status === "draft" || artwork.status === "revised") {
+        actionsHtml = '<a class="btn btn-outline btn-sm sv-btn-nowrap" href="student-canvas.html?artworkId=' + encodeURIComponent(artwork.id) + '">Vẽ tiếp</a>';
       } else if (artwork.status === "graded") {
-        actionsHtml = '<button class="btn btn-ghost btn-sm" type="button" data-revise="' + artwork.id + '">Sửa theo nhận xét</button>';
+        actionsHtml = '<button class="btn btn-indigo btn-sm sv-btn-nowrap" type="button" data-revise="' + escapeHtml(artwork.id) + '">Sửa theo nhận xét</button>';
       } else {
         actionsHtml = '<span class="muted small">—</span>';
       }
 
       tr.innerHTML =
-        '<td>v' + artwork.version + '</td>' +
-        '<td>' + escapeHtml(artwork.tieuDe) + '</td>' +
-        '<td>' + statusBadge + '</td>' +
-        '<td>' + escapeHtml(formatDate(artwork.updatedAt)) + '</td>' +
-        '<td class="num">' + scoreText + '</td>' +
-        '<td>' + reviewText + '</td>' +
-        '<td>' + actionsHtml + '</td>';
+        '<td data-label="Phiên bản"><strong>v' + escapeHtml(artwork.version || 1) + "</strong></td>" +
+        '<td data-label="Tác phẩm">' + escapeHtml(artwork.tieuDe) + "</td>" +
+        '<td data-label="Trạng thái">' + statusBadge + "</td>" +
+        '<td data-label="Ngày nộp">' + escapeHtml(formatDate(artwork.updatedAt)) + "</td>" +
+        '<td data-label="Điểm" class="num"><strong>' + escapeHtml(scoreText) + "</strong></td>" +
+        '<td data-label="Nhận xét">' + reviewText + "</td>" +
+        '<td data-label="Hành động">' + actionsHtml + "</td>";
 
       tbody.appendChild(tr);
     });
 
     tbody.querySelectorAll("[data-revise]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        var id = btn.getAttribute("data-revise");
-        reviseFromTable(id);
+        reviseFromTable(btn.getAttribute("data-revise"));
       });
     });
   }
 
   function reviseFromTable(artworkId) {
-    var artwork = allArtworks.find(function (a) { return String(a.id) === String(artworkId); });
+    var artwork = allArtworks.find(function (a) { return sameId(a.id, artworkId); });
     if (!artwork) return;
 
     var newPayload = {
-      studentId: studentId,
+      studentId: Number.isFinite(Number(studentId)) ? Number(studentId) : studentId,
       assignmentId: artwork.assignmentId,
-      tieuDe: artwork.tieuDe + " (bản sửa theo nhận xét)",
+      tieuDe: artwork.tieuDe + " (bản sửa v" + ((artwork.version || 1) + 1) + ")",
       version: (artwork.version || 1) + 1,
       parentArtworkId: artwork.id,
       status: "revised",
@@ -358,6 +372,7 @@
       allArtworks.push(result);
       renderVersionTable();
       populateFormSelects();
+      renderAssignments();
     }).catch(function (err) {
       showToast("Lỗi: " + err.message, "error");
     });
@@ -374,10 +389,11 @@
       draft: { cls: "badge-stone", label: "Nháp" },
       submitted: { cls: "badge-indigo", label: "Đã nộp" },
       graded: { cls: "badge-moss", label: "Đã chấm" },
-      revised: { cls: "badge-vermilion", label: "Sửa lại" }
+      revised: { cls: "badge-vermilion", label: "Sửa lại" },
+      archived: { cls: "badge-stone", label: "Đã lưu trữ" }
     };
     var info = map[status] || { cls: "badge-stone", label: status || "?" };
-    return '<span class="badge ' + info.cls + '">' + info.label + '</span>';
+    return '<span class="badge ' + info.cls + '">' + info.label + "</span>";
   }
 
   function escapeHtml(value) {

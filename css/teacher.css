@@ -1,0 +1,401 @@
+/* ============================================================
+   ArtCanvas — css/teacher.css
+   Styles đồng bộ Khu vực Giáo viên theo ngôn ngữ mềm mại,
+   nghệ thuật & hỗ trợ Chủ đề Danh họa Kinh điển.
+   ============================================================ */
+
+/* ---------- 1. KPI & Bố cục Dashboard ---------- */
+.tv-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.tv-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+  align-items: start;
+}
+
+.tv-announcement-list {
+  display: grid;
+  gap: 10px;
+}
+
+.tv-announcement-item {
+  padding: 13px 16px;
+  background: var(--paper);
+  border: 1px solid var(--soft-border);
+  border-left: 4px solid var(--indigo);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tv-announcement-item.is-deadline { border-left-color: var(--vermilion); }
+.tv-announcement-item.is-exhibition { border-left-color: var(--moss); }
+
+.tv-announcement-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tv-announcement-title {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.tv-announcement-body {
+  font-size: 13.5px;
+  color: var(--stone);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.tv-announcement-meta {
+  font-size: 11.5px;
+  color: var(--stone);
+  margin: 2px 0 0;
+}
+
+/* ---------- 2. Thư viện tham khảo & Ngân hàng đề ---------- */
+.tv-ref-grid,
+.tv-bank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 14px;
+}
+
+.tv-ref-card,
+.tv-bank-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--soft-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.tv-ref-card:hover,
+.tv-bank-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-pop);
+  border-color: var(--vermilion);
+}
+
+.tv-ref-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--cover-bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.tv-ref-body,
+.tv-bank-card {
+  padding: 14px 16px;
+}
+
+.tv-ref-card .tv-ref-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.tv-bank-card {
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.tv-bank-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+/* ---------- 3. Bài tập tự luận (Theory Practice) ---------- */
+.tv-practice-list {
+  display: grid;
+  gap: 14px;
+}
+
+.tv-practice-item {
+  padding: 16px 18px;
+  background: var(--paper);
+  border: 1px solid var(--soft-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tv-practice-item h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.tv-practice-fieldset {
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--paper);
+  border: 1px solid var(--soft-border);
+  border-radius: 12px;
+}
+
+.tv-practice-fieldset legend {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--indigo);
+  padding: 0 6px;
+}
+
+/* ---------- 4. Chấm điểm & Annotation Canvas ---------- */
+.tv-thumb-mini {
+  width: 56px;
+  height: 42px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--soft-border);
+  background: var(--cover-bg);
+}
+
+.tv-grading-modal {
+  max-width: 980px;
+}
+
+.tv-grading-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.tv-artwork-stage {
+  position: relative;
+  border: 1px solid var(--soft-border);
+  border-radius: var(--radius-md);
+  background: var(--cover-bg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.tv-artwork-preview {
+  width: 100%;
+  min-height: 290px;
+  max-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.tv-artwork-preview img {
+  max-width: 100%;
+  max-height: 390px;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(13, 25, 48, 0.14);
+}
+
+.tv-annotation-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.tv-annotation-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border-top: 1px solid var(--soft-border);
+}
+
+.tv-score-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.tv-live-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background: var(--paper);
+  border: 1px solid var(--soft-border);
+  border-radius: 12px;
+}
+
+.tv-idea-quote {
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background: var(--indigo-tint);
+  border-left: 3px solid var(--indigo);
+  border-radius: 0 10px 10px 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.tv-rubric-preview {
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  background: var(--paper);
+  border: 1px solid var(--soft-border);
+  border-radius: 12px;
+}
+
+.tv-rubric-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 13px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.tv-rubric-item:last-child {
+  border-bottom: 0;
+}
+
+/* ---------- 5. Phân tích lớp học ---------- */
+.tv-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--paper);
+  border: 1px solid var(--soft-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.tv-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--moss);
+  transition: width 0.4s ease;
+}
+
+.tv-progress-fill.is-mid { background: var(--indigo); }
+.tv-progress-fill.is-low { background: var(--vermilion); }
+
+.tv-portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.tv-portfolio-card {
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--soft-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tv-portfolio-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tv-portfolio-thumbs {
+  display: flex;
+  gap: 6px;
+}
+
+.tv-portfolio-thumbs img {
+  width: 54px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--soft-border);
+}
+
+.tv-grade-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.tv-bar-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 18px;
+  height: 220px;
+  padding: 20px 18px 14px;
+  background: var(--paper);
+  border: 1px solid var(--soft-border);
+  border-radius: var(--radius-md);
+}
+
+.tv-bar-col {
+  flex: 1;
+  max-width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.tv-bar-pill {
+  width: 52px;
+  min-height: 12px;
+  border-radius: 12px 12px 4px 4px;
+  transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 6px 16px -6px rgba(13, 25, 48, 0.25);
+}
+
+.tv-bar-pill.is-good { background: linear-gradient(180deg, var(--moss), color-mix(in srgb, var(--moss) 75%, #000)); }
+.tv-bar-pill.is-mid  { background: linear-gradient(180deg, var(--indigo), var(--indigo-dark)); }
+.tv-bar-pill.is-low  { background: linear-gradient(180deg, var(--vermilion), var(--vermilion-dark)); }
+
+/* ---------- 6. Responsive ---------- */
+@media (max-width: 1020px) {
+  .tv-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tv-split-grid,
+  .tv-grading-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .tv-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tv-score-grid,
+  .tv-grade-summary {
+    grid-template-columns: 1fr;
+  }
+}

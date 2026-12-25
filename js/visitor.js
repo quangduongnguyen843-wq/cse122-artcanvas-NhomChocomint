@@ -64,9 +64,113 @@
     });
   }
 
+  function syncVisitorTheme(theme) {
+    if (!theme) return;
+    const coverImg = get("cover-master-img");
+    const coverCaption = get("cover-master-caption");
+    const coverEra = get("cover-master-era");
+    if (coverImg) {
+      coverImg.src = theme.image;
+      coverImg.alt = theme.title + " — " + theme.artist;
+    }
+    if (coverCaption) coverCaption.textContent = theme.artist + " · " + theme.title + " (" + theme.year + ")";
+    if (coverEra) coverEra.textContent = theme.movement;
+
+    const mastheadImg = get("gallery-masthead-img");
+    if (mastheadImg) {
+      mastheadImg.src = theme.image;
+      mastheadImg.alt = theme.title + " — " + theme.artist;
+    }
+
+    const guestImg = get("guestbook-master-img");
+    const guestCap = get("guestbook-master-caption");
+    if (guestImg) {
+      guestImg.src = theme.image;
+      guestImg.alt = theme.title + " — " + theme.artist;
+    }
+    if (guestCap) guestCap.textContent = theme.artist + " · " + theme.title + " (" + theme.year + ")";
+
+    document.querySelectorAll("[data-master-id]").forEach((card) => {
+      const id = card.getAttribute("data-master-id");
+      const active = id === theme.id;
+      card.classList.toggle("is-active-theme", active);
+      const badge = card.querySelector("[data-master-active]");
+      if (badge) badge.hidden = !active;
+      const applyBtn = card.querySelector("[data-apply-theme]");
+      if (applyBtn) applyBtn.textContent = active ? "Đang áp dụng ✓" : "Áp dụng giao diện";
+    });
+  }
+
+  function renderMasterpieces() {
+    const grid = get("visitor-masters");
+    const dialog = get("masterpiece-dialog");
+    const details = get("masterpiece-details");
+    if (!grid || !window.ArtThemes) return;
+
+    const masters = window.ArtThemes.CATALOG.filter((t) => t.id !== "atelier-classic");
+    const activeId = window.ArtThemes.getCurrentThemeId();
+
+    grid.innerHTML = masters.map((t) => {
+      const isCurrent = t.id === activeId;
+      const swatches = `<div class="exhibit-swatches" role="img" aria-label="Bảng màu ${escapeHtml(t.title)}">${t.colors.map((c) => `<span style="background-color:${escapeHtml(c)}" title="${escapeHtml(c)}"></span>`).join("")}</div>`;
+      return `<article class="card frame-card master-card${isCurrent ? " is-active-theme" : ""}" data-master-id="${escapeHtml(t.id)}">
+        <figure class="master-frame">
+          <span class="badge badge-moss master-active-tag" data-master-active${isCurrent ? "" : " hidden"}>Đang áp dụng</span>
+          <img src="${escapeHtml(t.image)}" alt="${escapeHtml(t.title)} — ${escapeHtml(t.artist)}" width="1200" height="900" loading="lazy">
+        </figure>
+        <p class="kicker">${escapeHtml(t.movement)} · ${escapeHtml(t.year)}</p>
+        <h3>${escapeHtml(t.title)}</h3>
+        <p class="master-meta">${escapeHtml(t.artist)}</p>
+        ${swatches}
+        <p class="master-note">${escapeHtml(t.studyNote)}</p>
+        <div class="master-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-apply-theme="${escapeHtml(t.id)}">${isCurrent ? "Đang áp dụng ✓" : "Áp dụng giao diện"}</button>
+          <button type="button" class="btn btn-outline btn-sm" data-inspect-master="${escapeHtml(t.id)}">Phân tích tranh</button>
+        </div>
+      </article>`;
+    }).join("");
+
+    grid.addEventListener("click", (event) => {
+      const applyTrigger = event.target.closest("[data-apply-theme]");
+      if (applyTrigger) {
+        const chosen = window.ArtThemes.applyTheme(applyTrigger.getAttribute("data-apply-theme"), true);
+        if (typeof showToast === "function") {
+          showToast("Đã đổi chủ đề: " + chosen.shortLabel, "success");
+        }
+        return;
+      }
+
+      const inspectTrigger = event.target.closest("[data-inspect-master]");
+      if (inspectTrigger && dialog && details) {
+        const t = window.ArtThemes.getTheme(inspectTrigger.getAttribute("data-inspect-master"));
+        const swatches = `<div class="exhibit-swatches" style="max-width:220px;height:18px" role="img" aria-label="Bảng màu ${escapeHtml(t.title)}">${t.colors.map((c) => `<span style="background-color:${escapeHtml(c)}" title="${escapeHtml(c)}"></span>`).join("")}</div>`;
+        details.innerHTML = `<p class="kicker">${escapeHtml(t.movement)} · ${escapeHtml(t.year)}</p>
+          <h2 id="masterpiece-dialog-title">${escapeHtml(t.title)}</h2>
+          <p class="muted">${escapeHtml(t.artist)} — ${escapeHtml(t.mood)}</p>
+          <figure class="master-dialog-art"><img src="${escapeHtml(t.image)}" alt="${escapeHtml(t.title)}"></figure>
+          <div><p class="small-caps" style="margin-bottom:6px">5 sắc tố chủ đạo (${t.colors.join(" · ")})</p>${swatches}</div>
+          <div class="master-dialog-cols">
+            <div class="master-dialog-box"><h4>Phân tích Bố cục &amp; Đường dẫn mắt</h4><p>${escapeHtml(t.compositionNote)}</p></div>
+            <div class="master-dialog-box"><h4>Hòa sắc &amp; Kỹ thuật bút pháp</h4><p>${escapeHtml(t.paletteNote)}</p></div>
+          </div>
+          <div class="editorial-actions"><button type="button" class="btn btn-primary" data-dialog-apply="${escapeHtml(t.id)}">Áp dụng chủ đề tranh này</button></div>`;
+        const applyDialogBtn = details.querySelector("[data-dialog-apply]");
+        if (applyDialogBtn) {
+          applyDialogBtn.addEventListener("click", () => {
+            const chosen = window.ArtThemes.applyTheme(t.id, true);
+            if (typeof showToast === "function") showToast("Đã đổi chủ đề: " + chosen.shortLabel, "success");
+            dialog.close();
+          });
+        }
+        dialog.showModal();
+      }
+    });
+  }
+
   function overview() {
     const genres = get("visitor-genres");
     const preview = get("visitor-preview");
+    renderMasterpieces();
     loadSection(genres, () => apiGet("genres", { status: "active" }), (items) => {
       if (!items.length) return empty(genres, "Các học phần sẽ sớm được cập nhật.");
       genres.innerHTML = items.sort((a, b) => a.thuTu - b.thuTu).map((item, index) => `<article class="card study-card">
@@ -224,6 +328,11 @@
         submit.textContent = "Gửi cảm nhận ↗";
       }
     });
+  }
+
+  if (window.ArtThemes) {
+    syncVisitorTheme(window.ArtThemes.getCurrentTheme());
+    document.addEventListener("artcanvas:themechange", (e) => syncVisitorTheme(e.detail));
   }
 
   const pages = { "visitor-art-overview": overview, "visitor-gallery-preview": gallery, "visitor-art-feedback": guestbook };
