@@ -60,9 +60,10 @@
         const roleInfo = Object.hasOwn(roles, user.role) ? roles[user.role] : null;
         const [statusLabel, statusBadge] = Object.hasOwn(statuses, user.status) ? statuses[user.status] : ["Không rõ", "stone"];
         const time = Date.parse(user.createdAt);
+        const regTag = user.selfRegistered ? ' <span class="badge badge-stone" style="font-size:10px;padding:2px 7px">Tự đăng ký</span>' : "";
         return `<tr>
           <td>${escapeHtml(user.id)}</td>
-          <td><strong>${escapeHtml(user.hoTen)}</strong><br><span class="muted small">${escapeHtml(user.email)}</span></td>
+          <td><strong>${escapeHtml(user.hoTen)}</strong>${regTag}<br><span class="muted small">${escapeHtml(user.email)}</span></td>
           <td><span class="badge badge-${roleInfo?.badge ?? "stone"}">${escapeHtml(roleInfo?.label ?? user.role)}</span></td>
           <td>${escapeHtml(user[roleInfo?.field] || "—")}</td>
           <td><span class="badge badge-${statusBadge}">${statusLabel}</span></td>
@@ -106,6 +107,8 @@
       fields.hoTen.value = user?.hoTen ?? "";
       fields.email.value = user?.email ?? "";
       fields.role.value = user && Object.hasOwn(roles, user.role) ? user.role : "student";
+      fields.password.value = "";
+      get("user-password-label").textContent = user ? "Mật khẩu mới (để trống nếu giữ nguyên)" : "Mật khẩu *";
       updateMeta();
       get("user-modal-title").textContent = user ? "Sửa tài khoản" : "Thêm tài khoản";
       openModal("user-modal");
@@ -155,12 +158,20 @@
       const hoTen = fields.hoTen.value.trim();
       const email = fields.email.value.trim().toLowerCase();
       const role = fields.role.value;
+      const password = fields.password.value;
       if (!hoTen) return invalid("Vui lòng nhập họ tên.", fields.hoTen);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !fields.email.validity.valid) {
         return invalid("Vui lòng nhập email hợp lệ.", fields.email);
       }
       if (!Object.hasOwn(roles, role)) return invalid("Vui lòng chọn vai trò hợp lệ.", fields.role);
+      if (!editing && password.length < 4) {
+        return invalid("Vui lòng nhập mật khẩu (tối thiểu 4 ký tự).", fields.password);
+      }
+      if (editing && password.length > 0 && password.length < 4) {
+        return invalid("Mật khẩu mới cần tối thiểu 4 ký tự.", fields.password);
+      }
       const payload = { hoTen, email, role, [roles[role].field]: fields.meta.value.trim() };
+      if (password.length >= 4) payload.password = password;
       const submit = form.querySelector('[type="submit"]');
       const current = editing;
       saving = true;

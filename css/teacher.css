@@ -98,6 +98,7 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+  object-position: 50% 25%;
   background: var(--cover-bg);
   border-bottom: 1px solid var(--line);
 }

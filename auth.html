@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập &amp; Đăng ký — ArtCanvas</title>
+  <meta name="description" content="Cổng đăng nhập và đăng ký tài khoản Học sinh, Giáo viên trên hệ thống mỹ thuật ArtCanvas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/visitor.css">
+  <style>
+    .auth-shell {
+      max-width: 560px;
+      margin: 8px auto 24px;
+    }
+    .auth-card {
+      padding: clamp(22px, 4vw, 34px);
+    }
+    .auth-alert {
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--amber) 38%, transparent);
+      background: var(--amber-tint);
+      color: var(--ink);
+      font-size: 13.5px;
+    }
+    .auth-alert.is-danger {
+      border-color: color-mix(in srgb, var(--danger) 38%, transparent);
+      background: var(--danger-tint);
+      color: var(--danger);
+    }
+    .auth-role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .auth-role-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 1px solid var(--soft-border);
+      border-radius: 12px;
+      background: var(--paper);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: border-color 0.16s, background 0.16s;
+    }
+    .auth-role-option input {
+      accent-color: var(--vermilion);
+    }
+    .auth-role-option:has(input:checked) {
+      border-color: var(--vermilion);
+      background: var(--vermilion-tint);
+      color: var(--vermilion-dark);
+    }
+    .auth-owner-box {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--paper);
+      border: 1px dashed var(--soft-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body data-role="visitor" data-page="auth">
+  <main id="app-main" class="visitor-editorial">
+    <nav class="editorial-crumb" aria-label="Vị trí trang">
+      <a href="visitor-art-overview.html">Trang Khách</a>
+      <span aria-current="page">Tài khoản</span>
+    </nav>
+
+    <section class="auth-shell" aria-labelledby="auth-heading">
+      <div class="card frame-card auth-card">
+        <p class="kicker">ArtCanvas · Cổng thành viên</p>
+        <h1 id="auth-heading" style="font-size:clamp(26px, 4vw, 34px);margin-bottom:8px">Đăng nhập &amp; Đăng ký</h1>
+        <p class="muted small" style="margin-bottom:18px">
+          Học sinh và Giáo viên tạo tài khoản riêng để sử dụng đúng khu vực học tập và giảng dạy của mình.
+        </p>
+
+        <div id="auth-notice" class="auth-alert" hidden role="status"></div>
+
+        <div class="tabs-bar" role="tablist" style="margin-bottom:20px">
+          <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" id="tab-login-btn" data-auth-tab="login">Đăng nhập</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" id="tab-reg-btn" data-auth-tab="register">Đăng ký Học sinh / Giáo viên</button>
+        </div>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="login-email">Email tài khoản *</label>
+            <input class="form-control" id="login-email" type="email" autocomplete="email" required placeholder="ten.cua.ban@artcanvas.vn">
+          </div>
+          <div class="form-group">
+            <label for="login-password">Mật khẩu *</label>
+            <input class="form-control" id="login-password" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu">
+          </div>
+          <p class="form-error" id="login-error" hidden role="alert" style="margin-bottom:12px"></p>
+          <button class="btn btn-primary btn-block" type="submit" id="btn-login-submit">Đăng nhập →</button>
+        </form>
+
+        <form id="register-form" hidden novalidate>
+          <fieldset style="border:0;padding:0;margin:0">
+            <legend class="small-caps" style="margin-bottom:8px">Bạn đăng ký với vai trò nào? *</legend>
+            <div class="auth-role-switch">
+              <label class="auth-role-option">
+                <input type="radio" name="regRole" value="student" checked>
+                <span>Học sinh</span>
+              </label>
+              <label class="auth-role-option">
+                <input type="radio" name="regRole" value="teacher">
+                <span>Giáo viên</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="form-group">
+            <label for="reg-name">Họ và tên *</label>
+            <input class="form-control" id="reg-name" required maxlength="80" placeholder="VD: Nguyễn Minh Anh">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-email">Email *</label>
+              <input class="form-control" id="reg-email" type="email" required placeholder="minhanh@artcanvas.vn">
+            </div>
+            <div class="form-group">
+              <label for="reg-meta" id="reg-meta-label">Lớp học *</label>
+              <input class="form-control" id="reg-meta" required maxlength="60" placeholder="VD: MT12A">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-password">Mật khẩu *</label>
+              <input class="form-control" id="reg-password" type="password" required minlength="4" placeholder="Ít nhất 4 ký tự">
+            </div>
+            <div class="form-group">
+              <label for="reg-confirm">Nhập lại mật khẩu *</label>
+              <input class="form-control" id="reg-confirm" type="password" required minlength="4" placeholder="Nhập lại mật khẩu">
+            </div>
+          </div>
+
+          <p class="form-error" id="reg-error" hidden role="alert" style="margin-bottom:12px"></p>
+          <button class="btn btn-primary btn-block" type="submit" id="btn-reg-submit">Tạo tài khoản &amp; Vào lớp →</button>
+        </form>
+
+        <div id="owner-host-box" class="auth-owner-box" hidden>
+          <p class="small-caps" style="margin:0;color:var(--vermilion)">Chế độ máy chủ Quản trị (Localhost)</p>
+          <p class="muted small" style="margin:0">
+            Khung này chỉ hiện trên máy tính chạy server của Quản trị viên. Máy của thành viên khác truy cập qua mạng LAN sẽ không thấy mục này.
+          </p>
+          <div class="action-group">
+            <button class="btn btn-indigo btn-sm" type="button" id="btn-owner-admin">Vào Quản trị viên (Admin)</button>
+            <a class="btn btn-outline btn-sm" href="visitor-art-overview.html">Xem trang Khách</a>
+          </div>
+        </div>
+
+        <div id="demo-guest-box" class="auth-owner-box" hidden>
+          <p class="small-caps" style="margin:0;color:var(--indigo)">Chế độ Demo Trực tuyến (GitHub Pages)</p>
+          <p class="muted small" style="margin:0">
+            Dữ liệu được nạp từ <code>db.json</code> và lưu thay đổi tạm trên trình duyệt. Có thể đăng ký mới hoặc vào nhanh bằng tài khoản mẫu (mật khẩu chung: <code>123456</code>):
+          </p>
+          <div class="action-group">
+            <button class="btn btn-primary btn-sm" type="button" data-demo-login="chi.tran@student.artcanvas.vn">Vào thử Học sinh (Trần Mai Chi)</button>
+            <button class="btn btn-indigo btn-sm" type="button" data-demo-login="ha.nguyen@artcanvas.vn">Vào thử Giáo viên (Nguyễn Thu Hà)</button>
+            <button class="btn btn-outline btn-sm" type="button" id="btn-reset-demo-db">Khôi phục dữ liệu mẫu</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

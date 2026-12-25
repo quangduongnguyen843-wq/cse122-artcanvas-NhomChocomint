@@ -139,37 +139,64 @@ function bindModalGlobal() {
   });
 }
 
-/* ---------- Demo Switcher ---------- */
+/* ---------- Bảo vệ phân quyền & Đồng bộ phiên ---------- */
 
-function switcherHtml(currentRole, compact) {
-  const options = ["visitor", "student", "teacher", "admin"]
-    .map((role) => {
-      const selected = role === currentRole ? " selected" : "";
-      return `<option value="${role}"${selected}>${ROLE_NAV[role].label}</option>`;
-    })
-    .join("");
-  return `
-    <div class="demo-switcher${compact ? " demo-switcher-compact" : ""}">
-      <label for="demo-role-${compact ? "top" : "side"}">Chuyển nhanh vai trò</label>
-      <select id="demo-role-${compact ? "top" : "side"}" data-demo-switcher title="Demo: đổi vai trò để test luồng">
-        ${options}
-      </select>
-    </div>`;
+function enforceRoleAccess(role, page, user) {
+  const onOwnerHost = typeof isOwnerMachine === "function" ? isOwnerMachine() : true;
+  if (role === "visitor" || page === "auth") return true;
+
+  let denyUrl = "";
+  if (role === "admin" && !onOwnerHost) {
+    denyUrl = "auth.html?reason=admin_only";
+  } else if (!user || !user.role) {
+    denyUrl = "auth.html?reason=auth";
+  } else if (user.role !== role) {
+    if (user.role === "admin" && !onOwnerHost) {
+      logout();
+      denyUrl = "auth.html?reason=admin_only";
+    } else {
+      const targetHome = (ROLE_NAV[user.role] && ROLE_NAV[user.role].home) || "auth.html";
+      denyUrl = targetHome + "?reason=role";
+    }
+  }
+
+  if (denyUrl) {
+    window.__ARTCANVAS_ACCESS_DENIED = true;
+    const mainEl = document.getElementById("app-main");
+    if (mainEl) mainEl.hidden = true;
+    window.location.replace(denyUrl);
+    setTimeout(() => {
+      if (mainEl) {
+        mainEl.hidden = false;
+        mainEl.className = "visitor-main";
+        mainEl.innerHTML = `<div class="card frame-card" style="max-width:520px;margin:40px auto;text-align:center">
+          <p class="kicker">ArtCanvas · Phân quyền</p>
+          <h2 style="margin-bottom:10px">Khu vực không thuộc quyền truy cập</h2>
+          <p class="muted" style="margin-bottom:18px">Vui lòng chuyển về đúng giao diện tài khoản của bạn hoặc đăng nhập lại.</p>
+          <a class="btn btn-primary" href="${denyUrl}">Tiếp tục →</a>
+        </div>`;
+      }
+    }, 150);
+    return false;
+  }
+
+  return true;
 }
 
-function bindDemoSwitcher() {
-  document.querySelectorAll("[data-demo-switcher]").forEach((select) => {
-    select.addEventListener("change", () => {
-      const role = select.value;
-      if (role === "visitor") {
+function verifyLiveSession(user, role) {
+  if (!user || user.id == null || role === "visitor") return;
+  apiGet("users/" + encodeURIComponent(user.id))
+    .then((fresh) => {
+      if (!fresh || fresh.status !== "active" || fresh.role !== user.role) {
         logout();
-        window.location.href = ROLE_NAV.visitor.home;
+        window.location.replace("auth.html?reason=locked");
         return;
       }
-      setCurrentUser(DEMO_USERS[role]);
-      window.location.href = ROLE_NAV[role].home;
+      setCurrentUser(fresh);
+    })
+    .catch(() => {
+      /* Giữ phiên hiện tại nếu mạng chập chờn */
     });
-  });
 }
 
 /* ---------- Render khung theo vai trò ---------- */
@@ -206,17 +233,40 @@ function renderVisitorLayout(cfg, page, user) {
   main.classList.add("visitor-main");
 
   const themePickerHtml = window.ArtThemes ? window.ArtThemes.pillButtonHtml(true) : "";
+  const onOwnerHost = typeof isOwnerMachine === "function" ? isOwnerMachine() : true;
+  const canUseSession = user && (user.role !== "admin" || onOwnerHost);
+
+  let authControlsHtml = "";
+  if (canUseSession && ROLE_NAV[user.role]) {
+    const roleCfg = ROLE_NAV[user.role];
+    authControlsHtml = `
+      <a class="btn btn-primary btn-sm" href="${roleCfg.home}">Vào ${escapeHtml(roleCfg.label)} →</a>
+      ${userChipHtml(user, roleCfg.label)}
+      <button class="btn btn-outline btn-sm" type="button" data-visitor-logout style="color:var(--chrome-ink);border-color:var(--chrome-border)">Thoát</button>`;
+  } else {
+    authControlsHtml = `
+      <a class="btn btn-primary btn-sm" href="auth.html">Đăng nhập / Đăng ký</a>
+      ${onOwnerHost ? `<a class="btn btn-outline btn-sm" href="auth.html" style="color:var(--chrome-accent);border-color:var(--chrome-border)" title="Chỉ hiện trên máy chủ Admin">Quản trị</a>` : ""}`;
+  }
 
   const topbar = el(`
     <header class="visitor-topbar">
       ${brandHtml(cfg.home)}
       <div class="topbar-actions">
         ${themePickerHtml}
-        ${switcherHtml("visitor", true)}
-        ${userChipHtml(user && user.role === "visitor" ? user : null, "Khách tham quan")}
+        ${authControlsHtml}
       </div>
     </header>`);
   main.before(topbar);
+
+  const logoutBtn = topbar.querySelector("[data-visitor-logout]");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", () => {
+      logout();
+      showToast("Đã đăng xuất.", "info");
+      setTimeout(() => window.location.reload(), 250);
+    });
+  }
 
   const footerLinks = cfg.items
     .map((item) => {
@@ -225,9 +275,11 @@ function renderVisitorLayout(cfg, page, user) {
     })
     .join("");
 
-  const roleLinks = ["student", "teacher", "admin"]
-    .map((role) => `<li><a href="${ROLE_NAV[role].home}">Khu ${ROLE_NAV[role].label}</a></li>`)
-    .join("");
+  const roleLinks = [
+    '<li><a href="auth.html">Đăng nhập Học sinh / Giáo viên</a></li>',
+    '<li><a href="auth.html?tab=register">Đăng ký tài khoản mới</a></li>',
+    onOwnerHost ? '<li><a href="admin-dashboard.html">Cổng Quản trị viên (Máy chủ)</a></li>' : ""
+  ].join("");
 
   const footer = el(`
     <footer class="visitor-footer">
@@ -244,13 +296,13 @@ function renderVisitorLayout(cfg, page, user) {
           <ul class="footer-nav">${footerLinks}</ul>
         </nav>
         <nav class="footer-col" aria-label="Khu vực thành viên">
-          <h4>Khu vực thành viên</h4>
+          <h4>Tài khoản &amp; Lớp học</h4>
           <ul class="footer-nav">${roleLinks}</ul>
         </nav>
       </div>
       <div class="footer-note">
         <span>© 2026 ArtCanvas — Nhóm đồ án CSE122.</span>
-        <span>Ấn phẩm giấy ngà · Đỏ son · Xanh chàm · Xanh rêu</span>
+        <span>Không gian Danh họa Kinh điển · Học sinh &amp; Giáo viên tự đăng ký</span>
       </div>
     </footer>`);
   main.after(footer);
@@ -280,7 +332,11 @@ function renderAppLayout(cfg, role, page, user) {
   const userName = shownUser ? shownUser.hoTen : "Chưa đăng nhập";
   const userMeta = shownUser
     ? (shownUser.lop || shownUser.chuyenMon || shownUser.chucVu || cfg.label)
-    : "Chọn vai trò demo bên dưới";
+    : cfg.label;
+
+  const extraShortcut = role === "admin"
+    ? '<a class="btn btn-outline btn-sm" href="visitor-art-overview.html" style="color:var(--chrome-accent);border-color:var(--chrome-border);width:100%">Xem trang Khách ↗</a>'
+    : '<a class="btn btn-ghost btn-sm" href="visitor-gallery-preview.html" style="color:var(--chrome-muted);border-color:var(--chrome-border);width:100%">Xem Triển lãm mở ↗</a>';
 
   const sidebar = el(`
     <aside class="sidebar" id="app-sidebar" aria-label="Điều hướng chính">
@@ -291,7 +347,7 @@ function renderAppLayout(cfg, role, page, user) {
       <nav class="sidebar-nav">${navLinks}</nav>
       <div class="sidebar-foot">
         ${window.ArtThemes ? window.ArtThemes.pillButtonHtml(false) : ""}
-        ${switcherHtml(role, false)}
+        ${extraShortcut}
         <div class="sidebar-user">
           <span class="user-avatar">${escapeHtml(initialsOf(shownUser ? shownUser.hoTen : "?"))}</span>
           <div class="sidebar-user-meta">
@@ -333,8 +389,8 @@ function renderAppLayout(cfg, role, page, user) {
 
   sidebar.querySelector("[data-logout]").addEventListener("click", () => {
     logout();
-    showToast("Đã đăng khỏi phiên demo.", "info");
-    setTimeout(() => (window.location.href = ROLE_NAV.visitor.home), 400);
+    showToast("Đã đăng xuất.", "info");
+    setTimeout(() => (window.location.href = "auth.html"), 300);
   });
 }
 
@@ -374,7 +430,10 @@ function bootApiStatus() {
         show("empty");
       } else {
         if (panes.ok) {
-          panes.ok.textContent = `Đã kết nối JSON Server · bảng "${resource}" trả về ${count} bản ghi.`;
+          const isDemo = typeof isStaticDemoHost === "function" && isStaticDemoHost();
+          panes.ok.textContent = isDemo
+            ? `Đã nạp dữ liệu Demo (${count} bản ghi từ bảng "${resource}" · lưu tạm trên trình duyệt).`
+            : `Đã kết nối JSON Server · bảng "${resource}" trả về ${count} bản ghi.`;
         }
         show("ok");
       }
@@ -390,19 +449,26 @@ function bootApiStatus() {
 
 /* ---------- Khởi động ---------- */
 
+const BOOT_ROLE = (document.body && document.body.dataset.role) || "visitor";
+const BOOT_PAGE = (document.body && document.body.dataset.page) || "";
+const BOOT_ALLOWED = enforceRoleAccess(BOOT_ROLE, BOOT_PAGE, getCurrentUser());
+
 document.addEventListener("DOMContentLoaded", () => {
+  if (!BOOT_ALLOWED) return;
   const role = document.body.dataset.role || "visitor";
   const page = document.body.dataset.page || "";
   const cfg = ROLE_NAV[role] || ROLE_NAV.visitor;
   const user = getCurrentUser();
 
+  if (!enforceRoleAccess(role, page, user)) return;
+
   if (role === "visitor") {
     renderVisitorLayout(cfg, page, user);
   } else {
     renderAppLayout(cfg, role, page, user);
+    verifyLiveSession(user, role);
   }
 
-  bindDemoSwitcher();
   bindModalGlobal();
   bootApiStatus();
 });

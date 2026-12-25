@@ -1,9 +1,8 @@
 /* ============================================================
    ArtCanvas — js/themes.js
    Bộ sưu tập Chủ đề Danh họa Kinh điển:
-   Van Gogh (Đêm đầy sao, Hoa hướng dương), Claude Monet
-   (Ấn tượng Bình minh, Ao hoa súng), Hokusai, Vermeer, Klimt
-   và Bản Tạp chí Giấy dó gốc.
+   Tô Ngọc Vân, Đỗ Đức Thuận, Tranh dân gian Đông Hồ, Van Gogh,
+   Claude Monet, Hokusai, Vermeer, Klimt và Bản Tạp chí Giấy dó gốc.
    Lưu lựa chọn vào localStorage ("artcanvas_theme") để đồng bộ
    trên toàn bộ các trang Khách / Học sinh / Quản trị viên.
    ============================================================ */
@@ -17,6 +16,8 @@
   var CATALOG = [
     {
       id: "van-gogh-starry-night",
+      origin: "intl",
+      originLabel: "Thế giới",
       shortLabel: "Van Gogh · Đêm đầy sao",
       artist: "Vincent van Gogh",
       title: "Đêm đầy sao (The Starry Night)",
@@ -30,7 +31,77 @@
       paletteNote: "Tương phản nóng – lạnh mạnh mẽ giữa lam ultramarine sâu thẳm và vàng crôm ấm sáng, kết hợp nét cọ impasto dày tạo cảm giác ánh sao đang rung động."
     },
     {
+      id: "vn-to-ngoc-van-hoa-hue",
+      origin: "vn",
+      originLabel: "Việt Nam",
+      shortLabel: "Tô Ngọc Vân · Thiếu nữ bên hoa huệ",
+      artist: "Tô Ngọc Vân",
+      title: "Thiếu nữ bên hoa huệ",
+      year: "1943",
+      movement: "Mỹ thuật Đông Dương · Bảo vật Quốc gia",
+      mood: "Áo dài trắng ngà, lục ngọc & gốm lam cổ",
+      image: "assets/themes/vn-to-ngoc-van-hoa-hue.jpg",
+      focalPoint: "50% 20%",
+      colors: ["#203133", "#224B7A", "#3B664C", "#C89B6E", "#FAF7EE"],
+      studyNote: "Kiệt tác sơn dầu kinh điển của hội họa Việt Nam hiện đại: vẻ đẹp dịu dàng của tà áo dài trắng ôm đường cong thanh thoát bên bình hoa huệ tây.",
+      compositionNote: "Đường cong khép kín từ mái tóc, bàn tay nghiêng đầu xuống nếp áo dài và bình gốm lam tạo nhịp điệu êm ái, dẫn ánh nhìn dừng lại nơi chùm hoa huệ trắng.",
+      paletteNote: "Chuyển độ trắng ngà – xám xanh tinh tế trên áo dài lụa kết hợp sắc lam men gốm Bát Tràng và mảng xanh lục dịu của lá huệ."
+    },
+    {
+      id: "vn-to-ngoc-van-hai-thieu-nu",
+      origin: "vn",
+      originLabel: "Việt Nam",
+      shortLabel: "Tô Ngọc Vân · Hai thiếu nữ và em bé",
+      artist: "Tô Ngọc Vân",
+      title: "Hai thiếu nữ và em bé",
+      year: "1944",
+      movement: "Mỹ thuật Đông Dương · Bảo vật Quốc gia",
+      mood: "Vàng hổ phách lụa, đỏ son & rèm trúc phù dung",
+      image: "assets/themes/vn-to-ngoc-van-hai-thieu-nu.jpg",
+      focalPoint: "50% 18%",
+      colors: ["#3E2A17", "#C68B2C", "#B2432D", "#2E5B44", "#F6EAD1"],
+      studyNote: "Cảnh sinh hoạt hiền hòa dưới hiên nhà Việt: sự đối thoại giữa ánh nắng xuyên qua nhành phù dung và nhịp điệu ba nhân vật trên phản gỗ.",
+      compositionNote: "Tam giác bố cục ba người (chị áo vàng – cô gái áo trắng – em bé áo đỏ góc dưới phải) tạo thế cân bằng động tự nhiên, mở chiều sâu ra giàn phù dung ngoài hiên.",
+      paletteNote: "Hòa sắc ấm nồng giữa vàng nghệ áo dài, gỗ mật ong và chấm son đỏ áo em bé, được làm dịu bởi màu lá lục thẫm và hoa phù dung hồng phấn."
+    },
+    {
+      id: "vn-do-duc-thuan-song-hong",
+      origin: "vn",
+      originLabel: "Việt Nam",
+      shortLabel: "Đỗ Đức Thuận · Thuyền bến Sông Hồng",
+      artist: "Đỗ Đức Thuận",
+      title: "Thuyền trên bến Sông Hồng",
+      year: "Khoảng 1935",
+      movement: "Mỹ thuật Đông Dương · Đời sống Bắc Bộ",
+      mood: "Phù sa nâu ấm, lụa cổ & cột buồm đứng",
+      image: "assets/themes/vn-do-duc-thuan-song-hong.jpg",
+      focalPoint: "50% 34%",
+      colors: ["#2C2016", "#A34D22", "#C79E59", "#4B632E", "#F5EBD6"],
+      studyNote: "Bức họa ghi lại nhịp sống tấp nập nơi bến sông Hồng xưa với rừng cột buồm vươn thẳng và đoàn người gánh hàng men theo triền đê.",
+      compositionNote: "Hệ thống cột buồm thẳng đứng ở hai phần ba trên kết hợp đường chéo cầu gỗ và dải người gánh nước tiền cảnh tạo trục dọc – ngang cực kỳ chặt chẽ.",
+      paletteNote: "Gam nâu đất phù sa, vàng rơm và mực đen sắc sảo tái hiện chất liệu bột màu trên nền giấy xưa đầy hoài niệm."
+    },
+    {
+      id: "vn-dong-ho-dam-cuoi-chuot",
+      origin: "vn",
+      originLabel: "Việt Nam",
+      shortLabel: "Đông Hồ · Đám cưới chuột",
+      artist: "Tranh dân gian Đông Hồ",
+      title: "Đám cưới chuột (Nghênh hôn)",
+      year: "Truyền thống Bắc Ninh",
+      movement: "Khắc gỗ dân gian · Giấy điệp",
+      mood: "Giấy điệp lấp lánh, son đỏ, chàm & vàng hoa hòe",
+      image: "assets/themes/vn-dong-ho-dam-cuoi-chuot.jpg",
+      focalPoint: "50% 48%",
+      colors: ["#211C18", "#AA3024", "#D9A128", "#2B5942", "#F7F0DE"],
+      studyNote: "Bức tranh châm biếm hóm hỉnh nổi tiếng bậc nhất dòng tranh Đông Hồ — kể chuyện bằng hai tầng hàng lối đối xứng theo lối ước lệ dân gian.",
+      compositionNote: "Hai dải băng ngang trên – dưới ngăn cách bằng đường nét lượn sóng: hàng trên là đoàn chuột dâng chim cá cho mèo béo, hàng dưới rộn ràng kiệu hoa rước dâu.",
+      paletteNote: "Bốn sắc màu thiên nhiên thuần Việt: trắng điệp vỏ sò, vàng hoa hòe, đỏ son sỏi và đen than lá tre với đường viền khắc gỗ dứt khoát."
+    },
+    {
       id: "van-gogh-sunflowers",
+      origin: "intl",
+      originLabel: "Thế giới",
       shortLabel: "Van Gogh · Hoa hướng dương",
       artist: "Vincent van Gogh",
       title: "Hoa hướng dương (Sunflowers)",
@@ -45,6 +116,8 @@
     },
     {
       id: "monet-sunrise",
+      origin: "intl",
+      originLabel: "Thế giới",
       shortLabel: "Monet · Ấn tượng Bình minh",
       artist: "Claude Monet",
       title: "Ấn tượng, Mặt trời mọc (Impression, Sunrise)",
@@ -59,6 +132,8 @@
     },
     {
       id: "monet-water-lilies",
+      origin: "intl",
+      originLabel: "Thế giới",
       shortLabel: "Monet · Ao hoa súng",
       artist: "Claude Monet",
       title: "Ao hoa súng (Nymphéas)",
@@ -73,6 +148,8 @@
     },
     {
       id: "hokusai-great-wave",
+      origin: "intl",
+      originLabel: "Thế giới",
       shortLabel: "Hokusai · Sóng lừng Kanagawa",
       artist: "Katsushika Hokusai",
       title: "Sóng lừng ngoài khơi Kanagawa",
@@ -87,6 +164,9 @@
     },
     {
       id: "vermeer-pearl-earring",
+      origin: "intl",
+      originLabel: "Thế giới",
+      focalPoint: "50% 22%",
       shortLabel: "Vermeer · Thiếu nữ Ngọc trai",
       artist: "Johannes Vermeer",
       title: "Thiếu nữ đeo khuyên tai ngọc trai",
@@ -101,6 +181,9 @@
     },
     {
       id: "klimt-the-kiss",
+      origin: "intl",
+      originLabel: "Thế giới",
+      focalPoint: "50% 20%",
       shortLabel: "Klimt · Nụ hôn dát vàng",
       artist: "Gustav Klimt",
       title: "Nụ hôn (The Kiss)",
@@ -115,6 +198,8 @@
     },
     {
       id: "atelier-classic",
+      origin: "studio",
+      originLabel: "Bản gốc",
       shortLabel: "Tạp chí Giấy dó (Gốc)",
       artist: "ArtCanvas Studio",
       title: "Nhật ký Giấy dó & Đỏ son",
@@ -171,6 +256,12 @@
     return getTheme(getCurrentThemeId());
   }
 
+  function renderRibbonDotsHtml(colors) {
+    return colors.map(function (c) {
+      return '<button type="button" class="theme-dot" data-copy-hex="' + esc(c) + '" style="background:' + esc(c) + '" title="Sao chép mã màu ' + esc(c) + '" aria-label="Sao chép mã màu ' + esc(c) + '"></button>';
+    }).join("");
+  }
+
   function syncThemeWidgets(theme) {
     document.querySelectorAll("[data-theme-pill]").forEach(function (btn) {
       var img = btn.querySelector("[data-theme-pill-img]");
@@ -197,9 +288,7 @@
       if (rTitle) rTitle.textContent = theme.title;
       if (rMeta) rMeta.textContent = theme.artist + " (" + theme.year + ") · " + theme.movement;
       if (rDots) {
-        rDots.innerHTML = theme.colors.map(function (c) {
-          return '<span class="theme-dot" style="background:' + esc(c) + '" title="' + esc(c) + '"></span>';
-        }).join("");
+        rDots.innerHTML = renderRibbonDotsHtml(theme.colors);
       }
     }
 
@@ -236,14 +325,20 @@
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-labelledby", "art-theme-modal-title");
 
+    var vnCount = CATALOG.filter(function (t) { return t.origin === "vn"; }).length;
+    var intlCount = CATALOG.filter(function (t) { return t.origin === "intl"; }).length;
+
     var cardsHtml = CATALOG.map(function (t) {
       var dots = t.colors.map(function (c) {
         return '<span class="theme-dot" style="background:' + esc(c) + '" title="' + esc(c) + '"></span>';
       }).join("");
+      var originCls = t.origin === "vn" ? "badge-vermilion" : (t.origin === "studio" ? "badge-indigo" : "badge-stone");
+      var focal = t.focalPoint ? ' style="object-position:' + esc(t.focalPoint) + '"' : "";
       return (
-        '<button type="button" class="theme-choice-card" data-theme-choice="' + esc(t.id) + '" aria-pressed="false">' +
+        '<button type="button" class="theme-choice-card" data-theme-choice="' + esc(t.id) + '" data-theme-origin="' + esc(t.origin || "intl") + '" aria-pressed="false">' +
           '<div class="theme-choice-thumb">' +
-            '<img src="' + esc(t.image) + '" alt="' + esc(t.title) + '" loading="lazy">' +
+            '<img src="' + esc(t.image) + '" alt="' + esc(t.title) + '"' + focal + ' loading="lazy">' +
+            '<span class="badge ' + originCls + ' theme-choice-origin">' + esc(t.originLabel || "Thế giới") + '</span>' +
             '<span class="badge badge-moss theme-choice-active" data-theme-active-badge hidden>Đang áp dụng</span>' +
           '</div>' +
           '<div class="theme-choice-body">' +
@@ -261,17 +356,33 @@
         '<div class="modal-head">' +
           '<div>' +
             '<p class="kicker" style="margin-bottom:4px">Không gian Danh họa</p>' +
-            '<h2 id="art-theme-modal-title" style="margin:0;font-size:24px">Chọn chủ đề tranh nổi tiếng</h2>' +
+            '<h2 id="art-theme-modal-title" style="margin:0;font-size:24px">Chọn chủ đề tranh Việt Nam &amp; Thế giới</h2>' +
           "</div>" +
           '<button class="modal-close" type="button" data-modal-close aria-label="Đóng bảng chọn chủ đề">×</button>' +
         "</div>" +
         '<div class="modal-body">' +
-          '<p class="muted" style="margin-top:0">Chọn một kiệt tác hội họa để đổi toàn bộ sắc nền, bảng màu điều hướng và không khí triển lãm trên mọi trang ArtCanvas.</p>' +
+          '<p class="muted" style="margin-top:0">Chọn một kiệt tác Việt Nam hoặc danh họa thế giới để đổi toàn bộ sắc nền, bảng màu điều hướng và không khí triển lãm trên mọi trang ArtCanvas.</p>' +
+          '<div class="theme-filter-bar" role="group" aria-label="Lọc chủ đề tranh theo khu vực">' +
+            '<button type="button" class="theme-filter-pill is-active" data-modal-origin="all">Tất cả <span class="theme-filter-count">' + CATALOG.length + "</span></button>" +
+            '<button type="button" class="theme-filter-pill" data-modal-origin="vn">Việt Nam <span class="theme-filter-count">' + vnCount + "</span></button>" +
+            '<button type="button" class="theme-filter-pill" data-modal-origin="intl">Thế giới <span class="theme-filter-count">' + intlCount + "</span></button>" +
+          "</div>" +
           '<div class="theme-modal-grid">' + cardsHtml + "</div>" +
         "</div>" +
       "</div>";
 
     overlay.addEventListener("click", function (event) {
+      var filterBtn = event.target.closest("[data-modal-origin]");
+      if (filterBtn) {
+        var filterOrigin = filterBtn.getAttribute("data-modal-origin");
+        overlay.querySelectorAll("[data-modal-origin]").forEach(function (b) {
+          b.classList.toggle("is-active", b === filterBtn);
+        });
+        overlay.querySelectorAll("[data-theme-origin]").forEach(function (card) {
+          card.hidden = filterOrigin !== "all" && card.getAttribute("data-theme-origin") !== filterOrigin;
+        });
+        return;
+      }
       var btn = event.target.closest("[data-theme-choice]");
       if (!btn) return;
       var chosen = applyTheme(btn.getAttribute("data-theme-choice"), true);
@@ -323,9 +434,7 @@
     pageHead.classList.add("has-theme-ribbon");
 
     var t = getCurrentTheme();
-    var dots = t.colors.map(function (c) {
-      return '<span class="theme-dot" style="background:' + esc(c) + '" title="' + esc(c) + '"></span>';
-    }).join("");
+    var dots = renderRibbonDotsHtml(t.colors);
 
     var ribbon = document.createElement("aside");
     ribbon.id = "theme-atelier-ribbon";
@@ -343,8 +452,121 @@
     pageHead.appendChild(ribbon);
   }
 
+  function mountAmbientFx() {
+    if (document.getElementById("theme-ambient-fx")) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var layer = document.createElement("div");
+    layer.id = "theme-ambient-fx";
+    layer.setAttribute("aria-hidden", "true");
+    var html = "";
+    for (var i = 0; i < 14; i += 1) {
+      var left = ((i * 7.3 + 4) % 94).toFixed(1);
+      var size = (4 + (i % 4) * 2.5).toFixed(1);
+      var dur = (13 + (i % 5) * 3.5).toFixed(1);
+      var delay = (-1 * (i * 1.9)).toFixed(1);
+      var drift = ((i % 2 === 0 ? 1 : -1) * (14 + (i % 3) * 10)).toFixed(0);
+      html += '<span class="theme-mote" style="left:' + left + '%;width:' + size + 'px;height:' + size + 'px;animation-duration:' + dur + 's;animation-delay:' + delay + 's;--mote-drift:' + drift + 'px"></span>';
+    }
+    layer.innerHTML = html;
+    document.body.prepend(layer);
+  }
+
+  function bindMotionInteractions() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var rafPending = false;
+    var lastX = 0.5;
+    var lastY = 0.35;
+    var rootStyle = document.documentElement.style;
+
+    window.addEventListener("pointermove", function (e) {
+      lastX = Math.max(0, Math.min(1, e.clientX / (window.innerWidth || 1)));
+      lastY = Math.max(0, Math.min(1, e.clientY / (window.innerHeight || 1)));
+
+      var card = e.target && e.target.closest
+        ? e.target.closest(".card, .sv-kpi, .sv-lesson-card, .sv-assignment-card, .theme-choice-card, .theme-atelier-ribbon, .sv-palette-card, .tv-bank-card, .tv-ref-card, .tv-portfolio-card")
+        : null;
+      if (card) {
+        var r = card.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          card.style.setProperty("--card-mx", (((e.clientX - r.left) / r.width) * 100).toFixed(1) + "%");
+          card.style.setProperty("--card-my", (((e.clientY - r.top) / r.height) * 100).toFixed(1) + "%");
+        }
+      }
+
+      var cover = e.target && e.target.closest ? e.target.closest(".cover-art") : null;
+      if (cover) {
+        var cr = cover.getBoundingClientRect();
+        if (cr.width > 0 && cr.height > 0) {
+          var nx = ((e.clientX - cr.left) / cr.width) - 0.5;
+          var ny = ((e.clientY - cr.top) / cr.height) - 0.5;
+          cover.style.setProperty("--tilt-y", (nx * 5.5).toFixed(2) + "deg");
+          cover.style.setProperty("--tilt-x", (-ny * 5.5).toFixed(2) + "deg");
+          cover.style.setProperty("--sheen-x", (((e.clientX - cr.left) / cr.width) * 100).toFixed(1) + "%");
+        }
+      }
+
+      if (!rafPending) {
+        rafPending = true;
+        window.requestAnimationFrame(function () {
+          rafPending = false;
+          rootStyle.setProperty("--cursor-x", (lastX * 100).toFixed(1) + "%");
+          rootStyle.setProperty("--cursor-y", (lastY * 100).toFixed(1) + "%");
+          rootStyle.setProperty("--bg-px", ((lastX - 0.5) * -18).toFixed(1) + "px");
+          rootStyle.setProperty("--bg-py", ((lastY - 0.5) * -14).toFixed(1) + "px");
+        });
+      }
+    }, { passive: true });
+
+    document.addEventListener("pointerout", function (e) {
+      var cover = e.target && e.target.closest ? e.target.closest(".cover-art") : null;
+      if (cover && (!e.relatedTarget || !cover.contains(e.relatedTarget))) {
+        cover.style.setProperty("--tilt-x", "0deg");
+        cover.style.setProperty("--tilt-y", "0deg");
+      }
+    });
+  }
+
+  function copyHexFallback(hex, notify) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = hex;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (_) {
+      /* ignore */
+    }
+    notify();
+  }
+
   function bindGlobalTriggers() {
     document.addEventListener("click", function (event) {
+      var hexBtn = event.target.closest("[data-copy-hex]");
+      if (hexBtn) {
+        event.stopPropagation();
+        var hex = hexBtn.getAttribute("data-copy-hex");
+        if (hex) {
+          var notify = function () {
+            if (typeof window.showToast === "function") {
+              window.showToast("Đã sao chép mã màu " + hex, "success");
+            }
+          };
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(hex).then(notify).catch(function () {
+              copyHexFallback(hex, notify);
+            });
+          } else {
+            copyHexFallback(hex, notify);
+          }
+        }
+        return;
+      }
       if (event.target.closest("[data-theme-pill]") || event.target.closest("[data-open-theme-picker]")) {
         openThemePicker();
       }
@@ -360,10 +582,12 @@
   applyTheme(safeGetStored() || DEFAULT_THEME_ID, false);
 
   document.addEventListener("DOMContentLoaded", function () {
+    mountAmbientFx();
     ensureThemeModal();
     renderAtelierRibbon();
     syncThemeWidgets(getCurrentTheme());
     bindGlobalTriggers();
+    bindMotionInteractions();
   });
 
   window.ArtThemes = {

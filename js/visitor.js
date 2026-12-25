@@ -72,15 +72,19 @@
     if (coverImg) {
       coverImg.src = theme.image;
       coverImg.alt = theme.title + " — " + theme.artist;
+      coverImg.style.objectPosition = theme.focalPoint || "50% 50%";
     }
     if (coverCaption) coverCaption.textContent = theme.artist + " · " + theme.title + " (" + theme.year + ")";
     if (coverEra) coverEra.textContent = theme.movement;
 
     const mastheadImg = get("gallery-masthead-img");
+    const mastheadCap = get("gallery-masthead-caption");
     if (mastheadImg) {
       mastheadImg.src = theme.image;
       mastheadImg.alt = theme.title + " — " + theme.artist;
+      mastheadImg.style.objectPosition = theme.focalPoint || "50% 50%";
     }
+    if (mastheadCap) mastheadCap.textContent = theme.artist + " · " + theme.title + " (" + theme.year + ")";
 
     const guestImg = get("guestbook-master-img");
     const guestCap = get("guestbook-master-caption");
@@ -103,20 +107,46 @@
 
   function renderMasterpieces() {
     const grid = get("visitor-masters");
+    const filterBar = get("visitor-masters-filter");
     const dialog = get("masterpiece-dialog");
     const details = get("masterpiece-details");
     if (!grid || !window.ArtThemes) return;
 
     const masters = window.ArtThemes.CATALOG.filter((t) => t.id !== "atelier-classic");
+    const vnCount = masters.filter((t) => t.origin === "vn").length;
+    const intlCount = masters.filter((t) => t.origin !== "vn").length;
     const activeId = window.ArtThemes.getCurrentThemeId();
+
+    if (filterBar) {
+      filterBar.innerHTML =
+        `<button type="button" class="theme-filter-pill is-active" data-master-filter="all">Tất cả <span class="theme-filter-count">${masters.length}</span></button>` +
+        `<button type="button" class="theme-filter-pill" data-master-filter="vn">Mỹ thuật Việt Nam <span class="theme-filter-count">${vnCount}</span></button>` +
+        `<button type="button" class="theme-filter-pill" data-master-filter="intl">Danh họa Thế giới <span class="theme-filter-count">${intlCount}</span></button>`;
+
+      filterBar.addEventListener("click", (event) => {
+        const pill = event.target.closest("[data-master-filter]");
+        if (!pill) return;
+        const origin = pill.getAttribute("data-master-filter");
+        filterBar.querySelectorAll("[data-master-filter]").forEach((b) => {
+          b.classList.toggle("is-active", b === pill);
+        });
+        grid.querySelectorAll("[data-master-id]").forEach((card) => {
+          card.hidden = origin !== "all" && card.getAttribute("data-master-origin") !== origin;
+        });
+      });
+    }
 
     grid.innerHTML = masters.map((t) => {
       const isCurrent = t.id === activeId;
+      const originKey = t.origin || "intl";
+      const originCls = originKey === "vn" ? "badge-vermilion" : "badge-stone";
+      const focalStyle = t.focalPoint ? ` style="object-position:${escapeHtml(t.focalPoint)}"` : "";
       const swatches = `<div class="exhibit-swatches" role="img" aria-label="Bảng màu ${escapeHtml(t.title)}">${t.colors.map((c) => `<span style="background-color:${escapeHtml(c)}" title="${escapeHtml(c)}"></span>`).join("")}</div>`;
-      return `<article class="card frame-card master-card${isCurrent ? " is-active-theme" : ""}" data-master-id="${escapeHtml(t.id)}">
+      return `<article class="card frame-card master-card${isCurrent ? " is-active-theme" : ""}" data-master-id="${escapeHtml(t.id)}" data-master-origin="${escapeHtml(originKey)}">
         <figure class="master-frame">
           <span class="badge badge-moss master-active-tag" data-master-active${isCurrent ? "" : " hidden"}>Đang áp dụng</span>
-          <img src="${escapeHtml(t.image)}" alt="${escapeHtml(t.title)} — ${escapeHtml(t.artist)}" width="1200" height="900" loading="lazy">
+          <span class="badge ${originCls} master-origin-tag">${escapeHtml(t.originLabel || "Thế giới")}</span>
+          <img src="${escapeHtml(t.image)}" alt="${escapeHtml(t.title)} — ${escapeHtml(t.artist)}" width="1200" height="900"${focalStyle} loading="lazy">
         </figure>
         <p class="kicker">${escapeHtml(t.movement)} · ${escapeHtml(t.year)}</p>
         <h3>${escapeHtml(t.title)}</h3>
