@@ -39,6 +39,7 @@
   var selectedPaletteId = null;
   var currentArtworkId = null;
   var perspStep = -1;
+  var strokePoints = [];
 
   var recentColors = ["#1C1917", "#1E3A5F", "#C2410C", "#3F6212", "#F2C14E", "#E8B4B8"];
 
@@ -71,6 +72,7 @@
     initFullscreen();
     renderRecentColors();
     updateBrushSample();
+    updateCanvasCursor();
     loadServerData();
 
     var params = new URLSearchParams(window.location.search);
@@ -122,7 +124,35 @@
     });
     var statusTool = document.getElementById("status-tool");
     if (statusTool) statusTool.textContent = TOOL_LABELS[tool];
-    canvas.style.cursor = tool === "eyedropper" ? "copy" : "crosshair";
+    updateCanvasCursor();
+  }
+
+  /* Con trỏ hình tròn nhỏ (thay dấu + crosshair vướng mắt) */
+  function updateCanvasCursor() {
+    if (!canvas) return;
+    if (currentTool === "eyedropper") {
+      canvas.style.cursor = "copy";
+      return;
+    }
+    var displayScale = 1;
+    var rect = canvas.getBoundingClientRect();
+    if (rect.width > 0 && canvas.width > 0) {
+      displayScale = rect.width / canvas.width;
+    }
+    var d = Math.round(Math.max(8, Math.min(32, brushSize * displayScale)));
+    var pad = 4;
+    var box = d + pad * 2;
+    var c = box / 2;
+    var r = Math.max(3, d / 2);
+    var outerStroke = currentTool === "eraser" ? "rgba(24,24,27,0.75)" : "rgba(24,24,27,0.55)";
+    var fill = currentTool === "eraser" ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.08)";
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + box + '" height="' + box + '" viewBox="0 0 ' + box + ' ' + box + '">' +
+      '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="' + fill + '" stroke="' + outerStroke + '" stroke-width="1.2"/>' +
+      '<circle cx="' + c + '" cy="' + c + '" r="' + Math.max(1, r - 1) + '" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="0.9"/>' +
+      '</svg>';
+    var encoded = "data:image/svg+xml," + encodeURIComponent(svg);
+    canvas.style.cursor = 'url("' + encoded + '") ' + Math.round(c) + " " + Math.round(c) + ", auto";
   }
 
   function applyColor(hex, pushRecent) {
@@ -199,7 +229,12 @@
 
     if (currentTool === "brush" || currentTool === "eraser") {
       applyColor(currentColor, true);
-      drawDot(pos.x, pos.y);
+      strokePoints = [{ x: pos.x, y: pos.y }];
+      if (currentTool === "brush") {
+        renderSmoothStroke(pctx, strokePoints, true);
+      } else {
+        drawDot(pos.x, pos.y);
+      }
     }
   }
 
@@ -210,9 +245,23 @@
     e.preventDefault();
 
     if (currentTool === "brush" || currentTool === "eraser") {
-      drawLine(lastX, lastY, pos.x, pos.y);
-      lastX = pos.x;
-      lastY = pos.y;
+      var events = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [e];
+      if (!events || events.length === 0) events = [e];
+      for (var i = 0; i < events.length; i++) {
+        var pt = getCanvasPos(events[i]);
+        var prev = strokePoints[strokePoints.length - 1];
+        if (!prev || Math.hypot(pt.x - prev.x, pt.y - prev.y) >= 1.2) {
+          strokePoints.push(pt);
+          if (currentTool === "eraser") {
+            drawLine(lastX, lastY, pt.x, pt.y);
+          }
+          lastX = pt.x;
+          lastY = pt.y;
+        }
+      }
+      if (currentTool === "brush") {
+        renderSmoothStroke(pctx, strokePoints, true);
+      }
     } else if (currentTool === "line" || currentTool === "rect" || currentTool === "circle") {
       pctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
       drawShape(pctx, currentTool, startX, startY, pos.x, pos.y);
@@ -225,12 +274,74 @@
     isDrawing = false;
     try { canvas.releasePointerCapture(e.pointerId); } catch (ignored) {}
 
-    if (currentTool === "line" || currentTool === "rect" || currentTool === "circle") {
+    if (currentTool === "brush" && strokePoints.length > 0) {
+      pctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      renderSmoothStroke(ctx, strokePoints, false);
+      strokePoints = [];
+    } else if (currentTool === "eraser") {
+      strokePoints = [];
+    } else if (currentTool === "line" || currentTool === "rect" || currentTool === "circle") {
       pctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
       drawShape(ctx, currentTool, startX, startY, pos.x, pos.y);
       applyColor(currentColor, true);
     }
     saveState();
+  }
+
+  /* Vẽ đường cong Bézier bậc 2 mượt, độ mờ đồng đều (không bị gãy khúc hay đè màu) */
+  function renderSmoothStroke(targetCtx, points, clearFirst) {
+    if (!points || points.length === 0) return;
+    if (clearFirst) {
+      targetCtx.clearRect(0, 0, targetCtx.canvas.width, targetCtx.canvas.height);
+    }
+    targetCtx.save();
+    targetCtx.lineCap = currentBrushType === "oil" ? "square" : "round";
+    targetCtx.lineJoin = "round";
+    targetCtx.strokeStyle = currentColor;
+    targetCtx.fillStyle = currentColor;
+
+    var alpha = brushOpacity;
+    var size = Math.max(1, brushSize);
+    if (currentBrushType === "pencil") {
+      // Nét chì mềm mịn, đều và liền mạch (như bút chì thật)
+      alpha = brushOpacity * 0.88;
+      targetCtx.shadowBlur = Math.max(0.6, size * 0.25);
+      targetCtx.shadowColor = currentColor;
+    } else if (currentBrushType === "watercolor") {
+      alpha = Math.min(0.65, brushOpacity);
+      targetCtx.shadowBlur = Math.max(2, size * (0.9 - brushHardness * 0.5));
+      targetCtx.shadowColor = currentColor;
+    } else if (brushHardness < 0.7) {
+      targetCtx.shadowBlur = size * (0.7 - brushHardness) * 0.9;
+      targetCtx.shadowColor = currentColor;
+    }
+
+    targetCtx.globalAlpha = alpha;
+    targetCtx.lineWidth = size;
+
+    if (points.length === 1) {
+      targetCtx.beginPath();
+      targetCtx.arc(points[0].x, points[0].y, size / 2, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.restore();
+      return;
+    }
+
+    targetCtx.beginPath();
+    targetCtx.moveTo(points[0].x, points[0].y);
+    if (points.length === 2) {
+      targetCtx.lineTo(points[1].x, points[1].y);
+    } else {
+      for (var i = 1; i < points.length - 1; i++) {
+        var midX = (points[i].x + points[i + 1].x) / 2;
+        var midY = (points[i].y + points[i + 1].y) / 2;
+        targetCtx.quadraticCurveTo(points[i].x, points[i].y, midX, midY);
+      }
+      var last = points[points.length - 1];
+      targetCtx.lineTo(last.x, last.y);
+    }
+    targetCtx.stroke();
+    targetCtx.restore();
   }
 
   function updateCoords(pos) {
@@ -497,10 +608,12 @@
     window.requestAnimationFrame(function () {
       fitCanvasFrame();
       drawOverlay();
+      updateCanvasCursor();
     });
     window.setTimeout(function () {
       fitCanvasFrame();
       drawOverlay();
+      updateCanvasCursor();
     }, 60);
   }
 
@@ -601,6 +714,7 @@
       brushSize = Number(sizeSlider.value);
       document.getElementById("brush-size-val").textContent = brushSize + "px";
       updateBrushSample();
+      updateCanvasCursor();
     });
     opacitySlider.addEventListener("input", function () {
       brushOpacity = Number(opacitySlider.value) / 100;
@@ -938,6 +1052,7 @@
       document.getElementById("brush-hardness-val").textContent = Math.round(brushHardness * 100) + "%";
     }
     updateBrushSample();
+    updateCanvasCursor();
   }
 
   function renderPalettes() {
