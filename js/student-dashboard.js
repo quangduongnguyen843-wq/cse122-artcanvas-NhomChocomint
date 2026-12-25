@@ -328,6 +328,8 @@
       var duration = lesson.thoiLuong ? '<span class="muted small">' + escapeHtmlLocal(lesson.thoiLuong) + "</span>" : "";
       var cardCount = (lesson.flashcards ? lesson.flashcards.length : 0) + " flashcard";
       var quizCount = (lesson.quiz ? lesson.quiz.length : 0) + " câu hỏi";
+      var videoCount = lessonVideos(lesson).length;
+      var hasVi = lessonVideos(lesson).some(function (v) { return v.ngonNgu === "VI"; });
 
       card.innerHTML =
         "<div>" +
@@ -337,6 +339,7 @@
           '<div class="sv-lesson-meta">' +
             '<span class="badge badge-stone">' + cardCount + "</span>" +
             '<span class="badge badge-stone">' + quizCount + "</span>" +
+            (videoCount ? '<span class="badge badge-vermilion">▶ ' + videoCount + " video" + (hasVi ? " · có VI" : "") + "</span>" : "") +
           "</div>" +
         "</div>" +
         '<div class="sv-lesson-foot">' +
@@ -350,6 +353,58 @@
     container.querySelectorAll("[data-open-lesson]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         openLessonModal(btn.getAttribute("data-open-lesson"));
+      });
+    });
+  }
+
+  /* ---------- Video YouTube tham khảo (chỉ phát từ mã video đã kiểm chứng) ---------- */
+  var YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+
+  function lessonVideos(lesson) {
+    return (Array.isArray(lesson.videos) ? lesson.videos : []).filter(function (v) {
+      return v && YT_ID_RE.test(String(v.videoId || ""));
+    });
+  }
+
+  function videoSectionHtml(lesson) {
+    var vids = lessonVideos(lesson);
+    if (!vids.length) return "";
+    return '<div class="sv-lesson-section"><h4>Video tham khảo (' + vids.length + ')</h4><div class="sv-video-grid">' +
+      vids.map(function (v) {
+        var bits = [];
+        if (v.kenh) bits.push(escapeHtmlLocal(v.kenh));
+        if (v.thoiLuong) bits.push(escapeHtmlLocal(v.thoiLuong));
+        if (v.ngonNgu) bits.push(escapeHtmlLocal(v.ngonNgu === "VI" ? "Tiếng Việt" : "Tiếng Anh · có phụ đề"));
+        if (v.luotXem) bits.push(escapeHtmlLocal(v.luotXem) + " lượt xem");
+        return '<article class="sv-video-card">' +
+            '<button class="sv-video-thumb" type="button" data-video-id="' + v.videoId + '"' +
+              ' aria-label="Phát video: ' + escapeHtmlLocal(v.tieuDe || v.videoId) + '">' +
+              '<img class="sv-video-poster" src="https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg" alt="" loading="lazy">' +
+              '<span class="sv-video-play" aria-hidden="true">▶</span>' +
+              (v.thoiLuong ? '<span class="sv-video-dur">' + escapeHtmlLocal(v.thoiLuong) + "</span>" : "") +
+            "</button>" +
+            '<div class="sv-video-meta">' +
+              '<p class="sv-video-title">' + escapeHtmlLocal(v.tieuDe || "Video YouTube") + "</p>" +
+              '<p class="sv-video-chan">' + bits.join(" · ") + "</p>" +
+              (v.lyDo ? '<p class="sv-video-why">' + escapeHtmlLocal(v.lyDo) + "</p>" : "") +
+              (v.ghiChu ? '<p class="sv-video-note">' + escapeHtmlLocal(v.ghiChu) + "</p>" : "") +
+              '<a class="sv-video-out" href="https://www.youtube.com/watch?v=' + v.videoId + '" target="_blank" rel="noopener noreferrer">Mở trên YouTube ↗</a>' +
+            "</div>" +
+          "</article>";
+      }).join("") + "</div></div>";
+  }
+
+  function bindVideoPlayers(scope) {
+    scope.querySelectorAll(".sv-video-thumb").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-video-id");
+        if (!YT_ID_RE.test(String(id || ""))) return;
+        var frame = document.createElement("div");
+        frame.className = "sv-video-frame";
+        frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id +
+          '?autoplay=1&rel=0&modestbranding=1" title="Video tham khảo YouTube" loading="lazy" allowfullscreen' +
+          ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>';
+        btn.replaceWith(frame);
       });
     });
   }
@@ -475,7 +530,9 @@
       '<div class="sv-lesson-diagram">' + diagram.svg + '<p class="sv-lesson-diagram-cap">' + escapeHtmlLocal(diagram.caption) + "</p></div>" +
       objectivesHtml +
       detailHtml +
+      videoSectionHtml(lesson) +
       '<div class="grid-2">' + practiceHtml + pitfallHtml + "</div>";
+    bindVideoPlayers(body);
 
     var hasCards = Array.isArray(lesson.flashcards) && lesson.flashcards.length > 0;
     var hasQuiz = Array.isArray(lesson.quiz) && lesson.quiz.length > 0;
