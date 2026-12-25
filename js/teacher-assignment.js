@@ -11,6 +11,8 @@
   var allAssignments = [];
   var allArtworks = [];
   var allGenres = [];
+  var allRubrics = [];
+  var allTemplates = [];
 
   var BANK_ITEMS = [
     {
@@ -64,31 +66,85 @@
     document.getElementById("assign-genre").innerHTML = formOpts;
   }
 
+  function bankItems() {
+    return BANK_ITEMS.map(function (b) { return Object.assign({ source: "preset" }, b); }).concat(
+      allTemplates.map(function (t) {
+        return {
+          id: t.id,
+          tieuDe: t.tieuDe,
+          genreName: t.genreName || genreNameOf(t.genreId),
+          capDo: t.capDo || "intermediate",
+          yeuCau: t.yeuCau,
+          tieuChi: t.tieuChi || [],
+          thoiLuong: t.thoiLuong || "—",
+          source: "custom"
+        };
+      })
+    );
+  }
+
   function renderBank() {
     var level = document.getElementById("bank-level").value;
-    var items = BANK_ITEMS.filter(function (b) { return !level || b.capDo === level; });
+    var items = bankItems().filter(function (b) { return !level || b.capDo === level; });
     var grid = document.getElementById("bank-list");
+    if (!items.length) {
+      grid.innerHTML = '<p class="muted" style="grid-column:1/-1">Chưa có đề mẫu nào ở cấp độ này. Soạn đề rồi bấm "Lưu làm đề mẫu" để tích lũy ngân hàng.</p>';
+      return;
+    }
     grid.innerHTML = items.map(function (b) {
       return (
-        '<button type="button" class="tv-bank-card" data-bank-id="' + escapeHtml(b.id) + '">' +
+        '<article class="tv-bank-card" data-bank-id="' + escapeHtml(b.id) + '">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%">' +
             '<span class="badge badge-indigo">' + escapeHtml(b.genreName) + "</span>" +
             '<span class="badge badge-stone">' + escapeHtml(LEVEL_LABELS[b.capDo] || b.capDo) + "</span>" +
           "</div>" +
           '<p class="tv-bank-title">' + escapeHtml(b.tieuDe) + "</p>" +
           '<p class="muted small" style="margin:0">' + escapeHtml(b.yeuCau) + "</p>" +
-          '<span class="small-caps" style="color:var(--vermilion);margin-top:auto">Dùng mẫu này · ' + escapeHtml(b.thoiLuong) + " →</span>" +
-        "</button>"
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto">' +
+            '<button class="small-caps" type="button" data-use-bank="' + escapeHtml(b.id) + '" style="background:none;border:0;padding:0;cursor:pointer;color:var(--vermilion);font-size:12px">Dùng mẫu này · ' + escapeHtml(b.thoiLuong) + " →</button>" +
+            (b.source === "custom" ? '<button class="btn btn-ghost btn-sm" type="button" data-del-template="' + escapeHtml(b.id) + '">Xóa mẫu</button>' : "") +
+          "</div>" +
+        "</article>"
       );
     }).join("");
 
-    grid.querySelectorAll("[data-bank-id]").forEach(function (btn) {
+    grid.querySelectorAll("[data-use-bank]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        var item = BANK_ITEMS.find(function (x) { return x.id === btn.getAttribute("data-bank-id"); });
-        if (!item) return;
-        openAssignModal(null, item);
+        var item = bankItems().find(function (x) { return String(x.id) === btn.getAttribute("data-use-bank"); });
+        if (item) openAssignModal(null, item);
       });
     });
+
+    grid.querySelectorAll("[data-del-template]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-del-template");
+        apiDelete("assignmentTemplates/" + encodeURIComponent(id)).then(function () {
+          allTemplates = allTemplates.filter(function (t) { return String(t.id) !== String(id); });
+          renderBank();
+          showToast("Đã xóa đề mẫu.", "info");
+        }).catch(function (err) {
+          showToast("Lỗi xóa mẫu: " + err.message, "error");
+        });
+      });
+    });
+  }
+
+  function populateRubricTemplates() {
+    var sel = document.getElementById("assign-rubric-tpl");
+    sel.innerHTML = '<option value="">— Tự nhập tiêu chí —</option>' +
+      allRubrics.map(function (r) {
+        return '<option value="' + escapeHtml(r.id) + '">' + escapeHtml(r.ten) + "</option>";
+      }).join("");
+  }
+
+  function applyRubricTemplate() {
+    var id = document.getElementById("assign-rubric-tpl").value;
+    var rubric = allRubrics.find(function (r) { return T.sameId(r.id, id); });
+    if (!rubric) return;
+    document.getElementById("assign-criteria").value = rubric.tieuChi.map(function (tc) {
+      return tc.ten + " (" + tc.trongSo + "%)";
+    }).join("\n");
+    updateRubricPreview();
   }
 
   function updateRubricPreview() {
@@ -101,8 +157,17 @@
       return;
     }
     box.hidden = false;
-    var pts = (10 / lines.length).toFixed(1).replace(/\.0$/, "");
+
+    var weights = lines.map(function (l) {
+      var m = l.match(/\((\d+(?:\.\d+)?)\s*%\)\s*$/);
+      return m ? parseFloat(m[1]) : null;
+    });
+    var weighted = weights.every(function (w) { return w != null; });
+    var wTotal = weights.reduce(function (a, w) { return a + (w || 0); }, 0);
+    var flat = (10 / lines.length).toFixed(1).replace(/\.0$/, "");
+
     list.innerHTML = lines.map(function (l, i) {
+      var pts = weighted && wTotal ? ((weights[i] / wTotal) * 10).toFixed(1).replace(/\.0$/, "") : flat;
       return '<div class="tv-rubric-item"><span>' + (i + 1) + ". " + escapeHtml(l) + '</span><strong style="color:var(--indigo)">' + pts + " đ</strong></div>";
     }).join("");
   }
@@ -227,6 +292,33 @@
     document.getElementById("filter-genre").addEventListener("change", renderAssignments);
     document.getElementById("filter-status").addEventListener("change", renderAssignments);
     document.getElementById("assign-criteria").addEventListener("input", updateRubricPreview);
+    document.getElementById("assign-rubric-tpl").addEventListener("change", applyRubricTemplate);
+
+    document.getElementById("btn-save-template").addEventListener("click", function () {
+      var tieuDe = document.getElementById("assign-title").value.trim();
+      var yeuCau = document.getElementById("assign-req").value.trim();
+      if (!tieuDe || !yeuCau) {
+        showToast("Cần nhập tên đề và yêu cầu trước khi lưu làm mẫu.", "warning");
+        return;
+      }
+      var genreId = document.getElementById("assign-genre").value;
+      apiPost("assignmentTemplates", {
+        tieuDe: tieuDe,
+        genreId: Number.isFinite(Number(genreId)) ? Number(genreId) : genreId,
+        genreName: genreNameOf(genreId),
+        capDo: document.getElementById("assign-level").value,
+        yeuCau: yeuCau,
+        tieuChi: document.getElementById("assign-criteria").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean),
+        thoiLuong: "Tự đặt",
+        createdAt: new Date().toISOString()
+      }).then(function (created) {
+        allTemplates.push(created);
+        renderBank();
+        showToast("Đã lưu \"" + tieuDe + "\" vào ngân hàng đề mẫu.", "success");
+      }).catch(function (err) {
+        showToast("Lỗi lưu đề mẫu: " + err.message, "error");
+      });
+    });
 
     document.getElementById("assignment-form").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -266,6 +358,19 @@
           closeModal("assignment-modal");
           renderAssignments();
           showToast("Đã tạo đề vẽ mới!", "success");
+          if (dateVal) {
+            apiPost("calendarEvents", {
+              title: "Hạn nộp: " + payload.tieuDe,
+              date: dateVal,
+              type: "deadline",
+              description: "Đề vẽ vừa giao — theo dõi tiến độ nộp bài trên Bảng điều khiển.",
+              lop: "MT12A",
+              createdAt: new Date().toISOString()
+            }).then(function (ev) {
+              showToast("Đã đồng bộ hạn nộp vào Lịch lớp học.", "info");
+              return ev;
+            }).catch(function () { return null; });
+          }
         }).catch(function (err) {
           showToast("Lỗi tạo đề: " + err.message, "error");
         });
@@ -276,12 +381,32 @@
   document.addEventListener("DOMContentLoaded", function () {
     initEvents();
     renderBank();
-    T.loadDataset().then(function (data) {
+    Promise.all([
+      T.loadDataset(),
+      apiGet("assignmentTemplates").catch(function () { return []; }),
+      apiGet("rubrics").catch(function () { return []; })
+    ]).then(function (res) {
+      var data = res[0];
       allAssignments = data.assignments;
       allArtworks = data.artworks;
       allGenres = data.genres;
+      allTemplates = res[1] || [];
+      allRubrics = res[2] || [];
       populateGenreSelects();
+      populateRubricTemplates();
+      renderBank();
       renderAssignments();
+
+      var q = new URLSearchParams(window.location.search);
+      if (q.get("fromLesson")) {
+        openAssignModal();
+        var lessonTitle = q.get("lessonTitle");
+        if (lessonTitle) {
+          document.getElementById("assign-title").value = "Thực hành: " + lessonTitle;
+          document.getElementById("assign-req").value = "Áp dụng nội dung bài lý thuyết \"" + lessonTitle + "\" vào tác phẩm nộp trên xưởng vẽ.";
+          updateRubricPreview();
+        }
+      }
     });
   });
 })();

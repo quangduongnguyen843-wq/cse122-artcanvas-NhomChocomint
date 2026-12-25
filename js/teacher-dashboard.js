@@ -110,6 +110,139 @@
     });
   }
 
+  function renderUpcomingEvents(events) {
+    var box = document.getElementById("upcoming-events");
+    var upcoming = T.upcomingEvents(events, 5);
+
+    if (!upcoming.length) {
+      box.innerHTML = '<div class="state-empty"><p class="state-note">Chưa có sự kiện sắp tới. Bấm "+ Thêm sự kiện" để lên lịch cho lớp.</p></div>';
+      return;
+    }
+
+    box.innerHTML = upcoming.map(function (ev) {
+      var cfg = T.eventType(ev.type);
+      var id = ev.id;
+      return (
+        '<article class="tv-announcement-item' + (ev.type === "deadline" ? " is-deadline" : (ev.type === "exhibition" ? " is-exhibition" : "")) + '">' +
+          '<div class="tv-announcement-head">' +
+            '<h3 class="tv-announcement-title">' + escapeHtml(ev.title) + "</h3>" +
+            '<span class="badge ' + cfg.cls + '">' + cfg.label + "</span>" +
+          "</div>" +
+          (ev.description ? '<p class="tv-announcement-body">' + escapeHtml(ev.description) + "</p>" : "") +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+            '<span class="tv-announcement-meta">' + escapeHtml(T.formatDate(ev.date)) +
+              (ev.time ? " · " + escapeHtml(ev.time) : "") + (ev.lop ? " · Lớp " + escapeHtml(ev.lop) : "") + "</span>" +
+            '<button class="btn btn-ghost btn-sm" type="button" data-del-event="' + escapeHtml(id) + '">Xóa</button>' +
+          "</div>" +
+        "</article>"
+      );
+    }).join("");
+
+    box.querySelectorAll("[data-del-event]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-del-event");
+        apiDelete("calendarEvents/" + encodeURIComponent(id)).then(function () {
+          showToast("Đã xóa sự kiện.", "info");
+          T.loadDataset().then(renderDashboard);
+        }).catch(function (err) {
+          showToast("Lỗi xóa sự kiện: " + err.message, "error");
+        });
+      });
+    });
+  }
+
+  function renderExhibitionStrip(data) {
+    var strip = document.getElementById("exhibition-strip");
+    var featured = data.artworks.filter(function (a) { return a.isFeatured && a.status !== "archived"; });
+    document.getElementById("featured-count-badge").textContent = featured.length + " bài tiêu biểu";
+
+    var exhibitions = (data.exhibitions || []).slice(0, 3);
+    var head = exhibitions.length
+      ? exhibitions.map(function (ex) {
+          var isPublic = ex.trangThai === "published";
+          var stCls = isPublic ? "badge-moss" : "badge-stone";
+          var stLabel = isPublic ? "Đang trưng bày" : "Bản nháp";
+          var count = (ex.artworkIds || []).length;
+          return (
+            '<div class="tv-exhibit-chip">' +
+              '<span class="badge ' + stCls + '">' + stLabel + "</span>" +
+              "<div><p class=\"tv-exhibit-name\">" + escapeHtml(ex.ten) + "</p>" +
+              '<p class="tv-exhibit-meta">' + count + " tác phẩm · lập ngày " + escapeHtml(T.formatDate(ex.createdAt)) + "</p></div>" +
+            "</div>"
+          );
+        }).join("")
+      : '<p class="muted small" style="margin:0">Chưa có đợt triển lãm nào được lên kế hoạch.</p>';
+
+    var thumbs = featured.slice(0, 6).map(function (a) {
+      return '<img class="tv-thumb-mini" src="' + escapeHtml(T.resolveArtworkSrc(a, data.palettes)) + '" alt="' + escapeHtml(a.tieuDe) + '" title="' + escapeHtml(T.studentNameOf(a, data.users) + " — " + a.tieuDe) + '">';
+    }).join("");
+
+    strip.innerHTML = head + (thumbs
+      ? '<div class="tv-exhibit-thumbs">' + thumbs + "</div>"
+      : '<p class="muted small" style="margin:6px 0 0">Chưa có tác phẩm nào được chọn. Tick "Tiêu biểu" khi chấm điểm để đưa lên triển lãm.</p>');
+  }
+
+  function renderDiscussionMini(data) {
+    var box = document.getElementById("discussion-mini");
+    var list = (data.discussions || []).slice().sort(function (a, b) {
+      var ta = Date.parse((a.messages && a.messages.length ? a.messages[a.messages.length - 1].createdAt : a.updatedAt) || 0);
+      var tb = Date.parse((b.messages && b.messages.length ? b.messages[b.messages.length - 1].createdAt : b.updatedAt) || 0);
+      return tb - ta;
+    }).slice(0, 3);
+
+    if (!list.length) {
+      box.innerHTML = '<p class="muted small" style="margin:0">Chưa có thảo luận nào từ học sinh.</p>';
+      return;
+    }
+
+    box.innerHTML = list.map(function (d) {
+      var last = d.messages && d.messages.length ? d.messages[d.messages.length - 1] : null;
+      var art = data.artworks.find(function (a) { return T.sameId(a.id, d.artworkId); });
+      return (
+        '<a class="tv-announcement-item" href="teacher-grading.html' + (art ? "?artworkId=" + encodeURIComponent(art.id) : "") + '">' +
+          '<div class="tv-announcement-head">' +
+            '<h3 class="tv-announcement-title" style="font-size:14px">' + escapeHtml(T.studentNameOf({ studentId: d.studentId }, data.users)) + "</h3>" +
+            '<span class="badge badge-indigo">' + (d.messages || []).length + " tin</span>" +
+          "</div>" +
+          '<p class="tv-announcement-body">' + escapeHtml(art ? art.tieuDe : "Trao đổi chung") + "</p>" +
+          (last ? '<p class="tv-announcement-meta">' + escapeHtml((last.noiDung || "").slice(0, 70)) + ((last.noiDung || "").length > 70 ? "…" : "") + "</p>" : "") +
+        "</a>"
+      );
+    }).join("");
+  }
+
+  function initEventForm() {
+    document.getElementById("btn-new-event").addEventListener("click", function () {
+      document.getElementById("event-form").reset();
+      document.getElementById("evt-date").value = new Date().toISOString().slice(0, 10);
+      openModal("event-modal");
+    });
+
+    document.getElementById("event-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var title = document.getElementById("evt-title").value.trim();
+      var date = document.getElementById("evt-date").value;
+      if (!title || !date) {
+        showToast("Vui lòng nhập tên sự kiện và ngày.", "warning");
+        return;
+      }
+      apiPost("calendarEvents", {
+        title: title,
+        date: date,
+        type: document.getElementById("evt-type").value,
+        description: document.getElementById("evt-desc").value.trim(),
+        lop: "MT12A",
+        createdAt: new Date().toISOString()
+      }).then(function () {
+        closeModal("event-modal");
+        T.loadDataset().then(renderDashboard);
+        showToast("Đã thêm sự kiện vào lịch lớp.", "success");
+      }).catch(function (err) {
+        showToast("Lỗi thêm sự kiện: " + err.message, "error");
+      });
+    });
+  }
+
   function renderDashboard(data) {
     var activeAssigns = data.assignments.filter(function (a) { return a.status === "active"; });
     var pendingArtworks = data.artworks.filter(function (a) {
@@ -169,11 +302,16 @@
         );
       }).join("");
     }
+
+    renderUpcomingEvents(data.calendarEvents);
+    renderExhibitionStrip(data);
+    renderDiscussionMini(data);
   }
 
   document.addEventListener("DOMContentLoaded", function () {
     renderAnnouncements();
     initAnnouncementForm();
+    initEventForm();
     T.loadDataset().then(renderDashboard);
   });
 })();

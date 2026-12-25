@@ -13,6 +13,143 @@
   var allAssignments = [];
   var allUsers = [];
   var allPalettes = [];
+  var allRubrics = [];
+  var allDiscussions = [];
+  var currentArtwork = null;
+
+  var KEY_ALIASES = {
+    bocuc: "boCuc",
+    mausac: "mauSac",
+    phoicanh: "phoiCanh",
+    kythuat: "kyThuat",
+    sangtao: "sangTao",
+    hoanthien: "hoanThien"
+  };
+
+  var DEFAULT_RUBRIC = {
+    id: "",
+    ten: "Rubric cơ bản (Bố cục · Màu sắc · Phối cảnh)",
+    tieuChi: [
+      { ten: "Bố cục", key: "boCuc", trongSo: 1 },
+      { ten: "Màu sắc", key: "mauSac", trongSo: 1 },
+      { ten: "Phối cảnh", key: "phoiCanh", trongSo: 1 }
+    ]
+  };
+
+  function slugKey(name) {
+    var slug = String(name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z]/g, "");
+    return KEY_ALIASES[slug] || slug || "tieuchi";
+  }
+
+  function activeRubric() {
+    var sel = document.getElementById("grading-rubric");
+    var found = allRubrics.find(function (r) { return T.sameId(r.id, sel.value); });
+    return found || DEFAULT_RUBRIC;
+  }
+
+  function populateRubrics() {
+    var sel = document.getElementById("grading-rubric");
+    sel.innerHTML = [DEFAULT_RUBRIC].concat(allRubrics).map(function (r) {
+      return '<option value="' + escapeHtml(r.id) + '">' + escapeHtml(r.ten) + "</option>";
+    }).join("");
+  }
+
+  function renderCriteria(review, artwork) {
+    var rubric = activeRubric();
+    var box = document.getElementById("rubric-criteria");
+    var fallback = artwork && artwork.diem != null ? artwork.diem : 8;
+
+    box.innerHTML = rubric.tieuChi.map(function (tc) {
+      var key = tc.key || slugKey(tc.ten);
+      var weight = Number(tc.trongSo) || 1;
+      var val = review && review.tieuChi && review.tieuChi[key] != null ? review.tieuChi[key] : fallback;
+      var hint = weight > 1 ? weight + "% trọng số" : "trọng số bằng nhau";
+      return (
+        '<div class="tv-rubric-row">' +
+          '<div><p class="tv-rubric-name">' + escapeHtml(tc.ten) + "</p>" +
+          '<p class="tv-rubric-weight">' + escapeHtml(hint) + (tc.moTa ? " · " + escapeHtml(tc.moTa) : "") + "</p></div>" +
+          '<input class="form-control tv-rubric-score" type="number" min="0" max="10" step="0.5" required ' +
+            'data-key="' + escapeHtml(key) + '" data-weight="' + escapeHtml(weight) + '" value="' + escapeHtml(val) + '" ' +
+            'aria-label="' + escapeHtml(tc.ten) + '">' +
+        "</div>"
+      );
+    }).join("");
+
+    box.querySelectorAll(".tv-rubric-score").forEach(function (input) {
+      input.addEventListener("input", updateLiveTotal);
+    });
+    updateLiveTotal();
+  }
+
+  function discussionFor(artwork) {
+    return allDiscussions.find(function (d) {
+      return T.sameId(d.artworkId, artwork.id) || (artwork.studentId != null && T.sameId(d.studentId, artwork.studentId) && !d.artworkId);
+    });
+  }
+
+  function renderThread() {
+    var box = document.getElementById("grading-thread");
+    if (!currentArtwork) { box.innerHTML = ""; return; }
+    var d = discussionFor(currentArtwork);
+    var msgs = d && Array.isArray(d.messages) ? d.messages : [];
+
+    if (!msgs.length) {
+      box.innerHTML = '<p class="muted small" style="margin:0">Chưa có trao đổi nào cho bài này. Gửi tin nhắn đầu tiên cho học sinh.</p>';
+      return;
+    }
+
+    box.innerHTML = msgs.slice(-12).map(function (m) {
+      var isTeacher = m.senderRole === "teacher";
+      return (
+        '<div class="tv-thread-msg' + (isTeacher ? " is-teacher" : "") + '">' +
+          escapeHtml(m.noiDung || "") +
+          '<span class="tv-thread-meta">' + (isTeacher ? "Giáo viên" : "Học sinh") + " · " + escapeHtml(T.formatDate(m.createdAt)) + "</span>" +
+        "</div>"
+      );
+    }).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendThreadMessage() {
+    if (!currentArtwork) return;
+    var input = document.getElementById("thread-input");
+    var text = (input.value || "").trim();
+    if (!text) return;
+
+    var teacherId = (getCurrentUser() && getCurrentUser().id) || 2;
+    var msg = {
+      id: "m" + Date.now(),
+      senderId: teacherId,
+      senderRole: "teacher",
+      noiDung: text,
+      createdAt: new Date().toISOString()
+    };
+
+    var d = discussionFor(currentArtwork);
+    var req;
+    if (d) {
+      var messages = (d.messages || []).concat([msg]);
+      req = apiPatch("discussions/" + encodeURIComponent(d.id), { messages: messages, updatedAt: new Date().toISOString() })
+        .then(function () { d.messages = messages; });
+    } else {
+      req = apiPost("discussions", {
+        artworkId: currentArtwork.id,
+        studentId: currentArtwork.studentId,
+        teacherId: teacherId,
+        messages: [msg],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      }).then(function (created) { allDiscussions.push(created); });
+    }
+
+    req.then(function () {
+      input.value = "";
+      renderThread();
+      showToast("Đã gửi tin nhắn cho học sinh.", "success");
+    }).catch(function (err) {
+      showToast("Lỗi gửi tin nhắn: " + err.message, "error");
+    });
+  }
 
   var currentTool = null;
   var annotations = [];
@@ -143,17 +280,28 @@
     window.addEventListener("resize", resizeAnnotationCanvas);
   }
 
+  function collectScores() {
+    return Array.prototype.map.call(document.querySelectorAll("#rubric-criteria .tv-rubric-score"), function (input) {
+      return {
+        key: input.getAttribute("data-key"),
+        weight: Number(input.getAttribute("data-weight")) || 1,
+        value: parseFloat(input.value)
+      };
+    });
+  }
+
   function updateLiveTotal() {
-    var b = parseFloat(document.getElementById("score-composition").value);
-    var m = parseFloat(document.getElementById("score-color").value);
-    var p = parseFloat(document.getElementById("score-perspective").value);
     var el = document.getElementById("live-total-score");
-    if ([b, m, p].every(function (v) { return Number.isFinite(v); })) {
-      var avg = Math.round(((b + m + p) / 3) * 10) / 10;
-      el.textContent = avg + " / 10";
-    } else {
+    var rows = collectScores().filter(function (r) { return Number.isFinite(r.value); });
+    if (!rows.length) {
       el.textContent = "— / 10";
+      return null;
     }
+    var wsum = rows.reduce(function (acc, r) { return acc + r.weight; }, 0) || rows.length;
+    var total = rows.reduce(function (acc, r) { return acc + r.value * r.weight; }, 0) / wsum;
+    var rounded = Math.round(total * 10) / 10;
+    el.textContent = rounded + " / 10";
+    return rounded;
   }
 
   function openGradingModal(artworkId) {
@@ -189,14 +337,14 @@
       ideaBox.hidden = true;
     }
 
-    document.getElementById("score-composition").value = review && review.tieuChi ? review.tieuChi.boCuc : (artwork.diem != null ? artwork.diem : 8);
-    document.getElementById("score-color").value = review && review.tieuChi ? review.tieuChi.mauSac : (artwork.diem != null ? artwork.diem : 8);
-    document.getElementById("score-perspective").value = review && review.tieuChi ? review.tieuChi.phoiCanh : (artwork.diem != null ? artwork.diem : 8);
+    document.getElementById("grading-rubric").value = review && review.rubricId != null ? String(review.rubricId) : "";
+    renderCriteria(review, artwork);
     document.getElementById("grading-comment").value = review ? (review.nhanXet || "") : "";
     document.getElementById("is-featured-check").checked = Boolean(artwork.isFeatured);
     annotations = review && Array.isArray(review.annotations) ? review.annotations.slice() : [];
+    currentArtwork = artwork;
+    renderThread();
 
-    updateLiveTotal();
     openModal("grading-modal");
     setTimeout(resizeAnnotationCanvas, 80);
   }
@@ -269,22 +417,34 @@
     document.getElementById("filter-status").addEventListener("change", renderArtworks);
     document.getElementById("filter-assignment").addEventListener("change", renderArtworks);
 
-    ["score-composition", "score-color", "score-perspective"].forEach(function (id) {
-      document.getElementById(id).addEventListener("input", updateLiveTotal);
+    document.getElementById("grading-rubric").addEventListener("change", function () {
+      var artworkId = document.getElementById("grading-artwork-id").value;
+      var artwork = allArtworks.find(function (a) { return T.sameId(a.id, artworkId); });
+      var review = allReviews.find(function (r) { return artwork && T.sameId(r.artworkId, artwork.id); });
+      renderCriteria(review, artwork);
+    });
+
+    document.getElementById("thread-send").addEventListener("click", sendThreadMessage);
+    document.getElementById("thread-input").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendThreadMessage();
+      }
     });
 
     document.getElementById("grading-form").addEventListener("submit", function (e) {
       e.preventDefault();
       var artworkId = document.getElementById("grading-artwork-id").value;
-      var boCuc = parseFloat(document.getElementById("score-composition").value);
-      var mauSac = parseFloat(document.getElementById("score-color").value);
-      var phoiCanh = parseFloat(document.getElementById("score-perspective").value);
-      if ([boCuc, mauSac, phoiCanh].some(function (n) { return Number.isNaN(n) || n < 0 || n > 10; })) {
+      var rows = collectScores();
+      if (rows.some(function (r) { return Number.isNaN(r.value) || r.value < 0 || r.value > 10; })) {
         showToast("Điểm mỗi tiêu chí phải từ 0 đến 10.", "warning");
         return;
       }
 
-      var diemTong = Math.round(((boCuc + mauSac + phoiCanh) / 3) * 10) / 10;
+      var rubric = activeRubric();
+      var diemTong = updateLiveTotal();
+      var tieuChi = {};
+      rows.forEach(function (r) { tieuChi[r.key] = r.value; });
       var nhanXet = document.getElementById("grading-comment").value.trim();
       var isFeatured = document.getElementById("is-featured-check").checked;
       if (!nhanXet) {
@@ -297,7 +457,9 @@
       var reviewPayload = {
         artworkId: Number.isFinite(Number(artworkId)) ? Number(artworkId) : artworkId,
         teacherId: Number.isFinite(Number(teacherId)) ? Number(teacherId) : teacherId,
-        tieuChi: { boCuc: boCuc, mauSac: mauSac, phoiCanh: phoiCanh },
+        tieuChi: tieuChi,
+        rubricId: rubric.id || null,
+        rubricTen: rubric.ten,
         diemTong: diemTong,
         nhanXet: nhanXet,
         annotations: annotations,
@@ -348,7 +510,10 @@
       allAssignments = data.assignments;
       allUsers = data.users;
       allPalettes = data.palettes;
+      allRubrics = data.rubrics || [];
+      allDiscussions = data.discussions || [];
       populateFilters();
+      populateRubrics();
       renderArtworks();
 
       var qId = new URLSearchParams(window.location.search).get("artworkId");

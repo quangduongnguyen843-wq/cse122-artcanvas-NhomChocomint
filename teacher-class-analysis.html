@@ -70,6 +70,8 @@
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-analysis-tab="byAssignment">Theo đề vẽ</button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-analysis-tab="portfolio">Portfolio</button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-analysis-tab="overview">Phân bố điểm</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-analysis-tab="students">Quản lý Học sinh</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-analysis-tab="reports">Báo cáo Phụ huynh</button>
     </div>
 
     <section id="panel-byStudent">
@@ -143,6 +145,102 @@
       </div>
       <div class="tv-bar-chart" id="score-chart"></div>
     </section>
+
+    <section id="panel-students" hidden>
+      <div class="admin-toolbar">
+        <div class="admin-filters">
+          <input class="form-control admin-search" id="student-search" type="search" placeholder="Tìm theo tên hoặc lớp…">
+          <select class="form-control" id="filter-class"><option value="">Tất cả lớp</option></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table-editorial">
+          <thead>
+            <tr>
+              <th>Học sinh</th>
+              <th>Lớp</th>
+              <th>Email</th>
+              <th>Bài nộp</th>
+              <th>Điểm TB</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="roster-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="panel-reports" hidden>
+      <div class="section-head">
+        <h2>Báo cáo gửi phụ huynh</h2>
+        <button class="btn btn-primary btn-sm" type="button" id="btn-new-report">+ Tạo báo cáo</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table-editorial">
+          <thead>
+            <tr>
+              <th>Học sinh</th>
+              <th>Học kỳ</th>
+              <th class="num">Điểm TB</th>
+              <th>Bài nộp</th>
+              <th>Ngày tạo</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="reports-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="modal-overlay" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="report-modal-title">Tạo báo cáo phụ huynh</h3>
+          <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <form id="report-form">
+          <div class="modal-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="rpt-student">Học sinh *</label>
+                <select class="form-control" id="rpt-student" required></select>
+              </div>
+              <div class="form-group">
+                <label for="rpt-term">Học kỳ *</label>
+                <input class="form-control" id="rpt-term" required placeholder="VD: HK1 2026-2027">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="rpt-avg">Điểm trung bình /10</label>
+              <input class="form-control" id="rpt-avg" type="number" min="0" max="10" step="0.1">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label for="rpt-comment">Nhận xét chung gửi phụ huynh *</label>
+              <textarea class="form-control" id="rpt-comment" required placeholder="Nêu tiến độ, điểm mạnh và hướng hỗ trợ tại nhà…"></textarea>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn btn-outline btn-sm" type="button" data-modal-close>Hủy</button>
+            <button class="btn btn-primary btn-sm" type="submit">Lưu báo cáo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="report-preview-modal" role="dialog" aria-modal="true" aria-labelledby="report-preview-title">
+      <div class="modal tv-grading-modal">
+        <div class="modal-head">
+          <h3 id="report-preview-title">Xem trước báo cáo</h3>
+          <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <div class="modal-body" id="report-preview-body"></div>
+        <div class="modal-foot">
+          <button class="btn btn-outline btn-sm" type="button" data-modal-close>Đóng</button>
+          <button class="btn btn-primary btn-sm" type="button" id="btn-print-report">In / Xuất PDF</button>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script src="js/api.js"></script>

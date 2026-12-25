@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Triển lãm Lớp — ArtCanvas</title>
+  <meta name="description" content="Tạo phòng triển lãm riêng cho lớp, bình chọn tác phẩm yêu thích, xuất catalog PDF.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/teacher.css">
+</head>
+<body data-role="teacher" data-page="teacher-exhibition" data-resource="exhibitions">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Giáo viên</p>
+      <h1 class="page-title">Triển lãm Lớp</h1>
+      <p class="page-desc">
+        Tạo phòng triển lãm riêng, chọn tác phẩm trưng bày, tổ chức bình chọn và xuất catalog PDF.
+      </p>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang tải triển lãm…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có triển lãm</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="card" style="margin-bottom:18px">
+      <div class="section-head">
+        <h2>Phòng Triển lãm</h2>
+        <button class="btn btn-primary btn-sm" type="button" id="btn-create-exhibition">+ Tạo triển lãm mới</button>
+      </div>
+      <div class="tv-bank-grid" id="exhibition-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2 id="exhibition-detail-title">Chọn triển lãm để xem chi tiết</h2>
+      </div>
+      <div id="exhibition-detail-body">
+        <p class="muted">Nhấn vào một triển lãm ở trên để xem và chỉnh sửa danh sách tác phẩm.</p>
+      </div>
+    </section>
+
+    <div class="modal-overlay" id="create-exhibition-modal" role="dialog" aria-modal="true">
+      <div class="modal" style="max-width:520px">
+        <div class="modal-head">
+          <h3>Tạo triển lãm mới</h3>
+          <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <form id="create-exhibition-form">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="ex-name">Tên triển lãm *</label>
+              <input class="form-control" id="ex-name" required placeholder="VD: Triển lãm Học kỳ I — MT12A">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label for="ex-desc">Mô tả</label>
+              <textarea class="form-control" id="ex-desc" rows="3" placeholder="Mô tả chủ đề triển lãm…"></textarea>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn btn-outline btn-sm" type="button" data-modal-close>Hủy</button>
+            <button class="btn btn-primary btn-sm" type="submit">Tạo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/teacher-common.js"></script>
+  <script src="js/teacher-exhibition.js"></script>
+</body>
+</html>
