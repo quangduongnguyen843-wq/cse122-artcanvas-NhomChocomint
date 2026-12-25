@@ -526,11 +526,352 @@
   border-right: 0;
 }
 
-.sv-group-tools   { flex: 1 1 260px; }
+.sv-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sv-icon-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sv-icon-btn {
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  flex: 0 0 32px;
+  position: relative;
+}
+
+.sv-icon-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  pointer-events: none;
+}
+
+.sv-fill-chip:has(input:checked) {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+}
+
+.sv-group-tools   { flex: 0 1 286px; }
 .sv-group-colors  { flex: 0 1 215px; }
-.sv-group-stroke  { flex: 1 1 235px; }
-.sv-group-history { flex: 0 1 225px; }
-.sv-group-presets { flex: 0 1 auto; border-right: 0; }
+.sv-group-stroke  { flex: 1 1 230px; }
+.sv-group-history { flex: 0 1 226px; }
+.sv-group-presets { flex: 1 1 100%; border-right: 0; padding-top: 6px; border-top: 1px dashed var(--line); }
+
+.sv-canvas-workspace.is-fullscreen .sv-group-presets {
+  flex: 0 1 auto;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* ---------- Học pha màu & Vòng tròn màu sắc ---------- */
+.sv-harmony-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.sv-mixer-layout {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.sv-wheel-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+}
+
+.sv-wheel-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#color-wheel-canvas {
+  display: block;
+  width: 248px;
+  height: 248px;
+  max-width: 100%;
+  border-radius: 50%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.sv-wheel-hint {
+  margin: 8px 0 0;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.sv-mixer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.sv-mixer-result-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sv-mix-swatch {
+  width: 60px;
+  height: 60px;
+  flex: none;
+  border-radius: 12px;
+  border: 1px solid rgba(24, 24, 27, 0.14);
+  box-shadow: 0 4px 12px -4px rgba(24, 24, 27, 0.18);
+  background: #3B8249;
+}
+
+.sv-mix-result-info {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.sv-mix-result-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin: 0 0 3px;
+}
+
+.sv-mix-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sv-mix-ratio-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(24, 24, 27, 0.1);
+  background: var(--paper);
+}
+
+.sv-mix-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sv-mix-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+.sv-mix-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  min-width: 0;
+  width: 100%;
+}
+
+.sv-mix-slot.is-active {
+  border-color: var(--indigo);
+  background: var(--indigo-tint);
+}
+
+.sv-mix-slot-num {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--soft-border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sv-mix-slot.is-active .sv-mix-slot-num {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+}
+
+.sv-mix-slot-picker {
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  flex: none;
+}
+
+.sv-mix-slot-hex {
+  font-family: "Consolas", "Menlo", monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  min-width: 62px;
+  color: var(--ink);
+}
+
+.sv-mix-slot-range {
+  flex: 1 1 80px;
+  min-width: 0;
+  width: 100%;
+  accent-color: var(--vermilion);
+  cursor: pointer;
+}
+
+.sv-mix-slot-pct {
+  font-family: "Consolas", "Menlo", monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--indigo);
+  min-width: 36px;
+  text-align: right;
+}
+
+.sv-mix-slot-rm {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--stone);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sv-mix-slot-rm:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.sv-recipe-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sv-recipe-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid var(--soft-border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
+}
+
+.sv-recipe-btn:hover {
+  border-color: var(--indigo);
+  background: var(--paper);
+}
+
+.sv-recipe-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(24, 24, 27, 0.18);
+  flex: none;
+}
+
+.sv-recipe-dot.is-result {
+  width: 14px;
+  height: 14px;
+  border-width: 1.5px;
+}
+
+.sv-recipe-arrow {
+  font-size: 11px;
+  color: var(--stone);
+}
+
+.sv-mix-guide {
+  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+  font-size: 13px;
+  color: var(--stone);
+}
+
+.sv-mix-guide summary {
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  margin-bottom: 6px;
+}
+
+.sv-mix-guide ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  line-height: 1.5;
+}
+
+@media (max-width: 960px) {
+  .sv-mixer-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .sv-mixer-card {
+    padding: 14px;
+  }
+
+  .sv-mix-slot-hex {
+    min-width: 56px;
+    font-size: 11px;
+  }
+
+  .sv-mix-slot-pct {
+    min-width: 30px;
+  }
+}
 
 .sv-tool-group-label {
   font-size: 9.5px;

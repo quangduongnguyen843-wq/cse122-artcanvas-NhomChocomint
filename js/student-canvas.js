@@ -73,6 +73,7 @@
     renderRecentColors();
     updateBrushSample();
     updateCanvasCursor();
+    initColorMixer();
     loadServerData();
 
     var params = new URLSearchParams(window.location.search);
@@ -306,6 +307,30 @@
       // Nét chì mềm mịn, đều và liền mạch (như bút chì thật)
       alpha = brushOpacity * 0.88;
       targetCtx.shadowBlur = Math.max(0.6, size * 0.25);
+      targetCtx.shadowColor = currentColor;
+    } else if (currentBrushType === "ink") {
+      // Bút mực nét sắc, đều và đậm rõ
+      alpha = Math.min(1, brushOpacity + 0.08);
+      targetCtx.shadowBlur = 0;
+    } else if (currentBrushType === "highlighter") {
+      // Bút dạ quang bản rộng, trong suốt
+      alpha = Math.min(0.4, brushOpacity);
+      targetCtx.lineCap = "butt";
+      targetCtx.shadowBlur = 0;
+    } else if (currentBrushType === "pastel") {
+      // Phấn tiên mềm, mép mịn như phấn
+      alpha = Math.min(0.75, brushOpacity);
+      targetCtx.shadowBlur = Math.max(2.5, size * 0.55);
+      targetCtx.shadowColor = currentColor;
+    } else if (currentBrushType === "airbrush") {
+      // Cọ phun mịn, tỏa sương nhẹ
+      alpha = Math.min(0.45, brushOpacity);
+      targetCtx.shadowBlur = Math.max(6, size * 0.95);
+      targetCtx.shadowColor = currentColor;
+    } else if (currentBrushType === "calligraphy") {
+      // Bút lông thư pháp nét mềm và tròn trịa
+      alpha = Math.min(0.95, brushOpacity);
+      targetCtx.shadowBlur = Math.max(0.8, size * 0.16);
       targetCtx.shadowColor = currentColor;
     } else if (currentBrushType === "watercolor") {
       alpha = Math.min(0.65, brushOpacity);
@@ -980,19 +1005,522 @@
   }
 
   /* ---------- Server Data ---------- */
+  var EXTRA_BRUSH_PRESETS = [
+    {
+      id: "builtin-ink",
+      ten: "Bút mực kim",
+      loai: "ink",
+      moTa: "Nét mực đen đều, sắc và liền mạch cho đi viền ký họa.",
+      params: { size: 2, opacity: 1, hardness: 1 }
+    },
+    {
+      id: "builtin-charcoal",
+      ten: "Than chì 6B",
+      loai: "pastel",
+      moTa: "Nét than dày, mềm và trầm để đánh bóng sắc độ.",
+      params: { size: 10, opacity: 0.7, hardness: 0.35 }
+    },
+    {
+      id: "builtin-calligraphy",
+      ten: "Bút lông thư pháp",
+      loai: "calligraphy",
+      moTa: "Nét lông mượt mà, đậm đà cho chữ và đường cong nghệ thuật.",
+      params: { size: 8, opacity: 0.95, hardness: 0.75 }
+    },
+    {
+      id: "builtin-highlighter",
+      ten: "Bút dạ quang",
+      loai: "highlighter",
+      moTa: "Bản rộng trong suốt, nhấn sáng và đánh dấu lớp màu.",
+      params: { size: 18, opacity: 0.35, hardness: 0.9 }
+    },
+    {
+      id: "builtin-pastel",
+      ten: "Phấn tiên mềm",
+      loai: "pastel",
+      moTa: "Hạt phấn êm, dễ tán nhẹ để chuyển sắc bầu trời và nền.",
+      params: { size: 16, opacity: 0.65, hardness: 0.2 }
+    },
+    {
+      id: "builtin-airbrush",
+      ten: "Cọ phun mịn",
+      loai: "airbrush",
+      moTa: "Tỏa sương rất mềm, thích hợp tạo ánh sáng và sương mù.",
+      params: { size: 26, opacity: 0.3, hardness: 0.05 }
+    }
+  ];
+
+  function mergeBrushPresets(serverPresets) {
+    var base = Array.isArray(serverPresets) ? serverPresets.slice() : [];
+    var seenNames = {};
+    base.forEach(function (p) {
+      if (p && p.ten) seenNames[p.ten.toLowerCase().trim()] = true;
+    });
+    EXTRA_BRUSH_PRESETS.forEach(function (bp) {
+      if (!seenNames[bp.ten.toLowerCase().trim()]) {
+        base.push(bp);
+      }
+    });
+    return base;
+  }
+
   function loadServerData() {
     Promise.all([
       apiGet("brushPresets", { status: "active" }).catch(function () { return []; }),
       apiGet("colorPalettes", { status: "active" }).catch(function () { return []; }),
       apiGet("assignments", { status: "active" }).catch(function () { return []; })
     ]).then(function (results) {
-      allPresets = results[0] || [];
+      allPresets = mergeBrushPresets(results[0]);
       allPalettes = results[1] || [];
       allAssignments = results[2] || [];
       renderPresets();
       renderPalettes();
       renderAssignmentSelect();
     });
+  }
+
+  /* ---------- Học pha màu & Vòng tròn màu sắc ---------- */
+  var MIX_RECIPES = [
+    { label: "Cam ấm", colors: [{ hex: "#E63946", parts: 5 }, { hex: "#FFD166", parts: 5 }] },
+    { label: "Xanh lục lá", colors: [{ hex: "#1D4ED8", parts: 5 }, { hex: "#FACC15", parts: 5 }] },
+    { label: "Tím hoa cà", colors: [{ hex: "#DC2626", parts: 5 }, { hex: "#2563EB", parts: 5 }] },
+    { label: "Nâu đất", colors: [{ hex: "#DC2626", parts: 3 }, { hex: "#FACC15", parts: 4 }, { hex: "#1D4ED8", parts: 3 }] },
+    { label: "Hồng phấn", colors: [{ hex: "#E11D48", parts: 3 }, { hex: "#FFFFFF", parts: 7 }] },
+    { label: "Xanh chàm đậm", colors: [{ hex: "#2563EB", parts: 6 }, { hex: "#111827", parts: 4 }] },
+    { label: "Xám trung tính", colors: [{ hex: "#EA580C", parts: 5 }, { hex: "#2563EB", parts: 5 }] }
+  ];
+
+  var mixSlots = [
+    { hex: "#1D4ED8", parts: 5 },
+    { hex: "#FACC15", parts: 5 }
+  ];
+  var activeMixSlot = 0;
+  var wheelLightness = 50;
+  var wheelHarmony = "none";
+  var wheelDragging = false;
+  var lastMixedHex = "#3B8249";
+
+  function initColorMixer() {
+    var wheel = document.getElementById("color-wheel-canvas");
+    if (!wheel) return;
+
+    var lightSlider = document.getElementById("wheel-lightness");
+    var lightVal = document.getElementById("wheel-lightness-val");
+    if (lightSlider) {
+      lightSlider.addEventListener("input", function () {
+        wheelLightness = Number(lightSlider.value) || 50;
+        if (lightVal) lightVal.textContent = wheelLightness + "%";
+        drawColorWheel();
+      });
+    }
+
+    document.querySelectorAll("[data-harmony]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        wheelHarmony = btn.getAttribute("data-harmony") || "none";
+        document.querySelectorAll("[data-harmony]").forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+        updateHarmonyNote();
+        drawColorWheel();
+      });
+    });
+
+    var pickFromWheel = function (e) {
+      var rect = wheel.getBoundingClientRect();
+      var cx = rect.width / 2;
+      var cy = rect.height / 2;
+      var x = e.clientX - rect.left - cx;
+      var y = e.clientY - rect.top - cy;
+      var radius = Math.min(cx, cy) - 6;
+      var dist = Math.min(radius, Math.hypot(x, y));
+      var angle = Math.atan2(y, x) * (180 / Math.PI);
+      var hue = (angle + 360) % 360;
+      var sat = (dist / radius) * 100;
+      var hex = hslToHex(hue, sat, wheelLightness);
+      if (!mixSlots[activeMixSlot]) activeMixSlot = 0;
+      mixSlots[activeMixSlot].hex = hex;
+      renderMixSlots();
+      updateMixResult();
+      drawColorWheel();
+    };
+
+    wheel.addEventListener("pointerdown", function (e) {
+      wheelDragging = true;
+      wheel.setPointerCapture(e.pointerId);
+      pickFromWheel(e);
+    });
+    wheel.addEventListener("pointermove", function (e) {
+      if (!wheelDragging) return;
+      pickFromWheel(e);
+    });
+    wheel.addEventListener("pointerup", function (e) {
+      wheelDragging = false;
+      try { wheel.releasePointerCapture(e.pointerId); } catch (ignored) {}
+    });
+    wheel.addEventListener("pointercancel", function () {
+      wheelDragging = false;
+    });
+
+    var addBtn = document.getElementById("btn-add-mix-slot");
+    if (addBtn) {
+      addBtn.addEventListener("click", function () {
+        if (mixSlots.length >= 5) {
+          showToast("Tối đa 5 màu trong một lần pha.", "info");
+          return;
+        }
+        var paletteSample = ["#E63946", "#FFFFFF", "#2A9D8F", "#F4A261", "#6D28D9"];
+        var nextHex = paletteSample[mixSlots.length % paletteSample.length];
+        mixSlots.push({ hex: nextHex, parts: 3 });
+        activeMixSlot = mixSlots.length - 1;
+        renderMixSlots();
+        updateMixResult();
+        drawColorWheel();
+      });
+    }
+
+    var useBtn = document.getElementById("btn-use-mixed-color");
+    if (useBtn) {
+      useBtn.addEventListener("click", function () {
+        applyColor(lastMixedHex, true);
+        setTool("brush");
+        showToast("Đã chọn màu pha " + lastMixedHex + " để vẽ!", "success");
+      });
+    }
+
+    renderMixRecipes();
+    renderMixSlots();
+    updateMixResult();
+    updateHarmonyNote();
+    drawColorWheel();
+  }
+
+  function updateHarmonyNote() {
+    var el = document.getElementById("wheel-harmony-note");
+    if (!el) return;
+    var notes = {
+      none: "Nhấp hoặc kéo trên vòng tròn để nạp màu vào ô đang chọn bên cạnh.",
+      analogous: "Tương đồng: 3 màu nằm kề nhau (±30°) tạo cảm giác dịu mắt, hài hòa.",
+      complementary: "Bổ túc: 2 màu đối diện (180°) tạo tương phản mạnh; trộn nhau ra xám/nâu.",
+      triadic: "Tam giác: 3 màu cách đều 120° cho bố cục sinh động và cân bằng."
+    };
+    el.textContent = notes[wheelHarmony] || notes.none;
+  }
+
+  function renderMixRecipes() {
+    var grid = document.getElementById("mix-recipe-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    MIX_RECIPES.forEach(function (recipe) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sv-recipe-btn";
+      var dots = recipe.colors.map(function (c) {
+        return '<span class="sv-recipe-dot" style="background:' + c.hex + '"></span>';
+      }).join("");
+      var mixed = mixPigmentColors(recipe.colors);
+      btn.innerHTML = dots + '<span class="sv-recipe-arrow">→</span><span class="sv-recipe-dot is-result" style="background:' + mixed + '"></span><span>' + escapeHtml(recipe.label) + '</span>';
+      btn.addEventListener("click", function () {
+        mixSlots = recipe.colors.map(function (c) { return { hex: c.hex, parts: c.parts }; });
+        activeMixSlot = 0;
+        renderMixSlots();
+        updateMixResult();
+        drawColorWheel();
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderMixSlots() {
+    var container = document.getElementById("mix-slots");
+    if (!container) return;
+    container.innerHTML = "";
+    var totalParts = mixSlots.reduce(function (s, slot) { return s + (Number(slot.parts) || 0); }, 0) || 1;
+
+    mixSlots.forEach(function (slot, idx) {
+      var row = document.createElement("div");
+      row.className = "sv-mix-slot" + (idx === activeMixSlot ? " is-active" : "");
+      var pct = Math.round(((Number(slot.parts) || 0) / totalParts) * 100);
+
+      var selectBtn = document.createElement("button");
+      selectBtn.type = "button";
+      selectBtn.className = "sv-mix-slot-num";
+      selectBtn.textContent = String(idx + 1);
+      selectBtn.title = "Chọn ô này để hút từ vòng tròn màu";
+      selectBtn.addEventListener("click", function () {
+        activeMixSlot = idx;
+        renderMixSlots();
+        drawColorWheel();
+      });
+
+      var picker = document.createElement("input");
+      picker.type = "color";
+      picker.value = slot.hex;
+      picker.className = "sv-mix-slot-picker";
+      picker.setAttribute("aria-label", "Chọn màu " + (idx + 1));
+      picker.addEventListener("input", function () {
+        slot.hex = picker.value.toUpperCase();
+        activeMixSlot = idx;
+        hexSpan.textContent = slot.hex;
+        updateMixResult();
+        drawColorWheel();
+      });
+
+      var hexSpan = document.createElement("span");
+      hexSpan.className = "sv-mix-slot-hex";
+      hexSpan.textContent = slot.hex.toUpperCase();
+
+      var slider = document.createElement("input");
+      slider.type = "range";
+      slider.min = "1";
+      slider.max = "10";
+      slider.value = String(slot.parts);
+      slider.className = "sv-mix-slot-range";
+      slider.setAttribute("aria-label", "Tỷ lệ màu " + (idx + 1));
+      slider.addEventListener("input", function () {
+        slot.parts = Number(slider.value);
+        updateMixResult();
+        updateMixSlotPercentages();
+      });
+
+      var pctSpan = document.createElement("span");
+      pctSpan.className = "sv-mix-slot-pct";
+      pctSpan.textContent = pct + "%";
+
+      row.appendChild(selectBtn);
+      row.appendChild(picker);
+      row.appendChild(hexSpan);
+      row.appendChild(slider);
+      row.appendChild(pctSpan);
+
+      if (mixSlots.length > 2) {
+        var rm = document.createElement("button");
+        rm.type = "button";
+        rm.className = "sv-mix-slot-rm";
+        rm.textContent = "×";
+        rm.setAttribute("aria-label", "Xóa màu " + (idx + 1));
+        rm.addEventListener("click", function () {
+          mixSlots.splice(idx, 1);
+          if (activeMixSlot >= mixSlots.length) activeMixSlot = mixSlots.length - 1;
+          renderMixSlots();
+          updateMixResult();
+          drawColorWheel();
+        });
+        row.appendChild(rm);
+      }
+
+      container.appendChild(row);
+    });
+  }
+
+  function updateMixSlotPercentages() {
+    var totalParts = mixSlots.reduce(function (s, slot) { return s + (Number(slot.parts) || 0); }, 0) || 1;
+    var pctEls = document.querySelectorAll(".sv-mix-slot-pct");
+    mixSlots.forEach(function (slot, i) {
+      if (pctEls[i]) {
+        pctEls[i].textContent = Math.round(((Number(slot.parts) || 0) / totalParts) * 100) + "%";
+      }
+    });
+  }
+
+  function toRgbObj(hex) {
+    var v = hexToRgb(hex);
+    if (Array.isArray(v)) return { r: v[0] || 0, g: v[1] || 0, b: v[2] || 0 };
+    return { r: v.r || 0, g: v.g || 0, b: v.b || 0 };
+  }
+
+  function updateMixResult() {
+    var hex = mixPigmentColors(mixSlots);
+    lastMixedHex = hex;
+    var rgb = toRgbObj(hex);
+
+    var swatch = document.getElementById("mix-result-swatch");
+    if (swatch) swatch.style.background = hex;
+    var hexEl = document.getElementById("mix-result-hex");
+    if (hexEl) hexEl.textContent = hex;
+    var rgbEl = document.getElementById("mix-result-rgb");
+    if (rgbEl) rgbEl.textContent = "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")";
+    var nameEl = document.getElementById("mix-result-name");
+    if (nameEl) nameEl.textContent = describeColorName(rgb);
+
+    var bar = document.getElementById("mix-ratio-bar");
+    if (bar) {
+      var total = mixSlots.reduce(function (s, slot) { return s + (Number(slot.parts) || 0); }, 0) || 1;
+      bar.innerHTML = mixSlots.map(function (slot) {
+        var w = ((Number(slot.parts) || 0) / total) * 100;
+        return '<span style="width:' + w.toFixed(2) + '%;background:' + slot.hex + '"></span>';
+      }).join("");
+    }
+  }
+
+  /* Trộn màu theo kiểu trừ sắc (subtractive/geometric mean) để Lam + Vàng -> Xanh lục tự nhiên */
+  function mixPigmentColors(slots) {
+    var total = 0;
+    var sumR = 0, sumG = 0, sumB = 0;
+    var logR = 0, logG = 0, logB = 0;
+    slots.forEach(function (slot) {
+      var w = Math.max(0, Number(slot.parts) || 0);
+      if (w === 0) return;
+      var rgb = toRgbObj(slot.hex);
+      var r = Math.max(1, rgb.r) / 255;
+      var g = Math.max(1, rgb.g) / 255;
+      var b = Math.max(1, rgb.b) / 255;
+      total += w;
+      sumR += r * w;
+      sumG += g * w;
+      sumB += b * w;
+      logR += Math.log(r) * w;
+      logG += Math.log(g) * w;
+      logB += Math.log(b) * w;
+    });
+    if (total === 0) return "#FFFFFF";
+
+    var linR = sumR / total;
+    var linG = sumG / total;
+    var linB = sumB / total;
+    var geoR = Math.exp(logR / total);
+    var geoG = Math.exp(logG / total);
+    var geoB = Math.exp(logB / total);
+
+    // Kết hợp 55% trừ sắc (giống màu nước/sơn) + 45% tuyến tính để không bị quá tối
+    var rr = Math.round(Math.max(0, Math.min(255, (geoR * 0.55 + linR * 0.45) * 255)));
+    var gg = Math.round(Math.max(0, Math.min(255, (geoG * 0.55 + linG * 0.45) * 255)));
+    var bb = Math.round(Math.max(0, Math.min(255, (geoB * 0.55 + linB * 0.45) * 255)));
+    return "#" + [rr, gg, bb].map(function (v) { return v.toString(16).padStart(2, "0"); }).join("").toUpperCase();
+  }
+
+  function drawColorWheel() {
+    var wheel = document.getElementById("color-wheel-canvas");
+    if (!wheel) return;
+    var wctx = wheel.getContext("2d");
+    var w = wheel.width;
+    var h = wheel.height;
+    var cx = w / 2;
+    var cy = h / 2;
+    var r = Math.min(cx, cy) - 6;
+
+    wctx.clearRect(0, 0, w, h);
+    for (var angle = 0; angle < 360; angle += 1) {
+      var start = ((angle - 0.6) * Math.PI) / 180;
+      var end = ((angle + 1.2) * Math.PI) / 180;
+      var grad = wctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      grad.addColorStop(0, "hsl(" + angle + ", 0%, " + wheelLightness + "%)");
+      grad.addColorStop(1, "hsl(" + angle + ", 100%, " + wheelLightness + "%)");
+      wctx.beginPath();
+      wctx.moveTo(cx, cy);
+      wctx.arc(cx, cy, r, start, end);
+      wctx.closePath();
+      wctx.fillStyle = grad;
+      wctx.fill();
+    }
+
+    wctx.strokeStyle = "rgba(24,24,27,0.14)";
+    wctx.lineWidth = 1;
+    wctx.beginPath();
+    wctx.arc(cx, cy, r, 0, Math.PI * 2);
+    wctx.stroke();
+
+    var active = mixSlots[activeMixSlot] || mixSlots[0];
+    if (!active) return;
+    var hsl = hexToHsl(active.hex);
+    var dist = (hsl.s / 100) * r;
+    var rad = (hsl.h * Math.PI) / 180;
+    var ax = cx + Math.cos(rad) * dist;
+    var ay = cy + Math.sin(rad) * dist;
+
+    var markers = [];
+    if (wheelHarmony === "analogous") markers = [-30, 30];
+    else if (wheelHarmony === "complementary") markers = [180];
+    else if (wheelHarmony === "triadic") markers = [120, 240];
+
+    markers.forEach(function (offset) {
+      var mh = (hsl.h + offset + 360) % 360;
+      var mrad = (mh * Math.PI) / 180;
+      var mx = cx + Math.cos(mrad) * dist;
+      var my = cy + Math.sin(mrad) * dist;
+      wctx.save();
+      wctx.strokeStyle = "rgba(255,255,255,0.85)";
+      wctx.lineWidth = 1.5;
+      wctx.setLineDash([4, 3]);
+      wctx.beginPath();
+      wctx.moveTo(ax, ay);
+      wctx.lineTo(mx, my);
+      wctx.stroke();
+      wctx.setLineDash([]);
+      wctx.beginPath();
+      wctx.arc(mx, my, 6, 0, Math.PI * 2);
+      wctx.fillStyle = hslToHex(mh, hsl.s, wheelLightness);
+      wctx.fill();
+      wctx.strokeStyle = "#FFFFFF";
+      wctx.lineWidth = 2;
+      wctx.stroke();
+      wctx.restore();
+    });
+
+    // Điểm màu đang chọn
+    wctx.save();
+    wctx.beginPath();
+    wctx.arc(ax, ay, 8, 0, Math.PI * 2);
+    wctx.fillStyle = active.hex;
+    wctx.fill();
+    wctx.lineWidth = 2.5;
+    wctx.strokeStyle = "#FFFFFF";
+    wctx.stroke();
+    wctx.lineWidth = 1;
+    wctx.strokeStyle = "#18181B";
+    wctx.stroke();
+    wctx.restore();
+  }
+
+  function hslToHex(h, s, l) {
+    s /= 100;
+    l /= 100;
+    var k = function (n) { return (n + h / 30) % 12; };
+    var a = s * Math.min(l, 1 - l);
+    var f = function (n) { return l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); };
+    var r = Math.round(255 * f(0));
+    var g = Math.round(255 * f(8));
+    var b = Math.round(255 * f(4));
+    return "#" + [r, g, b].map(function (v) { return v.toString(16).padStart(2, "0"); }).join("").toUpperCase();
+  }
+
+  function hexToHsl(hex) {
+    var rgb = toRgbObj(hex);
+    var r = rgb.r / 255, g = rgb.g / 255, b = rgb.b / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var h = 0, s = 0, l = (max + min) / 2;
+    if (max !== min) {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+      else if (max === g) h = ((b - r) / d + 2) * 60;
+      else h = ((r - g) / d + 4) * 60;
+    }
+    return { h: h, s: s * 100, l: l * 100 };
+  }
+
+  function describeColorName(rgb) {
+    var r = rgb.r / 255, g = rgb.g / 255, b = rgb.b / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var l = (max + min) / 2;
+    var d = max - min;
+    var s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    if (l > 0.9) return "Trắng ngà";
+    if (l < 0.14) return "Đen trầm";
+    if (s < 0.14) return l > 0.6 ? "Xám sáng" : "Xám trung tính";
+    var h = 0;
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+    else if (max === g) h = ((b - r) / d + 2) * 60;
+    else h = ((r - g) / d + 4) * 60;
+    if (h < 20 || h >= 345) return l > 0.65 ? "Hồng phấn" : "Đỏ";
+    if (h < 45) return l < 0.42 ? "Nâu đất" : "Cam";
+    if (h < 70) return l < 0.45 ? "Nâu vàng" : "Vàng";
+    if (h < 165) return "Xanh lục";
+    if (h < 200) return "Xanh ngọc";
+    if (h < 255) return l < 0.35 ? "Xanh chàm" : "Xanh lam";
+    if (h < 295) return "Tím";
+    return "Hồng tím";
   }
 
   function renderAssignmentSelect() {
