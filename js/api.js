@@ -63,19 +63,26 @@ function persistDemoDb() {
   }
 }
 
-async function loadDemoDb() {
-  if (demoDbMemory) return demoDbMemory;
+function readDemoDbCache() {
   try {
     const cached = localStorage.getItem(DEMO_DB_KEY);
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      if (parsed && typeof parsed === "object") {
-        demoDbMemory = parsed;
-        return demoDbMemory;
-      }
-    }
+    if (!cached) return null;
+    const parsed = JSON.parse(cached);
+    return parsed && typeof parsed === "object" ? parsed : null;
   } catch (_) {
     /* ignore corrupt cache */
+    return null;
+  }
+}
+
+async function loadDemoDb() {
+  if (demoDbMemory) return demoDbMemory;
+  const cached = readDemoDbCache();
+  /* Máy lập trình viên: db.json trên đĩa là nguồn thật, sửa file là trang thấy ngay.
+     GitHub Pages: đọc localStorage để chỉnh sửa trong demo còn sót lại giữa các trang. */
+  if (cached && !isOwnerMachine()) {
+    demoDbMemory = cached;
+    return demoDbMemory;
   }
 
   if (!demoDbLoadPromise) {
@@ -88,6 +95,13 @@ async function loadDemoDb() {
         demoDbMemory = data && typeof data === "object" ? data : {};
         persistDemoDb();
         return demoDbMemory;
+      })
+      .catch((err) => {
+        if (cached) {
+          demoDbMemory = cached;
+          return demoDbMemory;
+        }
+        throw err;
       })
       .finally(() => {
         demoDbLoadPromise = null;
