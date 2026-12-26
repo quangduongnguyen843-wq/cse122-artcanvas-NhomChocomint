@@ -1534,3 +1534,76 @@
     min-width: 0;
   }
 }
+
+/* ---------- Phòng luyện vẽ tĩnh vật (canvas 3D tự dựng) ---------- */
+
+.sp-stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sp-shapes { gap: 5px; }
+.sp-canvas-wrap {
+  position: relative;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--soft-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+.sp-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  background: #1b2338;
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  touch-action: none;
+}
+.sp-canvas-wrap canvas.is-grabbing { cursor: grabbing; }
+.sp-canvas-wrap canvas:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.sp-hint {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  margin: 0;
+  padding: 5px 11px;
+  font-size: 11px;
+  color: #f2e8d5;
+  background: rgba(12, 16, 28, 0.55);
+  border-radius: 999px;
+  pointer-events: none;
+}
+.sp-view-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr)); gap: 6px; }
+.sp-view-pills .sv-tool-btn { font-size: 11.5px; padding: 7px 8px; }
+.sp-readout { margin: 0; font-size: 12.5px; color: var(--stone); font-variant-numeric: tabular-nums; }
+.sp-note { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); }
+.sp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.sp-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.sp-step {
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--soft-border);
+  border-top: 3px solid var(--vermilion);
+  border-radius: var(--radius-md);
+}
+.sp-step:nth-child(2) { border-top-color: var(--indigo); }
+.sp-step:nth-child(3) { border-top-color: var(--amber); }
+.sp-step:nth-child(4) { border-top-color: var(--moss); }
+.sp-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--vermilion-tint);
+  color: var(--vermilion);
+  font-size: 12px;
+  font-weight: 700;
+}
+.sp-step p { margin: 0; font-size: 12.8px; line-height: 1.6; color: var(--ink-soft); }
+.sp-step em { color: var(--vermilion); font-style: normal; font-weight: 600; }
+
+@media (max-width: 900px) {
+  .sp-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .sp-steps, .sp-view-pills { grid-template-columns: minmax(0, 1fr); }
+  .sp-hint { font-size: 10px; left: 16px; bottom: 16px; }
+}
