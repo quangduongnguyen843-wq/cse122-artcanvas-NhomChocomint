@@ -25,12 +25,13 @@ artcanvas/
 │
 ├── visitor-art-overview.html     # Khách: tổng quan mỹ thuật
 ├── visitor-gallery-preview.html  # Khách: triển lãm tiêu biểu (isFeatured)
-├── visitor-gallery-3d.html       # Khách: phòng tranh 3D (CSS 3D transforms, không thư viện ngoài)
+├── visitor-gallery-3d.html       # Khách: phòng tranh 3D (CSS 3D transforms, toàn màn hình bằng nút hoặc phím F)
+├── visitor-still-life.html       # Khách: dạy vẽ tĩnh vật (bàn xoay khối CSS 3D: xoay, zoom, sáng – bóng đổ, góc nhìn)
 ├── visitor-art-feedback.html     # Khách: góp ý & cảm nhận (feedbacks)
 │
 ├── student-dashboard.html        # HS: góc học tập (flashcard + quiz demo có sẵn)
 ├── student-canvas.html           # HS: xưởng vẽ canvas (brushPresets + colorPalettes)
-├── student-practice.html         # HS: luyện vẽ tĩnh vật 3D trên canvas (xoay, zoom, sáng – bóng đổ)
+├── student-practice.html         # HS: luyện vẽ tĩnh vật 3D trên canvas (xoay, zoom, sáng – bóng đổ) + dạy vẽ tích hợp
 ├── student-gallery.html          # HS: phòng tranh cá nhân (so sánh Trước & Sau)
 ├── student-submission.html       # HS: nộp bài & phiên bản
 │
@@ -93,6 +94,15 @@ và báo "Đã nạp dữ liệu Demo" ở thanh trạng thái đầu trang. Dù
   `artworks[].exhibit = { active, wall, order, note, spotlight, updatedAt }`
   (`wall`: `back` \| `left` \| `right`; sức chứa 3/2/2) và luôn đồng bộ `isFeatured = active`
   để trang Khách cũ không cần đổi bộ lọc.
+- **Hai cách xem phòng tranh:** `visitor-gallery-preview.html` (lưới ảnh, giữ nguyên) và
+  `visitor-gallery-3d.html` (đi bộ trong phòng, có nút **Toàn màn hình** / phím **F**); trang HS
+  `student-gallery.html` nối sang bản 3D bằng cụm `sg-viewswitch`.
+- **Dạy vẽ tĩnh vật cho Khách:** `visitor-still-life.html` dựng khối bằng CSS 3D thuần
+  (xoay, phóng to, dời đèn, bóng đổ, góc nhìn dựng sẵn) — bản rút gọn của `student-practice.html`.
+- **Dạy vẽ tích hợp trong `student-practice.html`:** ngoài bàn vẽ canvas, trang HS có khối kiến thức
+  ngay dưới stage — `sp-tones` (năm bậc sáng tối), `sp-steps` (bốn bước dựng hình), `sp-tips` (ba mẹo đọc
+  bóng / chọn góc / thang xám) — và bảng **Gợi ý quan sát** `#sp-coach` do `updateCoach()` trong
+  `js/student-practice.js` viết lại mỗi lần xoay, đổi đèn hoặc bật/tắt bóng đổ.
 - **Flashcard / Quiz:** nhúng trong `lessons[].flashcards` và `lessons[].quiz`.
 - **Phiên đăng nhập giả lập:** `localStorage` khóa `artcanvas.currentUser`
   (`getCurrentUser` / `setCurrentUser` / `logout` trong `js/api.js`).
@@ -149,7 +159,8 @@ refactor(layout): tách hàm render sidebar
 1. Mở `index.html` → tự vào **Tổng quan Mỹ thuật** (Khách) — thanh API báo đã kết nối.
 2. Footer → **Triển lãm Tiêu biểu**: thấy tranh `isFeatured` kèm nhận xét giáo viên.
 3. Demo Switcher → **Học sinh**: Góc học tập có flashcard lật + trắc nghiệm chạy được.
-   Mục **Luyện vẽ tĩnh vật**: kéo chuột để xoay, lăn chuột để zoom, đổi góc sáng và bật/tắt nét.
+   Mục **Luyện vẽ tĩnh vật**: kéo chuột để xoay, lăn chuột để zoom, đổi góc sáng và bật/tắt nét;
+   bảng **Gợi ý quan sát** đổi theo từng thao tác, bên dưới là năm bậc sáng tối + bốn bước dựng hình.
 4. Demo Switcher → **Giáo viên**: Chấm điểm thấy hàng đợi `status=submitted`. Ngay trên bảng chấm điểm có
    khối **Bố trí Phòng tranh 3D**: bật treo một tác phẩm, chọn tường/thứ tự, viết chú thích bảng tên, chọn
    tác phẩm tâm điểm rồi mở **Phòng tranh 3D** (Khách) kiểm tra — tranh hiện đúng tường và đúng thứ tự.
