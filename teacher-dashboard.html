@@ -95,10 +95,35 @@
       </section>
     </div>
 
+    <div class="tv-split-grid">
+      <section class="card" aria-label="Lịch lớp học">
+        <div class="section-head">
+          <h2>Lịch lớp học sắp tới</h2>
+          <div class="action-group">
+            <button class="btn btn-outline btn-sm" type="button" id="btn-new-event">+ Thêm sự kiện</button>
+          </div>
+        </div>
+        <div class="tv-announcement-list" id="upcoming-events"></div>
+      </section>
+
+      <section class="card" aria-label="Triển lãm và thảo luận lớp">
+        <div class="section-head">
+          <h2>Triển lãm &amp; Thảo luận lớp</h2>
+          <span class="badge badge-moss" id="featured-count-badge">0 bài tiêu biểu</span>
+        </div>
+        <div class="tv-exhibit-strip" id="exhibition-strip"></div>
+        <p class="small-caps" style="margin:16px 0 8px;color:var(--stone)">Thảo luận gần đây</p>
+        <div class="tv-announcement-list" id="discussion-mini"></div>
+      </section>
+    </div>
+
     <section class="card" aria-label="Hoạt động gần đây">
       <div class="section-head">
         <h2>Hoạt động gần đây</h2>
-        <a class="btn btn-primary btn-sm" href="teacher-grading.html">Mở trang Chấm điểm →</a>
+        <div class="action-group">
+          <a class="btn btn-outline btn-sm" href="teacher-class-analysis.html">Phân tích &amp; Báo cáo lớp</a>
+          <a class="btn btn-primary btn-sm" href="teacher-grading.html">Mở trang Chấm điểm →</a>
+        </div>
       </div>
       <div class="table-wrap">
         <table class="table-editorial">
@@ -143,6 +168,45 @@
           <div class="modal-foot">
             <button class="btn btn-outline btn-sm" type="button" data-modal-close>Hủy</button>
             <button class="btn btn-primary btn-sm" type="submit">Đăng thông báo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="modal-overlay" id="event-modal" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="event-modal-title">Thêm sự kiện lớp học</h3>
+          <button class="modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <form id="event-form">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="evt-title">Tên sự kiện *</label>
+              <input class="form-control" id="evt-title" required placeholder="VD: Chấm bài đợt 1">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="evt-date">Ngày *</label>
+                <input class="form-control" id="evt-date" type="date" required>
+              </div>
+              <div class="form-group">
+                <label for="evt-type">Loại</label>
+                <select class="form-control" id="evt-type">
+                  <option value="deadline">Hạn nộp</option>
+                  <option value="grading">Chấm bài</option>
+                  <option value="lesson">Bài giảng</option>
+                  <option value="exhibition">Triển lãm</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label for="evt-desc">Ghi chú</label>
+              <textarea class="form-control" id="evt-desc" placeholder="Nội dung nhắc nhở…"></textarea>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn btn-outline btn-sm" type="button" data-modal-close>Hủy</button>
+            <button class="btn btn-primary btn-sm" type="submit">Lưu sự kiện</button>
           </div>
         </form>
       </div>

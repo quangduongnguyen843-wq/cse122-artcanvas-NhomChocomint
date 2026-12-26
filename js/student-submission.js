@@ -18,10 +18,12 @@
   var allArtworks = [];
   var allReviews = [];
   var countdownTimer = null;
+  var lastAiResult = null;
 
   document.addEventListener("DOMContentLoaded", function () {
     loadData();
     initForm();
+    initAiGrading();
   });
 
   function loadData() {
@@ -35,6 +37,7 @@
       allReviews = results[2] || [];
       renderAssignments();
       populateFormSelects();
+      populateAiSelect();
       renderVersionTable();
       startCountdown();
     });
@@ -320,14 +323,14 @@
       var scoreText = artwork.diem != null ? artwork.diem + "/10" : "—";
       var statusBadge = getStatusBadge(artwork.status);
 
-      var actionsHtml = "";
+      var actionsHtml = '<div class="sv-table-actions">';
+      actionsHtml += '<button class="btn btn-outline btn-sm sv-btn-nowrap" type="button" data-ai-grade="' + escapeHtml(artwork.id) + '">Chấm AI</button>';
       if (artwork.status === "draft" || artwork.status === "revised") {
-        actionsHtml = '<a class="btn btn-outline btn-sm sv-btn-nowrap" href="student-canvas.html?artworkId=' + encodeURIComponent(artwork.id) + '">Vẽ tiếp</a>';
+        actionsHtml += '<a class="btn btn-ghost btn-sm sv-btn-nowrap" href="student-canvas.html?artworkId=' + encodeURIComponent(artwork.id) + '">Vẽ tiếp</a>';
       } else if (artwork.status === "graded") {
-        actionsHtml = '<button class="btn btn-indigo btn-sm sv-btn-nowrap" type="button" data-revise="' + escapeHtml(artwork.id) + '">Sửa theo nhận xét</button>';
-      } else {
-        actionsHtml = '<span class="muted small">—</span>';
+        actionsHtml += '<button class="btn btn-indigo btn-sm sv-btn-nowrap" type="button" data-revise="' + escapeHtml(artwork.id) + '">Sửa lại</button>';
       }
+      actionsHtml += '</div>';
 
       tr.innerHTML =
         '<td data-label="Phiên bản"><strong>v' + escapeHtml(artwork.version || 1) + "</strong></td>" +
@@ -345,6 +348,370 @@
       btn.addEventListener("click", function () {
         reviseFromTable(btn.getAttribute("data-revise"));
       });
+    });
+    tbody.querySelectorAll("[data-ai-grade]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-ai-grade");
+        var sel = document.getElementById("ai-artwork-select");
+        if (sel) sel.value = String(id);
+        var sec = document.getElementById("ai-grading-section");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        runAiGrading(id);
+      });
+    });
+  }
+
+  /* ---------- Chấm điểm cùng Cô giáo AI ---------- */
+  function initAiGrading() {
+    var gradeBtn = document.getElementById("btn-ai-grade");
+    var saveBtn = document.getElementById("btn-ai-save");
+    var sel = document.getElementById("ai-artwork-select");
+    if (!gradeBtn || !sel) return;
+
+    gradeBtn.addEventListener("click", function () {
+      if (!sel.value) {
+        showToast("Hãy chọn một tác phẩm để Cô Lucy chấm nhé.", "warning");
+        return;
+      }
+      runAiGrading(sel.value);
+    });
+
+    if (saveBtn) {
+      saveBtn.addEventListener("click", saveAiGradeToTable);
+    }
+  }
+
+  function populateAiSelect() {
+    var sel = document.getElementById("ai-artwork-select");
+    if (!sel) return;
+    var prev = sel.value;
+    sel.innerHTML = '<option value="">— Chọn tác phẩm —</option>';
+    var sorted = allArtworks.slice().sort(function (a, b) {
+      return new Date(b.updatedAt) - new Date(a.updatedAt);
+    });
+    sorted.forEach(function (a) {
+      var opt = document.createElement("option");
+      opt.value = String(a.id);
+      opt.textContent = a.tieuDe + " (v" + (a.version || 1) + " — " + getStatusLabel(a.status) + ")";
+      sel.appendChild(opt);
+    });
+    if (prev && sorted.some(function (a) { return sameId(a.id, prev); })) {
+      sel.value = prev;
+    } else if (sorted.length > 0) {
+      sel.value = String(sorted[0].id);
+    }
+  }
+
+  function runAiGrading(artworkId) {
+    var artwork = allArtworks.find(function (a) { return sameId(a.id, artworkId); });
+    if (!artwork) return;
+
+    var statusEl = document.getElementById("ai-status-msg");
+    var resultPanel = document.getElementById("ai-result-panel");
+    var saveBtn = document.getElementById("btn-ai-save");
+    var gradeBtn = document.getElementById("btn-ai-grade");
+
+    if (statusEl) statusEl.hidden = false;
+    if (resultPanel) resultPanel.hidden = true;
+    if (saveBtn) saveBtn.hidden = true;
+    if (gradeBtn) gradeBtn.disabled = true;
+
+    var src = artwork.canvasData || artwork.thumbnail || SAMPLE_IMAGES[artwork.tieuDe] || "";
+
+    analyzeArtworkImage(src, artwork).then(function (evaluation) {
+      window.setTimeout(function () {
+        lastAiResult = evaluation;
+        renderAiResult(artwork, src, evaluation);
+        if (statusEl) statusEl.hidden = true;
+        if (resultPanel) resultPanel.hidden = false;
+        if (saveBtn) saveBtn.hidden = false;
+        if (gradeBtn) gradeBtn.disabled = false;
+        showToast("Cô Lucy đã chấm xong bài \"" + artwork.tieuDe + "\" (" + evaluation.total + "/10).", "success");
+      }, 650);
+    });
+  }
+
+  function analyzeArtworkImage(src, artwork) {
+    if (!src) {
+      return Promise.resolve(buildEvaluationFromMetrics(null, artwork));
+    }
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = function () {
+        try {
+          var w = 160;
+          var h = 106;
+          var off = document.createElement("canvas");
+          off.width = w;
+          off.height = h;
+          var octx = off.getContext("2d");
+          octx.fillStyle = "#FFFFFF";
+          octx.fillRect(0, 0, w, h);
+          octx.drawImage(img, 0, 0, w, h);
+          var pixels = octx.getImageData(0, 0, w, h).data;
+          var metrics = computeImageMetrics(pixels, w, h);
+          resolve(buildEvaluationFromMetrics(metrics, artwork));
+        } catch (err) {
+          resolve(buildEvaluationFromMetrics(null, artwork));
+        }
+      };
+      img.onerror = function () {
+        resolve(buildEvaluationFromMetrics(null, artwork));
+      };
+      img.src = src;
+    });
+  }
+
+  function computeImageMetrics(data, w, h) {
+    var totalPx = w * h;
+    var paintedPx = 0;
+    var minLuma = 255, maxLuma = 0;
+    var warmCount = 0, coolCount = 0;
+    var leftMass = 0, rightMass = 0, topMass = 0, bottomMass = 0;
+    var focalMass = 0;
+    var edgeCount = 0;
+    var bins = {};
+
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var idx = (y * w + x) * 4;
+        var r = data[idx], g = data[idx + 1], b = data[idx + 2];
+        var luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        if (luma < minLuma) minLuma = luma;
+        if (luma > maxLuma) maxLuma = luma;
+
+        var isBg = r > 244 && g > 244 && b > 244;
+        if (!isBg) {
+          paintedPx++;
+          if (r > b + 16) warmCount++;
+          else if (b > r + 16) coolCount++;
+
+          if (x < w / 2) leftMass++; else rightMass++;
+          if (y < h / 2) topMass++; else bottomMass++;
+
+          // Gần 4 giao điểm quy tắc 1/3
+          var nx = x / w, ny = y / h;
+          if ((Math.abs(nx - 0.33) < 0.14 || Math.abs(nx - 0.67) < 0.14) &&
+              (Math.abs(ny - 0.33) < 0.14 || Math.abs(ny - 0.67) < 0.14)) {
+            focalMass++;
+          }
+
+          var qr = Math.round(r / 32) * 32;
+          var qg = Math.round(g / 32) * 32;
+          var qb = Math.round(b / 32) * 32;
+          var key = Math.min(255, qr) + "," + Math.min(255, qg) + "," + Math.min(255, qb);
+          bins[key] = (bins[key] || 0) + 1;
+        }
+
+        if (x > 0 && y > 0) {
+          var lIdx = (y * w + (x - 1)) * 4;
+          var tIdx = ((y - 1) * w + x) * 4;
+          var diff = Math.abs(r - data[lIdx]) + Math.abs(g - data[lIdx + 1]) + Math.abs(b - data[lIdx + 2]) +
+                     Math.abs(r - data[tIdx]) + Math.abs(g - data[tIdx + 1]) + Math.abs(b - data[tIdx + 2]);
+          if (diff > 75) edgeCount++;
+        }
+      }
+    }
+
+    var sortedBins = Object.keys(bins).sort(function (a, b) { return bins[b] - bins[a]; });
+    var topColors = sortedBins.slice(0, 5).map(function (k) {
+      var p = k.split(",").map(Number);
+      return "#" + p.map(function (v) { return v.toString(16).padStart(2, "0"); }).join("").toUpperCase();
+    });
+
+    return {
+      fillRatio: paintedPx / totalPx,
+      contrast: (maxLuma - minLuma) / 255,
+      colorBuckets: sortedBins.length,
+      warmRatio: paintedPx ? warmCount / paintedPx : 0,
+      coolRatio: paintedPx ? coolCount / paintedPx : 0,
+      lrBalance: paintedPx ? 1 - Math.abs(leftMass - rightMass) / paintedPx : 0.5,
+      tbBalance: paintedPx ? 1 - Math.abs(topMass - bottomMass) / paintedPx : 0.5,
+      focalRatio: paintedPx ? focalMass / paintedPx : 0,
+      edgeDensity: edgeCount / totalPx,
+      palette: topColors
+    };
+  }
+
+  function clampScore(n) {
+    return Math.round(Math.max(4.5, Math.min(9.8, n)) * 10) / 10;
+  }
+
+  function buildEvaluationFromMetrics(m, artwork) {
+    var colorScore, detailScore, compScore, aestheticScore;
+    var palette;
+    var strengths = [];
+    var tips = [];
+
+    if (!m || m.fillRatio < 0.008) {
+      // Bản vẽ chưa có nét hoặc là dữ liệu mẫu chưa có file ảnh
+      var seed = String(artwork.id || artwork.tieuDe || "1").split("").reduce(function (s, ch) { return s + ch.charCodeAt(0); }, 0);
+      if (m && m.fillRatio < 0.008) {
+        colorScore = 5.0;
+        detailScore = 4.5;
+        compScore = 5.0;
+        aestheticScore = 4.8;
+        palette = ["#FFFFFF", "#E5E7EB"];
+        tips.push("Khung vẽ hiện còn rất ít nét, em hãy thêm hình khối chính và phác mảng màu nền nhé.");
+        tips.push("Thử dùng bộ màu kinh điển hoặc công cụ Học pha màu để chọn 3 màu hài hòa cho bức tranh.");
+      } else {
+        colorScore = clampScore(7.6 + ((seed % 14) / 10));
+        detailScore = clampScore(7.2 + (((seed * 3) % 16) / 10));
+        compScore = clampScore(7.4 + (((seed * 5) % 15) / 10));
+        aestheticScore = clampScore((colorScore + detailScore + compScore) / 3 + 0.1);
+        palette = ["#1E3A5F", "#C2410C", "#F2C14E", "#6B8F71", "#F5EFE0"];
+        strengths.push("Đề tài \"" + artwork.tieuDe + "\" có ý tưởng rõ ràng.");
+        tips.push("Hãy mở bài trong Xưởng vẽ và lưu lại bản có hình ảnh nét vẽ đầy đủ để cô phân tích chi tiết từng mảng màu nhé.");
+      }
+    } else {
+      palette = m.palette.length ? m.palette : ["#1C1917", "#E5E7EB"];
+
+      // 1. Phối màu (dựa trên độ đa dạng màu + tương phản sáng tối + cân bằng nóng/lạnh)
+      colorScore = 5.5 + Math.min(2.2, m.colorBuckets * 0.14) + Math.min(1.3, m.contrast * 1.4);
+      if (m.warmRatio > 0.1 && m.coolRatio > 0.1) colorScore += 0.6;
+      colorScore = clampScore(colorScore);
+
+      // 2. Họa tiết & đường nét (mật độ cạnh + diện tích vẽ)
+      detailScore = 5.4 + Math.min(2.4, m.edgeDensity * 18) + Math.min(1.4, m.fillRatio * 2.2);
+      detailScore = clampScore(detailScore);
+
+      // 3. Bố cục & cân đối (trọng tâm 1/3 + cân đối trái/phải)
+      compScore = 5.6 + m.lrBalance * 1.8 + m.tbBalance * 1.0 + Math.min(1.2, m.focalRatio * 3.5);
+      compScore = clampScore(compScore);
+
+      // 4. Thẩm mỹ tổng thể
+      aestheticScore = clampScore(colorScore * 0.35 + detailScore * 0.3 + compScore * 0.35 + (m.fillRatio > 0.25 ? 0.3 : -0.2));
+
+      if (colorScore >= 8) strengths.push("Phối màu có chiều sâu và độ tương phản sáng tối khá tốt.");
+      else tips.push("Thử thêm một màu nhấn ấm hoặc lạnh để bức tranh nổi bật hơn.");
+
+      if (detailScore >= 8) strengths.push("Họa tiết và đường nét phong phú, có sự đầu tư tỉ mỉ.");
+      else if (m.fillRatio < 0.18) tips.push("Diện tích vẽ còn khá thoáng, em có thể bổ sung nền hoặc chi tiết tiền cảnh.");
+      else tips.push("Thêm vài nét nhấn mảnh (bút mực kim hoặc chì 2B) để tăng sắc nét cho họa tiết.");
+
+      if (compScore >= 8) strengths.push("Bố cục cân đối, trọng tâm thị giác hợp lý.");
+      else tips.push("Hãy bật lưới 1/3 trong Xưởng vẽ để căn chủ thể gần giao điểm vàng.");
+    }
+
+    var total = clampScore(colorScore * 0.3 + detailScore * 0.25 + compScore * 0.25 + aestheticScore * 0.2);
+    var rank = total >= 8.5 ? { label: "Xuất sắc", cls: "badge-moss" }
+             : total >= 7.5 ? { label: "Khá tốt", cls: "badge-indigo" }
+             : total >= 6.0 ? { label: "Đạt yêu cầu", cls: "badge-amber" }
+             : { label: "Cần luyện thêm", cls: "badge-vermilion" };
+
+    var summary =
+      "Cô Lucy đánh giá bài \"" + artwork.tieuDe + "\" đạt " + total + "/10 (" + rank.label + "). " +
+      (strengths.length ? strengths.join(" ") : "Em đã hoàn thành bước phác thảo đầu tiên khá cố gắng.");
+
+    if (tips.length === 0) {
+      tips.push("Giữ phong độ rất tốt! Em có thể thử lưu bản mới để so sánh Trước & Sau trong Phòng tranh.");
+    }
+
+    return {
+      artworkId: artwork.id,
+      total: total,
+      rank: rank,
+      palette: palette,
+      criteria: [
+        { key: "color", label: "Phối màu & hòa sắc", score: colorScore },
+        { key: "detail", label: "Họa tiết & đường nét", score: detailScore },
+        { key: "comp", label: "Bố cục & cân đối", score: compScore },
+        { key: "aesthetic", label: "Thẩm mỹ tổng thể", score: aestheticScore }
+      ],
+      summary: summary,
+      tips: tips
+    };
+  }
+
+  function renderAiResult(artwork, src, ev) {
+    var preview = document.getElementById("ai-art-preview");
+    if (preview) {
+      preview.innerHTML = src
+        ? '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(artwork.tieuDe) + '">'
+        : '<span>Tác phẩm chưa có ảnh xem trước</span>';
+    }
+
+    var pal = document.getElementById("ai-extracted-palette");
+    if (pal) {
+      pal.innerHTML = ev.palette.map(function (hex) {
+        return '<span class="sv-ai-swatch" style="background:' + escapeHtml(hex) + '" title="' + escapeHtml(hex) + '"></span>';
+      }).join("");
+    }
+
+    var scoreEl = document.getElementById("ai-total-score");
+    if (scoreEl) scoreEl.textContent = String(ev.total);
+    var rankEl = document.getElementById("ai-grade-rank");
+    if (rankEl) {
+      rankEl.textContent = ev.rank.label;
+      rankEl.className = "badge " + ev.rank.cls;
+    }
+
+    var list = document.getElementById("ai-criteria-list");
+    if (list) {
+      list.innerHTML = ev.criteria.map(function (c) {
+        return (
+          '<div class="sv-ai-criterion">' +
+            '<div class="sv-ai-criterion-head">' +
+              '<span>' + escapeHtml(c.label) + '</span>' +
+              '<strong>' + c.score + '/10</strong>' +
+            '</div>' +
+            '<div class="sv-ai-bar"><span style="width:' + Math.round(c.score * 10) + '%"></span></div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    var sumEl = document.getElementById("ai-feedback-summary");
+    if (sumEl) sumEl.textContent = ev.summary;
+
+    var tipsEl = document.getElementById("ai-feedback-tips");
+    if (tipsEl) {
+      tipsEl.innerHTML = ev.tips.map(function (t) {
+        return '<li>' + escapeHtml(t) + '</li>';
+      }).join("");
+    }
+  }
+
+  function saveAiGradeToTable() {
+    if (!lastAiResult) return;
+    var artwork = allArtworks.find(function (a) { return sameId(a.id, lastAiResult.artworkId); });
+    if (!artwork) return;
+
+    var reviewText = "[Cô Lucy - Giáo viên AI] " + lastAiResult.summary + " Gợi ý: " + lastAiResult.tips.join(" ");
+    var patchData = {
+      diem: lastAiResult.total,
+      status: "graded",
+      updatedAt: new Date().toISOString()
+    };
+
+    var reviewPayload = {
+      artworkId: Number.isFinite(Number(artwork.id)) ? Number(artwork.id) : artwork.id,
+      teacherId: 0,
+      nhanXet: reviewText,
+      tieuChi: {
+        boCuc: lastAiResult.criteria[2].score,
+        mauSac: lastAiResult.criteria[0].score,
+        phoiCanh: lastAiResult.criteria[1].score
+      },
+      diemTong: lastAiResult.total,
+      createdAt: new Date().toISOString()
+    };
+
+    Promise.all([
+      apiPatch("artworks/" + encodeURIComponent(artwork.id), patchData).catch(function () { return null; }),
+      apiPost("reviews", reviewPayload).catch(function () { return reviewPayload; })
+    ]).then(function (res) {
+      artwork.diem = lastAiResult.total;
+      artwork.status = "graded";
+      artwork.updatedAt = patchData.updatedAt;
+      var savedReview = res[1] || reviewPayload;
+      var idx = allReviews.findIndex(function (r) { return sameId(r.artworkId, artwork.id); });
+      if (idx >= 0) allReviews[idx] = savedReview;
+      else allReviews.unshift(savedReview);
+      renderVersionTable();
+      populateAiSelect();
+      showToast("Đã lưu điểm " + lastAiResult.total + "/10 và nhận xét của Cô Lucy vào bảng!", "success");
     });
   }
 

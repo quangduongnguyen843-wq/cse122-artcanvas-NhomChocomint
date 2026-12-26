@@ -86,7 +86,10 @@
     if (list.length === 0) {
       setApiStatus("empty", meta.emptyText);
     } else {
-      setApiStatus("ok", `Đã kết nối JSON Server · tab "${meta.label}" có ${list.length} bản ghi.`);
+      const isDemo = typeof isStaticDemoHost === "function" && isStaticDemoHost();
+      setApiStatus("ok", isDemo
+        ? `Đã nạp dữ liệu Demo · tab "${meta.label}" có ${list.length} bản ghi.`
+        : `Đã kết nối JSON Server · tab "${meta.label}" có ${list.length} bản ghi.`);
     }
   }
 

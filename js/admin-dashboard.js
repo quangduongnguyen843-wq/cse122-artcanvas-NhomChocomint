@@ -22,7 +22,12 @@
       strip.querySelectorAll("[data-state]").forEach((pane) => { pane.hidden = pane.dataset.state !== mode; });
       if (mode === "error") strip.querySelector("[data-error-message]").textContent = message;
       if (mode === "empty") strip.querySelector(".state-empty .state-note").textContent = "Cả năm bảng dữ liệu tổng quan đều đang trống.";
-      if (mode === "ok") strip.querySelector(".api-ok").textContent = "Đã tải dữ liệu tổng quan từ JSON Server.";
+      if (mode === "ok") {
+        const isDemo = typeof isStaticDemoHost === "function" && isStaticDemoHost();
+        strip.querySelector(".api-ok").textContent = isDemo
+          ? "Đã nạp dữ liệu tổng quan từ bản Demo (db.json · lưu tạm trên trình duyệt)."
+          : "Đã tải dữ liệu tổng quan từ JSON Server.";
+      }
     }
 
     function render() {

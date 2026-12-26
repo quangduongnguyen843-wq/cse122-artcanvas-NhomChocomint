@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nộp bài &amp; Phiên bản — ArtCanvas</title>
-  <meta name="description" content="Học sinh nộp tác phẩm theo bài tập, quản lý phiên bản nháp — nộp — sửa lại và theo dõi hạn nộp.">
+  <title>Nộp bài &amp; Chấm điểm — ArtCanvas</title>
+  <meta name="description" content="Học sinh nộp tác phẩm theo bài tập, chấm điểm tự động và hỏi bài trực tiếp cùng Cô Lucy - Giáo viên AI.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,10 +16,10 @@
   <main id="app-main">
     <header class="page-head">
       <p class="kicker">ArtCanvas · Học sinh</p>
-      <h1 class="page-title">Nộp bài &amp; Phiên bản</h1>
+      <h1 class="page-title">Nộp bài &amp; Chấm điểm</h1>
       <p class="page-desc">
-        Bàn giao tác phẩm: chọn bài tập, chọn bản vẽ từ xưởng, nộp chính thức và
-        theo dõi vòng đời phiên bản — nháp, đã nộp, được chấm, sửa lại theo nhận xét.
+        Nộp tác phẩm theo đề vẽ, nhận chấm điểm và hỏi bài trực tiếp cùng Cô Lucy - Giáo viên AI về phối màu,
+        họa tiết, bố cục và cách cải thiện tranh.
       </p>
     </header>
 
@@ -90,9 +90,70 @@
       </form>
     </section>
 
-    <section class="sv-version-history" aria-label="Lịch sử phiên bản">
+    <section class="sv-ai-grading card" id="ai-grading-section" aria-label="Chấm điểm và hỏi bài cùng Cô Lucy - Giáo viên AI">
+      <div class="sv-ai-head">
+        <div class="sv-ai-teacher">
+          <img class="sv-ai-avatar-img" src="assets/student/teacher-lucy.png" alt="Cô Lucy - Giáo viên AI">
+          <div>
+            <h2 class="sv-ai-title">Cô Lucy - Giáo viên AI</h2>
+            <p class="muted small" style="margin:2px 0 0">Phân tích màu sắc, họa tiết đường nét, bố cục và giải đáp thắc mắc hội họa cho bạn.</p>
+          </div>
+        </div>
+        <span class="badge badge-indigo">Giáo viên AI</span>
+      </div>
+
+      <div class="sv-ai-controls">
+        <div class="form-group" style="margin:0;flex:1 1 260px">
+          <label for="ai-artwork-select">Chọn tác phẩm cần chấm</label>
+          <select id="ai-artwork-select" class="form-control">
+            <option value="">— Chọn tác phẩm —</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="button" id="btn-ai-grade">Chấm điểm cùng Cô Lucy</button>
+        <button class="btn btn-outline" type="button" id="btn-ai-save" hidden>Lưu điểm vào bảng</button>
+        <a class="btn btn-ghost" href="student-ai-chat.html">Hỏi bài Cô Lucy →</a>
+        <a class="btn btn-outline btn-sm" href="student-dashboard.html#student-ai-advisor">AI-3 Gợi ý đề tài →</a>
+      </div>
+
+      <div class="sv-ai-status" id="ai-status-msg" hidden aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Cô Lucy đang quan sát phối màu, họa tiết và bố cục bức tranh…</span>
+      </div>
+
+      <div class="sv-ai-result" id="ai-result-panel" hidden>
+        <div class="sv-ai-art-col">
+          <div class="sv-ai-preview" id="ai-art-preview">
+            <span>Chưa có ảnh xem trước</span>
+          </div>
+          <div class="sv-ai-palette-wrap">
+            <p class="sv-tool-group-label" style="margin:0 0 6px">Bảng màu nhận diện</p>
+            <div class="sv-ai-palette" id="ai-extracted-palette"></div>
+          </div>
+        </div>
+
+        <div class="sv-ai-score-col">
+          <div class="sv-ai-total-row">
+            <div>
+              <p class="sv-ai-score-label">Điểm đánh giá</p>
+              <p class="sv-ai-total-score"><strong id="ai-total-score">—</strong><span>/10</span></p>
+            </div>
+            <span class="badge badge-moss" id="ai-grade-rank">—</span>
+          </div>
+
+          <div class="sv-ai-criteria" id="ai-criteria-list"></div>
+
+          <div class="sv-ai-feedback">
+            <p class="sv-ai-feedback-title">Nhận xét của Cô Lucy</p>
+            <p id="ai-feedback-summary" style="margin:0 0 8px"></p>
+            <ul id="ai-feedback-tips" class="sv-ai-tips"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sv-version-history" aria-label="Lịch sử bài nộp và chấm điểm">
       <div class="section-head">
-        <h2>Lịch sử phiên bản</h2>
+        <h2>Lịch sử nộp bài &amp; chấm điểm</h2>
       </div>
       <div class="table-wrap">
         <table class="table-editorial" id="version-table">
