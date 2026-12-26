@@ -226,6 +226,63 @@
     });
   }
 
+  function initBackgroundParallax() {
+    if (document.body.dataset.role !== "visitor") return;
+
+    const root = document.documentElement;
+    const MAX_X = 72;
+    const MAX_Y = 48;
+    const BASE_ZOOM = 1.12;
+    let targetX = 0;
+    let targetY = 0;
+    let targetZoom = BASE_ZOOM;
+    let currentX = 0;
+    let currentY = 0;
+    let currentZoom = BASE_ZOOM;
+    let rafId = 0;
+
+    function animate() {
+      currentX += (targetX - currentX) * 0.12;
+      currentY += (targetY - currentY) * 0.12;
+      currentZoom += (targetZoom - currentZoom) * 0.12;
+      root.style.setProperty("--bg-pan-x", currentX.toFixed(2) + "px");
+      root.style.setProperty("--bg-pan-y", currentY.toFixed(2) + "px");
+      root.style.setProperty("--bg-zoom", currentZoom.toFixed(4));
+
+      if (
+        Math.abs(targetX - currentX) > 0.08 ||
+        Math.abs(targetY - currentY) > 0.08 ||
+        Math.abs(targetZoom - currentZoom) > 0.0008
+      ) {
+        rafId = window.requestAnimationFrame(animate);
+      } else {
+        rafId = 0;
+      }
+    }
+
+    function scheduleFrame() {
+      if (!rafId) rafId = window.requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      const nx = (e.clientX / (window.innerWidth || 1)) * 2 - 1;
+      const ny = (e.clientY / (window.innerHeight || 1)) * 2 - 1;
+      targetX = -nx * MAX_X;
+      targetY = -ny * MAX_Y;
+      targetZoom = BASE_ZOOM + 0.04;
+      scheduleFrame();
+    }, { passive: true });
+
+    document.addEventListener("mouseleave", () => {
+      targetX = 0;
+      targetY = 0;
+      targetZoom = BASE_ZOOM;
+      scheduleFrame();
+    });
+  }
+
+  initBackgroundParallax();
+
   const pages = { "visitor-art-overview": overview, "visitor-gallery-preview": gallery, "visitor-art-feedback": guestbook };
   pages[document.body.dataset.page]?.();
 })();
