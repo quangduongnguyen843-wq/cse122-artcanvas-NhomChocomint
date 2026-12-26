@@ -38,6 +38,7 @@ artcanvas/
 ├── teacher-theory-manage.html    # GV: quản lý lý thuyết (lessons + flashcards + quiz)
 ├── teacher-assignment.html       # GV: ra bài tập
 ├── teacher-grading.html          # GV: chấm điểm & nhận xét (reviews, isFeatured)
+├── teacher-exhibition.html       # GV: trưng bày tranh học sinh vào phòng tranh 3D
 ├── teacher-class-analysis.html   # GV: phân tích lớp học
 │
 ├── admin-dashboard.html          # Admin: bảng điều khiển hệ thống
@@ -82,6 +83,10 @@ Mở trực tiếp file bằng trình duyệt vẫn chạy, nhưng Live Server �
   - Tác phẩm: `status: "draft" | "submitted" | "graded" | "revised"`.
 - **Trước & Sau sửa:** bản sửa có `parentArtworkId` trỏ về bản gốc và `version` tăng dần.
 - **Triển lãm khách:** chỉ trưng bày tác phẩm `isFeatured: true`, kèm nhận xét từ `reviews`.
+- **Bố trí phòng tranh 3D:** thầy cô sắp tranh trên `teacher-exhibition.html`, dữ liệu ghi vào
+  `artworks[].exhibit = { active, wall, order, note, spotlight, updatedAt }`
+  (`wall`: `back` \| `left` \| `right`; sức chứa 3/2/2) và luôn đồng bộ `isFeatured = active`
+  để trang Khách cũ không cần đổi bộ lọc.
 - **Flashcard / Quiz:** nhúng trong `lessons[].flashcards` và `lessons[].quiz`.
 - **Phiên đăng nhập giả lập:** `localStorage` khóa `artcanvas.currentUser`
   (`getCurrentUser` / `setCurrentUser` / `logout` trong `js/api.js`).
@@ -138,6 +143,9 @@ refactor(layout): tách hàm render sidebar
 1. Mở `index.html` → tự vào **Tổng quan Mỹ thuật** (Khách) — thanh API báo đã kết nối.
 2. Footer → **Triển lãm Tiêu biểu**: thấy tranh `isFeatured` kèm nhận xét giáo viên.
 3. Demo Switcher → **Học sinh**: Góc học tập có flashcard lật + trắc nghiệm chạy được.
+   Mục **Luyện vẽ tĩnh vật**: kéo chuột để xoay, lăn chuột để zoom, đổi góc sáng và bật/tắt nét.
 4. Demo Switcher → **Giáo viên**: Chấm điểm thấy hàng đợi `status=submitted`.
+   Mở **Trưng bày phòng tranh**: bật treo một tác phẩm, đổi tường/thứ tự rồi xem
+   **Phòng tranh 3D** (Khách) — tranh hiện đúng tường, đúng thứ tự kèm chú thích bảng tên.
 5. Demo Switcher → **Admin**: Quản lý người dùng thấy đủ 5 tài khoản, thử khóa mềm 1 tài khoản.
 6. Tắt JSON Server, tải lại trang bất kỳ → trạng thái **Error** hiện hướng dẫn + nút Thử lại.
