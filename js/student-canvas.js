@@ -78,9 +78,14 @@
 
     var params = new URLSearchParams(window.location.search);
     var artworkId = params.get("artworkId");
+    var advisorTitle = params.get("advisorTitle");
     if (artworkId) {
       currentArtworkId = artworkId;
       loadArtwork(artworkId);
+    } else if (advisorTitle) {
+      var titleInp = document.getElementById("artwork-title-input");
+      if (titleInp) titleInp.value = advisorTitle;
+      if (typeof showToast === "function") showToast('Đã nạp đề tài AI-3: "' + advisorTitle + '"', "info");
     }
 
     saveState();

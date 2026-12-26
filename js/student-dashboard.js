@@ -27,6 +27,9 @@
   document.addEventListener("DOMContentLoaded", function () {
     renderGreeting();
     loadAll();
+    if (window.ArtAiAdvisor) {
+      window.ArtAiAdvisor.mount({ containerId: "student-ai-advisor", mode: "student" });
+    }
   });
 
   function renderGreeting() {

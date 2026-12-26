@@ -54,18 +54,79 @@
     }
   }
 
+  function sha256HexFallback(str) {
+    function rotr(n, x) { return (x >>> n) | (x << (32 - n)); }
+    var K = [
+      1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,
+      3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,
+      3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,
+      2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,
+      666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,
+      2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,
+      430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,
+      1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298
+    ];
+    var H = [1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];
+    var bytes = unescape(encodeURIComponent(str));
+    var l = bytes.length * 8;
+    var words = [];
+    for (var i = 0; i < bytes.length; i += 1) words[i >> 2] |= bytes.charCodeAt(i) << (24 - (i % 4) * 8);
+    words[l >> 5] |= 0x80 << (24 - (l % 32));
+    words[((l + 64 >> 9) << 4) + 15] = l;
+    for (var i2 = 0; i2 < words.length; i2 += 16) {
+      var W = new Array(64);
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (var t = 0; t < 64; t += 1) {
+        if (t < 16) W[t] = words[i2 + t] | 0;
+        else {
+          var s0 = rotr(7, W[t - 15]) ^ rotr(18, W[t - 15]) ^ (W[t - 15] >>> 3);
+          var s1 = rotr(17, W[t - 2]) ^ rotr(19, W[t - 2]) ^ (W[t - 2] >>> 10);
+          W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+        }
+        var T1 = (h + (rotr(6, e) ^ rotr(11, e) ^ rotr(25, e)) + ((e & f) ^ ((~e) & g)) + K[t] + W[t]) | 0;
+        var T2 = ((rotr(2, a) ^ rotr(13, a) ^ rotr(22, a)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + T1) | 0; d = c; c = b; b = a; a = (T1 + T2) | 0;
+      }
+      H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+      H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+    }
+    return H.map(function (v) { return (v >>> 0).toString(16).padStart(8, "0"); }).join("");
+  }
+
+  async function sha256Hex(text) {
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      try {
+        var buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      } catch (_) {}
+    }
+    return sha256HexFallback(text);
+  }
+
+  async function verifyAccountPassword(found, rawPassword) {
+    if (found.passwordHash && String(found.passwordHash).indexOf("sha256:") === 0) {
+      var expected = String(found.passwordHash).slice(7);
+      var hashed = await sha256Hex("artcanvas-admin:" + rawPassword);
+      if (hashed === expected) return true;
+    }
+    return found.password != null && String(found.password) === rawPassword;
+  }
+
   function initNoticeFromQuery() {
     var params = new URLSearchParams(window.location.search);
     var reason = params.get("reason");
     var tab = params.get("tab");
+    var portal = params.get("portal");
     if (tab === "register") switchTab("register");
 
-    if (reason === "auth") {
+    if (portal === "admin") {
+      showNotice("Cổng Quản trị viên (dành riêng cho Quản trị viên & Giảng viên chấm bài). Vui lòng đăng nhập bằng tài khoản Quản trị.", false);
+    } else if (reason === "auth") {
       showNotice("Vui lòng đăng nhập bằng tài khoản Học sinh hoặc Giáo viên để tiếp tục.", false);
     } else if (reason === "locked") {
       showNotice("Tài khoản của bạn đã bị Quản trị viên khóa hoặc ngừng kích hoạt.", true);
     } else if (reason === "admin_only") {
-      showNotice("Khu vực Quản trị viên chỉ được phép mở từ máy chủ của Admin.", true);
+      showNotice("Khu vực Quản trị viên chỉ được phép mở trên máy chủ Admin hoặc bản Demo dành cho Giảng viên.", true);
     } else if (reason === "role") {
       showNotice("Bạn chỉ được phép truy cập giao diện tương ứng với vai trò tài khoản của mình.", true);
     }
@@ -161,7 +222,8 @@
           return String(u.email || "").trim().toLowerCase() === email;
         });
 
-        if (!found || String(found.password || "") !== password) {
+        var okPwd = found ? await verifyAccountPassword(found, password) : false;
+        if (!okPwd) {
           showFormError("login-error", "Email hoặc mật khẩu không chính xác.");
           return;
         }
@@ -169,8 +231,9 @@
           showFormError("login-error", "Tài khoản này đang bị Quản trị viên khóa hoặc lưu trữ.");
           return;
         }
-        if (found.role === "admin" && !isOwnerMachine()) {
-          showFormError("login-error", "Quyền Quản trị viên chỉ được đăng nhập trực tiếp trên máy chủ Admin.");
+        var adminAllowed = typeof canAccessAdminHere === "function" ? canAccessAdminHere() : isOwnerMachine();
+        if (found.role === "admin" && !adminAllowed) {
+          showFormError("login-error", "Quyền Quản trị viên chỉ được đăng nhập trên máy chủ Admin hoặc bản Demo trực tuyến.");
           return;
         }
 

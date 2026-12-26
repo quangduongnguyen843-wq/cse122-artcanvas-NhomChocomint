@@ -407,6 +407,19 @@
           updateRubricPreview();
         }
       }
+
+      if (window.ArtAiAdvisor) {
+        window.ArtAiAdvisor.mount({
+          containerId: "teacher-ai-advisor",
+          mode: "teacher",
+          onSaved: function (saved) {
+            if (saved && saved.id && saved.tieuDe && saved.yeuCau && !allAssignments.some(function (x) { return T.sameId(x.id, saved.id); })) {
+              allAssignments.push(saved);
+              renderAssignments();
+            }
+          }
+        });
+      }
     });
   });
 })();

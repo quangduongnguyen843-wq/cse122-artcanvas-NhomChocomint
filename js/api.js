@@ -12,7 +12,7 @@ const API_HOST = (window.location.protocol !== "file:" && window.location.hostna
 const API_PROTO = window.location.protocol === "https:" ? "https:" : "http:";
 const API_BASE = `${API_PROTO}//${API_HOST}:3000`;
 const SESSION_KEY = "artcanvas.currentUser";
-const DEMO_DB_KEY = "artcanvas.staticDemoDb.v1";
+const DEMO_DB_KEY = "artcanvas.staticDemoDb.v2";
 const FORCE_DEMO_KEY = "artcanvas.forceStaticDemo";
 
 function isOwnerMachine() {
@@ -43,6 +43,10 @@ function isStaticDemoHost() {
   const host = (window.location.hostname || "").toLowerCase();
   if (!host) return false;
   return !isOwnerMachine() && !isPrivateLanIp(host);
+}
+
+function canAccessAdminHere() {
+  return isOwnerMachine() || isStaticDemoHost();
 }
 
 /* ---------- Kho dữ liệu tĩnh cho GitHub Pages (Static Demo) ---------- */
@@ -288,6 +292,7 @@ function setCurrentUser(user) {
   if (!user) return null;
   const clean = { ...user };
   delete clean.password;
+  delete clean.passwordHash;
   localStorage.setItem(SESSION_KEY, JSON.stringify(clean));
   return clean;
 }

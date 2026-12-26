@@ -144,15 +144,16 @@ function bindModalGlobal() {
 
 function enforceRoleAccess(role, page, user) {
   const onOwnerHost = typeof isOwnerMachine === "function" ? isOwnerMachine() : true;
+  const allowAdminHere = typeof canAccessAdminHere === "function" ? canAccessAdminHere() : onOwnerHost;
   if (role === "visitor" || page === "auth") return true;
 
   let denyUrl = "";
-  if (role === "admin" && !onOwnerHost) {
+  if (role === "admin" && !allowAdminHere) {
     denyUrl = "auth.html?reason=admin_only";
   } else if (!user || !user.role) {
-    denyUrl = "auth.html?reason=auth";
+    denyUrl = role === "admin" ? "auth.html?portal=admin" : "auth.html?reason=auth";
   } else if (user.role !== role) {
-    if (user.role === "admin" && !onOwnerHost) {
+    if (user.role === "admin" && !allowAdminHere) {
       logout();
       denyUrl = "auth.html?reason=admin_only";
     } else {
@@ -235,7 +236,8 @@ function renderVisitorLayout(cfg, page, user) {
 
   const themePickerHtml = window.ArtThemes ? window.ArtThemes.pillButtonHtml(true) : "";
   const onOwnerHost = typeof isOwnerMachine === "function" ? isOwnerMachine() : true;
-  const canUseSession = user && (user.role !== "admin" || onOwnerHost);
+  const allowAdminHere = typeof canAccessAdminHere === "function" ? canAccessAdminHere() : onOwnerHost;
+  const canUseSession = user && (user.role !== "admin" || allowAdminHere);
 
   let authControlsHtml = "";
   if (canUseSession && ROLE_NAV[user.role]) {
