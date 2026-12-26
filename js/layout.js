@@ -193,7 +193,11 @@ function userChipHtml(user, roleLabel) {
 function brandHtml(homeHref) {
   return `
     <a class="brand" href="${homeHref}">
-      <span class="brand-mark">A</span>
+      <span class="brand-mark" aria-hidden="true">
+        <svg class="brand-mark-glyph" viewBox="0 0 100 100" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg">
+          <path d="M85.5,17.8 L86.8,18.1 L91.0,22.1 L93.7,23.1 L94.0,24.1 L86.1,36.2 L79.6,52.3 L77.6,62.5 L77.3,72.0 L77.6,73.0 L78.2,73.0 L77.6,75.9 L72.3,72.7 L67.4,71.0 L67.4,65.1 L71.0,52.3 L55.3,53.9 L45.4,64.1 L34.9,73.0 L27.7,77.9 L19.1,81.9 L16.2,81.9 L9.6,75.6 L6.0,73.6 L6.0,73.0 L8.3,72.0 L9.3,70.7 L9.9,70.7 L9.3,72.3 L9.6,74.6 L19.8,73.3 L32.3,68.1 L42.1,61.8 L47.0,57.9 L49.3,54.9 L40.5,56.9 L39.8,54.3 L37.9,51.3 L42.8,49.7 L45.4,47.0 L45.1,51.3 L53.9,50.7 Z M78.9,30.3 L63.5,44.7 L59.2,50.3 L72.3,49.7 L73.3,45.7 L79.2,31.3 Z"/>
+        </svg>
+      </span>
       <span>
         <span class="brand-name">ArtCanvas</span>
         <span class="brand-tag">Nhật ký họa sĩ · Triển lãm nhỏ</span>

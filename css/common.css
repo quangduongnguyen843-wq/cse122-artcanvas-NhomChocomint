@@ -1281,8 +1281,16 @@ select.form-control {
   font-family: var(--font-display);
   font-weight: 900;
   font-size: 19px;
-  border-radius: var(--radius-sm);
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+}
+
+.brand-mark-glyph {
+  width: 88%;
+  height: 88%;
+  display: block;
+  transform: translate(0, 0);
 }
 
 .brand-name {
