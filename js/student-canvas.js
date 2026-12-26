@@ -1646,33 +1646,56 @@
     document.getElementById("btn-download-png").addEventListener("click", downloadPNG);
   }
 
-  function exportCompactArtwork() {
-    var srcW = canvas.width || 900;
-    var srcH = canvas.height || 620;
+  function encodeScaledCanvas(sourceCanvas, maxW, quality) {
+    var srcW = sourceCanvas.width || 900;
+    var srcH = sourceCanvas.height || 620;
+    var scale = maxW < srcW ? maxW / srcW : 1;
+    var w = Math.max(120, Math.round(srcW * scale));
+    var h = Math.max(80, Math.round(srcH * scale));
     var off = document.createElement("canvas");
-    off.width = srcW;
-    off.height = srcH;
+    off.width = w;
+    off.height = h;
     var octx = off.getContext("2d");
     octx.fillStyle = "#FFFFFF";
-    octx.fillRect(0, 0, srcW, srcH);
-    octx.drawImage(canvas, 0, 0);
+    octx.fillRect(0, 0, w, h);
+    octx.drawImage(sourceCanvas, 0, 0, w, h);
 
-    var qualities = [0.82, 0.72, 0.58, 0.45, 0.34];
-    var canvasData = off.toDataURL("image/jpeg", qualities[0]);
-    for (var i = 1; i < qualities.length && canvasData.length > 62000; i += 1) {
-      canvasData = off.toDataURL("image/jpeg", qualities[i]);
+    var jpg = off.toDataURL("image/jpeg", quality);
+    var webp = "";
+    try {
+      var candidate = off.toDataURL("image/webp", quality);
+      if (candidate.indexOf("data:image/webp") === 0) webp = candidate;
+    } catch (e) {}
+
+    return webp && webp.length < jpg.length ? webp : jpg;
+  }
+
+  function exportCompactArtwork(baseMeta) {
+    var MAX_PAYLOAD_BYTES = 94000;
+    var baseLen = baseMeta ? JSON.stringify(baseMeta).length : 600;
+    var budget = Math.max(24000, MAX_PAYLOAD_BYTES - baseLen - 1200);
+
+    var thumbnail = encodeScaledCanvas(canvas, 240, 0.56);
+    if (thumbnail.length > 16000) {
+      thumbnail = encodeScaledCanvas(canvas, 200, 0.42);
     }
 
-    var thumbW = 320;
-    var thumbH = Math.max(180, Math.round((srcH / srcW) * thumbW));
-    var tCanvas = document.createElement("canvas");
-    tCanvas.width = thumbW;
-    tCanvas.height = thumbH;
-    var tctx = tCanvas.getContext("2d");
-    tctx.fillStyle = "#FFFFFF";
-    tctx.fillRect(0, 0, thumbW, thumbH);
-    tctx.drawImage(off, 0, 0, thumbW, thumbH);
-    var thumbnail = tCanvas.toDataURL("image/jpeg", 0.72);
+    var canvasBudget = Math.max(16000, budget - thumbnail.length);
+    var widths = [900, 760, 640, 520, 420, 340, 280];
+    var qualities = [0.8, 0.66, 0.52, 0.4, 0.3];
+    var canvasData = encodeScaledCanvas(canvas, widths[0], qualities[0]);
+
+    outer:
+    for (var wi = 0; wi < widths.length; wi += 1) {
+      for (var qi = 0; qi < qualities.length; qi += 1) {
+        canvasData = encodeScaledCanvas(canvas, widths[wi], qualities[qi]);
+        if (canvasData.length <= canvasBudget) break outer;
+      }
+    }
+
+    if (canvasData.length > canvasBudget) {
+      canvasData = thumbnail;
+    }
 
     return { canvasData: canvasData, thumbnail: thumbnail };
   }
@@ -1681,7 +1704,6 @@
     var titleInput = document.getElementById("artwork-title-input");
     var tieuDe = titleInput.value.trim() || (status === "submitted" ? "Tác phẩm hoàn thiện" : "Bản nháp xưởng vẽ");
     var assignVal = document.getElementById("canvas-assignment-select").value;
-    var exported = exportCompactArtwork();
 
     var payload = {
       studentId: Number.isFinite(Number(studentId)) ? Number(studentId) : studentId,
@@ -1689,11 +1711,13 @@
       tieuDe: tieuDe,
       paletteId: selectedPaletteId ? (Number.isFinite(Number(selectedPaletteId)) ? Number(selectedPaletteId) : selectedPaletteId) : null,
       brushPresetId: selectedPresetId ? (Number.isFinite(Number(selectedPresetId)) ? Number(selectedPresetId) : selectedPresetId) : null,
-      canvasData: exported.canvasData,
-      thumbnail: exported.thumbnail,
       status: status,
       updatedAt: new Date().toISOString()
     };
+
+    var exported = exportCompactArtwork(payload);
+    payload.canvasData = exported.canvasData;
+    payload.thumbnail = exported.thumbnail;
 
     var promise;
     if (currentArtworkId) {

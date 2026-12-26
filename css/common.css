@@ -9,12 +9,12 @@
 html[data-art-theme="van-gogh-starry-night"] {
   /* Mặc định: Vincent van Gogh — Đêm đầy sao (1889) */
   --theme-bg-image: url("../assets/themes/van-gogh-starry-night.jpg");
-  --theme-bg-scrim: linear-gradient(150deg, rgba(11, 21, 46, 0.56) 0%, rgba(19, 36, 74, 0.44) 50%, rgba(10, 20, 42, 0.62) 100%);
+  --theme-bg-scrim: linear-gradient(150deg, rgba(11, 21, 46, 0.34) 0%, rgba(19, 36, 74, 0.22) 50%, rgba(10, 20, 42, 0.38) 100%);
 
   /* Giấy bảo tàng & mực */
   --paper: #F5F0E3;
-  --surface: rgba(254, 251, 243, 0.96);
-  --stage-bg: rgba(247, 241, 227, 0.90);
+  --surface: rgba(254, 251, 243, 0.68);
+  --stage-bg: rgba(247, 241, 227, 0.56);
   --stage-border: rgba(242, 193, 78, 0.36);
   --cover-bg: #EFE7D4;
   --cover-border: #D2C3A3;
@@ -43,8 +43,8 @@ html[data-art-theme="van-gogh-starry-night"] {
   --danger-tint: #FBE9E9;
 
   /* Thanh điều hướng kiểu phòng trưng bày */
-  --chrome-bg: rgba(15, 29, 60, 0.94);
-  --chrome-foot-bg: rgba(11, 22, 47, 0.96);
+  --chrome-bg: rgba(15, 29, 60, 0.78);
+  --chrome-foot-bg: rgba(11, 22, 47, 0.82);
   --chrome-ink: #FAF5E6;
   --chrome-muted: #B8C4DD;
   --chrome-border: rgba(242, 193, 78, 0.28);
@@ -73,10 +73,10 @@ html[data-art-theme="van-gogh-starry-night"] {
 
 html[data-art-theme="van-gogh-sunflowers"] {
   --theme-bg-image: url("../assets/themes/van-gogh-sunflowers.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(64, 46, 12, 0.56) 0%, rgba(118, 86, 16, 0.44) 52%, rgba(52, 38, 12, 0.62) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(64, 46, 12, 0.34) 0%, rgba(118, 86, 16, 0.22) 52%, rgba(52, 38, 12, 0.38) 100%);
   --paper: #FBF4DC;
-  --surface: rgba(255, 252, 240, 0.96);
-  --stage-bg: rgba(251, 244, 220, 0.91);
+  --surface: rgba(255, 252, 240, 0.68);
+  --stage-bg: rgba(251, 244, 220, 0.56);
   --stage-border: rgba(198, 139, 10, 0.38);
   --cover-bg: #F5E9C3;
   --cover-border: #D9C37E;
@@ -98,8 +98,8 @@ html[data-art-theme="van-gogh-sunflowers"] {
   --moss-tint: #EBF2DF;
   --amber: #A67306;
   --amber-tint: #FCF2CE;
-  --chrome-bg: rgba(58, 42, 14, 0.94);
-  --chrome-foot-bg: rgba(45, 32, 10, 0.96);
+  --chrome-bg: rgba(58, 42, 14, 0.78);
+  --chrome-foot-bg: rgba(45, 32, 10, 0.82);
   --chrome-ink: #FDF8E6;
   --chrome-muted: #DECFA7;
   --chrome-border: rgba(244, 196, 48, 0.30);
@@ -111,10 +111,10 @@ html[data-art-theme="van-gogh-sunflowers"] {
 
 html[data-art-theme="monet-sunrise"] {
   --theme-bg-image: url("../assets/themes/monet-sunrise.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(32, 48, 63, 0.56) 0%, rgba(56, 78, 97, 0.44) 50%, rgba(36, 48, 60, 0.62) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(32, 48, 63, 0.34) 0%, rgba(56, 78, 97, 0.22) 50%, rgba(36, 48, 60, 0.38) 100%);
   --paper: #F1F4F5;
-  --surface: rgba(251, 253, 253, 0.96);
-  --stage-bg: rgba(241, 244, 246, 0.90);
+  --surface: rgba(251, 253, 253, 0.68);
+  --stage-bg: rgba(241, 244, 246, 0.56);
   --stage-border: rgba(212, 85, 52, 0.30);
   --cover-bg: #E7ECEF;
   --cover-border: #C4CFD6;
@@ -136,8 +136,8 @@ html[data-art-theme="monet-sunrise"] {
   --moss-tint: #E6F1ED;
   --amber: #B26E24;
   --amber-tint: #FBF0E0;
-  --chrome-bg: rgba(34, 51, 66, 0.94);
-  --chrome-foot-bg: rgba(25, 39, 51, 0.96);
+  --chrome-bg: rgba(34, 51, 66, 0.78);
+  --chrome-foot-bg: rgba(25, 39, 51, 0.82);
   --chrome-ink: #F5F7F8;
   --chrome-muted: #B9C8D4;
   --chrome-border: rgba(232, 112, 80, 0.32);
@@ -149,10 +149,10 @@ html[data-art-theme="monet-sunrise"] {
 
 html[data-art-theme="monet-water-lilies"] {
   --theme-bg-image: url("../assets/themes/monet-water-lilies.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(24, 46, 42, 0.56) 0%, rgba(44, 75, 71, 0.44) 52%, rgba(28, 44, 46, 0.62) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(24, 46, 42, 0.34) 0%, rgba(44, 75, 71, 0.22) 52%, rgba(28, 44, 46, 0.38) 100%);
   --paper: #F1F5F2;
-  --surface: rgba(250, 253, 251, 0.96);
-  --stage-bg: rgba(240, 246, 242, 0.90);
+  --surface: rgba(250, 253, 251, 0.68);
+  --stage-bg: rgba(240, 246, 242, 0.56);
   --stage-border: rgba(79, 119, 90, 0.34);
   --cover-bg: #E6EFE9;
   --cover-border: #C1D2C7;
@@ -174,8 +174,8 @@ html[data-art-theme="monet-water-lilies"] {
   --moss-tint: #E6F2E8;
   --amber: #9E6E2B;
   --amber-tint: #F9EFE0;
-  --chrome-bg: rgba(29, 53, 49, 0.94);
-  --chrome-foot-bg: rgba(21, 40, 37, 0.96);
+  --chrome-bg: rgba(29, 53, 49, 0.78);
+  --chrome-foot-bg: rgba(21, 40, 37, 0.82);
   --chrome-ink: #F4F8F5;
   --chrome-muted: #B6CEC8;
   --chrome-border: rgba(229, 169, 180, 0.32);
@@ -187,10 +187,10 @@ html[data-art-theme="monet-water-lilies"] {
 
 html[data-art-theme="hokusai-great-wave"] {
   --theme-bg-image: url("../assets/themes/hokusai-great-wave.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(14, 38, 66, 0.56) 0%, rgba(25, 60, 98, 0.42) 52%, rgba(14, 34, 58, 0.62) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(14, 38, 66, 0.34) 0%, rgba(25, 60, 98, 0.22) 52%, rgba(14, 34, 58, 0.38) 100%);
   --paper: #F6EFE2;
-  --surface: rgba(254, 251, 244, 0.96);
-  --stage-bg: rgba(246, 239, 226, 0.91);
+  --surface: rgba(254, 251, 244, 0.68);
+  --stage-bg: rgba(246, 239, 226, 0.56);
   --stage-border: rgba(21, 66, 115, 0.30);
   --cover-bg: #EDE4D3;
   --cover-border: #CBBFA6;
@@ -212,8 +212,8 @@ html[data-art-theme="hokusai-great-wave"] {
   --moss-tint: #E6F0EE;
   --amber: #A66D1A;
   --amber-tint: #FAF0DC;
-  --chrome-bg: rgba(17, 45, 78, 0.94);
-  --chrome-foot-bg: rgba(12, 34, 60, 0.96);
+  --chrome-bg: rgba(17, 45, 78, 0.78);
+  --chrome-foot-bg: rgba(12, 34, 60, 0.82);
   --chrome-ink: #F8F3E8;
   --chrome-muted: #B6CAE0;
   --chrome-border: rgba(240, 217, 181, 0.28);
@@ -225,10 +225,10 @@ html[data-art-theme="hokusai-great-wave"] {
 
 html[data-art-theme="vermeer-pearl-earring"] {
   --theme-bg-image: url("../assets/themes/vermeer-pearl-earring.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(16, 15, 14, 0.62) 0%, rgba(28, 34, 48, 0.50) 52%, rgba(14, 13, 12, 0.68) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(16, 15, 14, 0.38) 0%, rgba(28, 34, 48, 0.26) 52%, rgba(14, 13, 12, 0.42) 100%);
   --paper: #F7F2E8;
-  --surface: rgba(254, 251, 245, 0.96);
-  --stage-bg: rgba(247, 242, 232, 0.91);
+  --surface: rgba(254, 251, 245, 0.68);
+  --stage-bg: rgba(247, 242, 232, 0.56);
   --stage-border: rgba(214, 162, 68, 0.36);
   --cover-bg: #EFE7D7;
   --cover-border: #D4C5A9;
@@ -250,8 +250,8 @@ html[data-art-theme="vermeer-pearl-earring"] {
   --moss-tint: #E9EFE6;
   --amber: #A86C14;
   --amber-tint: #FDF2DA;
-  --chrome-bg: rgba(22, 20, 19, 0.95);
-  --chrome-foot-bg: rgba(15, 14, 13, 0.97);
+  --chrome-bg: rgba(22, 20, 19, 0.78);
+  --chrome-foot-bg: rgba(15, 14, 13, 0.82);
   --chrome-ink: #FAF5EC;
   --chrome-muted: #C4BBA9;
   --chrome-border: rgba(230, 194, 122, 0.28);
@@ -263,10 +263,10 @@ html[data-art-theme="vermeer-pearl-earring"] {
 
 html[data-art-theme="klimt-the-kiss"] {
   --theme-bg-image: url("../assets/themes/klimt-the-kiss.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(36, 28, 17, 0.58) 0%, rgba(58, 45, 24, 0.46) 52%, rgba(28, 22, 14, 0.64) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(36, 28, 17, 0.36) 0%, rgba(58, 45, 24, 0.24) 52%, rgba(28, 22, 14, 0.40) 100%);
   --paper: #F9F4E8;
-  --surface: rgba(255, 252, 245, 0.96);
-  --stage-bg: rgba(249, 244, 232, 0.91);
+  --surface: rgba(255, 252, 245, 0.68);
+  --stage-bg: rgba(249, 244, 232, 0.56);
   --stage-border: rgba(198, 146, 20, 0.40);
   --cover-bg: #F3EAD3;
   --cover-border: #D9C38A;
@@ -288,8 +288,8 @@ html[data-art-theme="klimt-the-kiss"] {
   --moss-tint: #EBF2E6;
   --amber: #9E700D;
   --amber-tint: #FDF4D7;
-  --chrome-bg: rgba(38, 30, 20, 0.95);
-  --chrome-foot-bg: rgba(28, 21, 14, 0.97);
+  --chrome-bg: rgba(38, 30, 20, 0.78);
+  --chrome-foot-bg: rgba(28, 21, 14, 0.82);
   --chrome-ink: #FDF8EC;
   --chrome-muted: #D5C8AD;
   --chrome-border: rgba(229, 185, 59, 0.34);
@@ -326,8 +326,8 @@ html[data-art-theme="atelier-classic"] {
   --moss-tint: #EDF3E2;
   --amber: #B45309;
   --amber-tint: #FBF0DF;
-  --chrome-bg: rgba(250, 248, 245, 0.94);
-  --chrome-foot-bg: #FAF8F5;
+  --chrome-bg: rgba(250, 248, 245, 0.74);
+  --chrome-foot-bg: rgba(250, 248, 245, 0.78);
   --chrome-ink: #1C1917;
   --chrome-muted: #57534E;
   --chrome-border: #292524;
@@ -2558,4 +2558,77 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
   .app-header .user-chip .user-chip-name {
     display: none;
   }
+}
+
+/* ---------- Nền kính mờ trong suốt toàn hệ thống (Visitor / Student / Teacher / Admin) ---------- */
+html:not([data-art-theme="atelier-classic"]) .app-sidebar,
+html:not([data-art-theme="atelier-classic"]) .app-header,
+html:not([data-art-theme="atelier-classic"]) .card,
+html:not([data-art-theme="atelier-classic"]) .kpi-card,
+html:not([data-art-theme="atelier-classic"]) .stat-card,
+html:not([data-art-theme="atelier-classic"]) .sv-assignment-card,
+html:not([data-art-theme="atelier-classic"]) .sv-lesson-card,
+html:not([data-art-theme="atelier-classic"]) .sv-lucy-chat,
+html:not([data-art-theme="atelier-classic"]) .sv-chat-messages,
+html:not([data-art-theme="atelier-classic"]) .editorial-cover,
+html:not([data-art-theme="atelier-classic"]) .editorial-masthead,
+html:not([data-art-theme="atelier-classic"]) .visitor-dialog,
+html:not([data-art-theme="atelier-classic"]) .modal,
+html:not([data-art-theme="atelier-classic"]) .table-wrap,
+html:not([data-art-theme="atelier-classic"]) .theme-pill-btn,
+html:not([data-art-theme="atelier-classic"]) .theme-card {
+  -webkit-backdrop-filter: blur(10px) saturate(118%);
+  backdrop-filter: blur(10px) saturate(118%);
+}
+
+html:not([data-art-theme="atelier-classic"]) .editorial-cover,
+html:not([data-art-theme="atelier-classic"]) .editorial-masthead {
+  background: color-mix(in srgb, var(--cover-bg) 62%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .visitor-dialog,
+html:not([data-art-theme="atelier-classic"]) .sv-chat-messages,
+html:not([data-art-theme="atelier-classic"]) .sv-lucy-chat,
+html:not([data-art-theme="atelier-classic"]) .sv-lucy-settings,
+html:not([data-art-theme="atelier-classic"]) .sv-assignment-card,
+html:not([data-art-theme="atelier-classic"]) .sv-lesson-card {
+  background: color-mix(in srgb, var(--paper) 64%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .sv-chat-msg.is-lucy .sv-chat-bubble {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+html:not([data-art-theme="atelier-classic"]) .card,
+html:not([data-art-theme="atelier-classic"]) .kpi-card,
+html:not([data-art-theme="atelier-classic"]) .stat-card,
+html:not([data-art-theme="atelier-classic"]) .table-wrap,
+html:not([data-art-theme="atelier-classic"]) .panel {
+  background: var(--surface);
+}
+
+html:not([data-art-theme="atelier-classic"]) table thead th {
+  background: color-mix(in srgb, var(--paper) 58%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .form-control,
+html:not([data-art-theme="atelier-classic"]) input[type="text"],
+html:not([data-art-theme="atelier-classic"]) input[type="email"],
+html:not([data-art-theme="atelier-classic"]) input[type="password"],
+html:not([data-art-theme="atelier-classic"]) input[type="search"],
+html:not([data-art-theme="atelier-classic"]) input[type="number"],
+html:not([data-art-theme="atelier-classic"]) select,
+html:not([data-art-theme="atelier-classic"]) textarea {
+  background: color-mix(in srgb, #ffffff 72%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .data-table tbody tr:hover {
+  background: color-mix(in srgb, var(--indigo-tint) 58%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .badge,
+html:not([data-art-theme="atelier-classic"]) .sv-countdown,
+html:not([data-art-theme="atelier-classic"]) .status-pill {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }

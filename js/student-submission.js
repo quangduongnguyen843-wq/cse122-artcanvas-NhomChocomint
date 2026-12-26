@@ -466,35 +466,51 @@
   function computeImageMetrics(data, w, h) {
     var totalPx = w * h;
     var paintedPx = 0;
+    var solidPx = 0;
+    var smoothPx = 0;
     var minLuma = 255, maxLuma = 0;
     var warmCount = 0, coolCount = 0;
     var leftMass = 0, rightMass = 0, topMass = 0, bottomMass = 0;
     var focalMass = 0;
+    var cornerMass = 0;
     var edgeCount = 0;
     var bins = {};
+    var lumaBins = [0, 0, 0, 0, 0, 0, 0, 0];
+
+    var isPainted = new Uint8Array(totalPx);
+    var lumas = new Float32Array(totalPx);
 
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {
-        var idx = (y * w + x) * 4;
+        var pIdx = y * w + x;
+        var idx = pIdx * 4;
         var r = data[idx], g = data[idx + 1], b = data[idx + 2];
         var luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        lumas[pIdx] = luma;
         if (luma < minLuma) minLuma = luma;
         if (luma > maxLuma) maxLuma = luma;
 
-        var isBg = r > 244 && g > 244 && b > 244;
+        var sat = Math.max(r, g, b) - Math.min(r, g, b);
+        var isBg = r > 240 && g > 240 && b > 240 && sat < 14;
         if (!isBg) {
+          isPainted[pIdx] = 1;
           paintedPx++;
-          if (r > b + 16) warmCount++;
-          else if (b > r + 16) coolCount++;
+          var lBin = Math.min(7, Math.floor((luma / 256) * 8));
+          lumaBins[lBin]++;
+
+          if (r > b + 18) warmCount++;
+          else if (b > r + 18) coolCount++;
 
           if (x < w / 2) leftMass++; else rightMass++;
           if (y < h / 2) topMass++; else bottomMass++;
 
-          // Gần 4 giao điểm quy tắc 1/3
           var nx = x / w, ny = y / h;
           if ((Math.abs(nx - 0.33) < 0.14 || Math.abs(nx - 0.67) < 0.14) &&
               (Math.abs(ny - 0.33) < 0.14 || Math.abs(ny - 0.67) < 0.14)) {
             focalMass++;
+          }
+          if ((nx < 0.15 || nx > 0.85) && (ny < 0.15 || ny > 0.85)) {
+            cornerMass++;
           }
 
           var qr = Math.round(r / 32) * 32;
@@ -514,28 +530,94 @@
       }
     }
 
+    // Phân biệt mảng màu/khối thật vs nét vẽ nguệch ngoạc mỏng trên nền trắng
+    for (var sy = 1; sy < h - 1; sy++) {
+      for (var sx = 1; sx < w - 1; sx++) {
+        var sp = sy * w + sx;
+        if (!isPainted[sp]) continue;
+        var si = sp * 4;
+        var sr = data[si], sg = data[si + 1], sb = data[si + 2];
+        var paintedNeighbors = 0;
+        var similarNeighbors = 0;
+        for (var dy = -1; dy <= 1; dy++) {
+          for (var dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            var np = (sy + dy) * w + (sx + dx);
+            if (!isPainted[np]) continue;
+            paintedNeighbors++;
+            var ni = np * 4;
+            var cd = Math.abs(sr - data[ni]) + Math.abs(sg - data[ni + 1]) + Math.abs(sb - data[ni + 2]);
+            if (cd < 68) similarNeighbors++;
+          }
+        }
+        if (paintedNeighbors >= 6) solidPx++;
+        if (similarNeighbors >= 5) smoothPx++;
+      }
+    }
+
+    // Đếm số dải sắc độ thực sự có ý nghĩa (>= 3% diện tích đã vẽ)
+    var activeToneBands = 0;
+    if (paintedPx > 0) {
+      for (var bi = 0; bi < lumaBins.length; bi++) {
+        if (lumaBins[bi] / paintedPx >= 0.03) activeToneBands++;
+      }
+    }
+
     var sortedBins = Object.keys(bins).sort(function (a, b) { return bins[b] - bins[a]; });
     var topColors = sortedBins.slice(0, 5).map(function (k) {
       var p = k.split(",").map(Number);
       return "#" + p.map(function (v) { return v.toString(16).padStart(2, "0"); }).join("").toUpperCase();
     });
 
+    // Tỷ lệ 3 màu chủ đạo (kiểm tra hòa sắc 60-30-10 thay vì rối màu cầu vồng)
+    var top3Sum = 0;
+    for (var ti = 0; ti < Math.min(3, sortedBins.length); ti++) {
+      top3Sum += bins[sortedBins[ti]];
+    }
+    var harmonyRatio = paintedPx ? top3Sum / paintedPx : 0;
+
+    // So sánh mật độ điểm mạnh 1/3 so với mật độ trung bình (tránh rối đều toàn khung)
+    var fillRatio = paintedPx / totalPx;
+    var solidRatio = paintedPx ? solidPx / paintedPx : 0;
+    var smoothRatio = paintedPx ? smoothPx / paintedPx : 0;
+    var edgeDensity = edgeCount / totalPx;
+    var edgeToFill = fillRatio > 0.02 ? edgeDensity / fillRatio : 0;
+    var focalDensity = focalMass / (totalPx * 0.31);
+    var cornerDensity = cornerMass / (totalPx * 0.09);
+
+    // Mức độ nguệch ngoạc / đường nét hỗn loạn không có mảng khối
+    var isScribble = fillRatio >= 0.02 && (
+      (solidRatio < 0.42 && edgeToFill > 0.55) ||
+      (solidRatio < 0.30 && smoothRatio < 0.28)
+    );
+
+    // Mức độ đồng đều hỗn loạn (vẽ kín/rối đều cả góc lẫn tâm, không có điểm nhấn)
+    var lrBalance = paintedPx ? 1 - Math.abs(leftMass - rightMass) / paintedPx : 0.5;
+    var tbBalance = paintedPx ? 1 - Math.abs(topMass - bottomMass) / paintedPx : 0.5;
+
     return {
-      fillRatio: paintedPx / totalPx,
+      fillRatio: fillRatio,
+      solidRatio: solidRatio,
+      smoothRatio: smoothRatio,
+      toneBands: activeToneBands,
       contrast: (maxLuma - minLuma) / 255,
       colorBuckets: sortedBins.length,
+      harmonyRatio: harmonyRatio,
       warmRatio: paintedPx ? warmCount / paintedPx : 0,
       coolRatio: paintedPx ? coolCount / paintedPx : 0,
-      lrBalance: paintedPx ? 1 - Math.abs(leftMass - rightMass) / paintedPx : 0.5,
-      tbBalance: paintedPx ? 1 - Math.abs(topMass - bottomMass) / paintedPx : 0.5,
+      lrBalance: lrBalance,
+      tbBalance: tbBalance,
       focalRatio: paintedPx ? focalMass / paintedPx : 0,
-      edgeDensity: edgeCount / totalPx,
+      focalContrast: focalDensity - cornerDensity,
+      edgeDensity: edgeDensity,
+      edgeToFill: edgeToFill,
+      isScribble: isScribble,
       palette: topColors
     };
   }
 
   function clampScore(n) {
-    return Math.round(Math.max(4.5, Math.min(9.8, n)) * 10) / 10;
+    return Math.round(Math.max(0.0, Math.min(9.8, n)) * 10) / 10;
   }
 
   function buildEvaluationFromMetrics(m, artwork) {
@@ -544,68 +626,122 @@
     var strengths = [];
     var tips = [];
 
-    if (!m || m.fillRatio < 0.008) {
-      // Bản vẽ chưa có nét hoặc là dữ liệu mẫu chưa có file ảnh
-      var seed = String(artwork.id || artwork.tieuDe || "1").split("").reduce(function (s, ch) { return s + ch.charCodeAt(0); }, 0);
-      if (m && m.fillRatio < 0.008) {
-        colorScore = 5.0;
-        detailScore = 4.5;
-        compScore = 5.0;
-        aestheticScore = 4.8;
-        palette = ["#FFFFFF", "#E5E7EB"];
-        tips.push("Khung vẽ hiện còn rất ít nét, em hãy thêm hình khối chính và phác mảng màu nền nhé.");
-        tips.push("Thử dùng bộ màu kinh điển hoặc công cụ Học pha màu để chọn 3 màu hài hòa cho bức tranh.");
-      } else {
-        colorScore = clampScore(7.6 + ((seed % 14) / 10));
-        detailScore = clampScore(7.2 + (((seed * 3) % 16) / 10));
-        compScore = clampScore(7.4 + (((seed * 5) % 15) / 10));
-        aestheticScore = clampScore((colorScore + detailScore + compScore) / 3 + 0.1);
-        palette = ["#1E3A5F", "#C2410C", "#F2C14E", "#6B8F71", "#F5EFE0"];
-        strengths.push("Đề tài \"" + artwork.tieuDe + "\" có ý tưởng rõ ràng.");
-        tips.push("Hãy mở bài trong Xưởng vẽ và lưu lại bản có hình ảnh nét vẽ đầy đủ để cô phân tích chi tiết từng mảng màu nhé.");
-      }
+    if (!m) {
+      // Không có dữ liệu ảnh thật — tuyệt đối KHÔNG bịa điểm cao
+      colorScore = 0.0;
+      detailScore = 0.0;
+      compScore = 0.0;
+      aestheticScore = 0.0;
+      palette = ["#FFFFFF", "#E5E7EB"];
+      tips.push("Không đọc được hình ảnh tác phẩm nên cô không thể chấm điểm. Hãy mở Xưởng vẽ, vẽ và lưu lại bản có ảnh rõ ràng.");
+    } else if (m.fillRatio < 0.015) {
+      // Khung vẽ trống hoặc chỉ quẹt vài chấm
+      colorScore = 0.5;
+      detailScore = 0.5;
+      compScore = 0.5;
+      aestheticScore = 0.5;
+      palette = ["#FFFFFF", "#E5E7EB"];
+      tips.push("Bài vẽ gần như trống (diện tích vẽ dưới 1,5%). Chưa đủ cơ sở để chấm đạt.");
+      tips.push("Cần dựng hình chủ thể chính, lên mảng màu nền và tạo sắc độ sáng–tối trước khi nộp.");
+    } else if (m.fillRatio < 0.08 && m.solidRatio < 0.35) {
+      // Vài nét phác thảo sơ sài
+      colorScore = clampScore(1.5 + Math.min(1.0, m.colorBuckets * 0.15));
+      detailScore = clampScore(1.2 + m.solidRatio * 2.0);
+      compScore = clampScore(1.8 + m.lrBalance * 0.6);
+      aestheticScore = clampScore(1.5);
+      palette = m.palette.length ? m.palette : ["#1C1917", "#FFFFFF"];
+      tips.push("Bài mới dừng ở vài nét phác cực sơ sài (chưa đến 8% khung tranh), chưa có hình khối hay mảng màu.");
+      tips.push("Hãy hoàn thiện chủ thể chính, thêm nền và tách rõ vùng sáng – vùng tối.");
     } else {
       palette = m.palette.length ? m.palette : ["#1C1917", "#E5E7EB"];
 
-      // 1. Phối màu (dựa trên độ đa dạng màu + tương phản sáng tối + cân bằng nóng/lạnh)
-      colorScore = 5.5 + Math.min(2.2, m.colorBuckets * 0.14) + Math.min(1.3, m.contrast * 1.4);
-      if (m.warmRatio > 0.1 && m.coolRatio > 0.1) colorScore += 0.6;
+      // 1. Phối màu & hòa sắc (bắt đầu thấp, thưởng độ hài hòa 60-30-10 & dải sắc độ)
+      colorScore = 1.6;
+      colorScore += Math.min(2.6, m.contrast * 2.8);                // tương phản sáng-tối
+      colorScore += Math.min(2.4, m.toneBands * 0.42);              // chiều sâu sắc độ
+      colorScore += Math.min(1.6, m.harmonyRatio * 1.9);            // màu chủ đạo mạch lạc
+      if (m.warmRatio > 0.08 && m.coolRatio > 0.08) colorScore += 0.8;
+      if (m.colorBuckets > 18 && m.harmonyRatio < 0.45) colorScore -= 1.2; // quá rối màu
+      if (m.isScribble) colorScore -= 1.8;                          // nét nguệch ngoạc không mảng màu
       colorScore = clampScore(colorScore);
 
-      // 2. Họa tiết & đường nét (mật độ cạnh + diện tích vẽ)
-      detailScore = 5.4 + Math.min(2.4, m.edgeDensity * 18) + Math.min(1.4, m.fillRatio * 2.2);
+      // 2. Hình khối, sắc độ & kỹ thuật (phạt nặng nét vẽ rối thiếu mảng khối!)
+      detailScore = 1.2;
+      detailScore += Math.min(3.8, m.solidRatio * 4.4);             // mảng màu/hình khối liền mạch
+      detailScore += Math.min(2.2, m.smoothRatio * 2.8);            // chuyển sắc/mảng mịn
+      detailScore += Math.min(1.8, m.fillRatio * 2.2);              // mức độ hoàn thiện diện tích
+      detailScore += Math.min(1.0, m.toneBands * 0.16);
+      if (m.edgeToFill > 0.65 && m.solidRatio < 0.45) detailScore -= 2.2; // nét rối, gạch bừa
+      if (m.fillRatio < 0.20) detailScore -= 1.0;                   // bỏ trống quá nhiều
       detailScore = clampScore(detailScore);
 
-      // 3. Bố cục & cân đối (trọng tâm 1/3 + cân đối trái/phải)
-      compScore = 5.6 + m.lrBalance * 1.8 + m.tbBalance * 1.0 + Math.min(1.2, m.focalRatio * 3.5);
+      // 3. Bố cục & điểm nhấn (không thưởng cho việc vẽ rối đều toàn trang!)
+      compScore = 1.8;
+      compScore += Math.min(2.6, Math.max(0, m.focalContrast) * 3.8 + m.focalRatio * 1.8);
+      compScore += m.solidRatio * 1.8;
+      compScore += (m.lrBalance * 1.0 + m.tbBalance * 0.7) * Math.min(1, m.solidRatio * 1.6);
+      if (m.isScribble) compScore -= 1.8;
+      if (m.fillRatio < 0.22) compScore -= 0.8;
       compScore = clampScore(compScore);
 
-      // 4. Thẩm mỹ tổng thể
-      aestheticScore = clampScore(colorScore * 0.35 + detailScore * 0.3 + compScore * 0.35 + (m.fillRatio > 0.25 ? 0.3 : -0.2));
+      // 4. Thẩm mỹ tổng thể (tổng hợp khắt khe)
+      aestheticScore = colorScore * 0.32 + detailScore * 0.38 + compScore * 0.30;
+      if (m.isScribble) aestheticScore -= 1.2;
+      if (m.solidRatio < 0.35) aestheticScore -= 0.9;
+      if (m.fillRatio < 0.18) aestheticScore -= 0.7;
+      aestheticScore = clampScore(aestheticScore);
 
-      if (colorScore >= 8) strengths.push("Phối màu có chiều sâu và độ tương phản sáng tối khá tốt.");
-      else tips.push("Thử thêm một màu nhấn ấm hoặc lạnh để bức tranh nổi bật hơn.");
-
-      if (detailScore >= 8) strengths.push("Họa tiết và đường nét phong phú, có sự đầu tư tỉ mỉ.");
-      else if (m.fillRatio < 0.18) tips.push("Diện tích vẽ còn khá thoáng, em có thể bổ sung nền hoặc chi tiết tiền cảnh.");
-      else tips.push("Thêm vài nét nhấn mảnh (bút mực kim hoặc chì 2B) để tăng sắc nét cho họa tiết.");
-
-      if (compScore >= 8) strengths.push("Bố cục cân đối, trọng tâm thị giác hợp lý.");
-      else tips.push("Hãy bật lưới 1/3 trong Xưởng vẽ để căn chủ thể gần giao điểm vàng.");
+      // Nhận xét thẳng thắn, không thảo mai
+      if (m.isScribble) {
+        tips.push("Bài vẽ chủ yếu là nét gạch/đan chéo rời rạc trên nền trắng (chỉ " + Math.round(m.solidRatio * 100) + "% mảng khối liền mạch), chưa thành hình hay chủ thể rõ ràng.");
+      }
+      if (m.fillRatio < 0.25) {
+        tips.push("Diện tích hoàn thiện còn quá ít (" + Math.round(m.fillRatio * 100) + "%), bỏ trống phần lớn nền tranh.");
+      }
+      if (m.toneBands <= 2) {
+        tips.push("Thiếu sắc độ sáng – trung gian – tối, tranh bị phẳng và thiếu chiều sâu khối.");
+      }
+      if (m.solidRatio >= 0.65 && m.toneBands >= 4) {
+        strengths.push("Hình khối và mảng màu liền mạch, có phân tầng sắc độ tốt.");
+      }
+      if (colorScore >= 7.0) {
+        strengths.push("Màu sắc tương đối hài hòa và có tương phản sáng–tối rõ.");
+      } else {
+        tips.push("Phối màu chưa đạt: nên chốt rõ 1 màu chủ đạo (60%), 1 màu phụ (30%) và 1 màu nhấn (10%).");
+      }
+      if (compScore >= 7.0) {
+        strengths.push("Bố cục rõ điểm nhấn và cân đối hợp lý.");
+      } else {
+        tips.push("Bố cục thiếu trọng tâm — hãy bật Lưới 1/3 trong Xưởng vẽ và gom chủ thể chính về 1 điểm mạnh.");
+      }
     }
 
-    var total = clampScore(colorScore * 0.3 + detailScore * 0.25 + compScore * 0.25 + aestheticScore * 0.2);
+    var total = clampScore(colorScore * 0.3 + detailScore * 0.3 + compScore * 0.25 + aestheticScore * 0.15);
     var rank = total >= 8.5 ? { label: "Xuất sắc", cls: "badge-moss" }
-             : total >= 7.5 ? { label: "Khá tốt", cls: "badge-indigo" }
-             : total >= 6.0 ? { label: "Đạt yêu cầu", cls: "badge-amber" }
-             : { label: "Cần luyện thêm", cls: "badge-vermilion" };
+             : total >= 7.0 ? { label: "Khá tốt", cls: "badge-indigo" }
+             : total >= 5.5 ? { label: "Trung bình – Đạt", cls: "badge-amber" }
+             : total >= 4.0 ? { label: "Yếu – Chưa đạt", cls: "badge-vermilion" }
+             : { label: "Kém – Cần vẽ lại", cls: "badge-vermilion" };
 
-    var summary =
-      "Cô Lucy đánh giá bài \"" + artwork.tieuDe + "\" đạt " + total + "/10 (" + rank.label + "). " +
-      (strengths.length ? strengths.join(" ") : "Em đã hoàn thành bước phác thảo đầu tiên khá cố gắng.");
+    var verdict;
+    if (total >= 8.0) {
+      verdict = strengths.join(" ");
+    } else if (total >= 5.5) {
+      verdict = (strengths.length ? strengths.join(" ") + " " : "") + "Tuy nhiên vẫn còn lỗi cần sửa để đạt mức khá.";
+    } else if (!m) {
+      verdict = "Chưa có dữ liệu ảnh hợp lệ để chấm.";
+    } else if (m.fillRatio < 0.015) {
+      verdict = "Khung vẽ gần như bỏ trống.";
+    } else if (m.isScribble) {
+      verdict = "Chấm thẳng: đây là nét vẽ nguệch ngoạc, chưa có hình khối, nền hay bố cục hoàn chỉnh.";
+    } else {
+      verdict = "Chất lượng bài còn thấp, thiếu mảng màu, sắc độ và trọng tâm rõ ràng.";
+    }
+
+    var summary = "Cô Lucy chấm bài \"" + artwork.tieuDe + "\" đạt " + total + "/10 (" + rank.label + "). " + verdict;
 
     if (tips.length === 0) {
-      tips.push("Giữ phong độ rất tốt! Em có thể thử lưu bản mới để so sánh Trước & Sau trong Phòng tranh.");
+      tips.push("Bài đạt chất lượng tốt. Có thể thử thêm chi tiết vi mô ở tiền cảnh để nâng lên mức 9+.");
     }
 
     return {
@@ -615,8 +751,8 @@
       palette: palette,
       criteria: [
         { key: "color", label: "Phối màu & hòa sắc", score: colorScore },
-        { key: "detail", label: "Họa tiết & đường nét", score: detailScore },
-        { key: "comp", label: "Bố cục & cân đối", score: compScore },
+        { key: "detail", label: "Hình khối, sắc độ & kỹ thuật", score: detailScore },
+        { key: "comp", label: "Bố cục & điểm nhấn", score: compScore },
         { key: "aesthetic", label: "Thẩm mỹ tổng thể", score: aestheticScore }
       ],
       summary: summary,

@@ -30,13 +30,27 @@
             <img class="sv-chat-avatar-sm" src="assets/student/teacher-lucy.png" alt="Cô Lucy - Giáo viên AI">
             <div>
               <p class="sv-chat-title">Cô Lucy - Giáo viên AI</p>
-              <p class="sv-chat-sub">Sẵn sàng giải đáp phối màu, bố cục, phối cảnh &amp; bài tập</p>
+              <p class="sv-chat-sub" id="lucy-status-sub">Trí tuệ nâng cao · Sẵn sàng giải đáp phối màu, bố cục, phối cảnh &amp; quiz</p>
             </div>
           </div>
           <div class="sv-chat-head-actions">
+            <button class="btn btn-outline btn-sm" type="button" id="lucy-settings-toggle">Cài đặt AI</button>
             <a class="btn btn-outline btn-sm" href="student-submission.html">Đi tới chấm điểm</a>
             <button class="btn btn-ghost btn-sm" type="button" id="lucy-chat-clear">Xóa hội thoại</button>
           </div>
+        </div>
+
+        <div class="sv-lucy-settings" id="lucy-settings-panel" hidden>
+          <p class="sv-lucy-settings-note">
+            Mặc định Cô Lucy dùng <strong>AI cục bộ nâng cao</strong> (miễn phí, hiểu có dấu/không dấu, đọc trực tiếp <code>db.json</code>, đố vui Quiz).
+            Tùy chọn: dán <strong>Gemini API Key</strong> cá nhân (chỉ lưu ở trình duyệt của bạn) để trả lời mở rộng mọi câu hỏi.
+          </p>
+          <div class="sv-lucy-settings-row">
+            <input class="form-control" type="password" id="lucy-api-key" placeholder="AIza... (tùy chọn — Gemini API Key)" autocomplete="off">
+            <button class="btn btn-primary btn-sm" type="button" id="lucy-settings-save">Lưu</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="lucy-settings-reset">Dùng mặc định</button>
+          </div>
+          <p class="sv-lucy-settings-msg" id="lucy-settings-msg" aria-live="polite"></p>
         </div>
 
         <div class="sv-chat-messages sv-chat-messages-full" id="lucy-chat-messages" aria-live="polite"></div>
@@ -44,9 +58,9 @@
         <div class="sv-chat-suggestions" aria-label="Gợi ý câu hỏi nhanh">
           <button class="sv-chat-chip" type="button" data-lucy-q="Làm sao để bài vẽ của em được điểm cao hơn?">Cách tăng điểm bài vẽ</button>
           <button class="sv-chat-chip" type="button" data-lucy-q="Cách phối màu hài hòa theo quy tắc 60-30-10?">Phối màu 60-30-10</button>
-          <button class="sv-chat-chip" type="button" data-lucy-q="Cách pha màu cam và xanh lục như thế nào?">Cách pha màu cơ bản</button>
-          <button class="sv-chat-chip" type="button" data-lucy-q="Quy tắc một phần ba trong bố cục là gì?">Quy tắc 1/3</button>
-          <button class="sv-chat-chip" type="button" data-lucy-q="Cách vẽ phối cảnh 1 điểm tụ?">Phối cảnh 1 điểm tụ</button>
+          <button class="sv-chat-chip" type="button" data-lucy-q="Cách pha màu da người tự nhiên?">Pha màu da người</button>
+          <button class="sv-chat-chip" type="button" data-lucy-q="Cách vẽ phối cảnh 2 điểm tụ?">Phối cảnh 2 điểm tụ</button>
+          <button class="sv-chat-chip" type="button" data-lucy-q="Đố em 1 câu về mỹ thuật">Đố vui Quiz</button>
           <button class="sv-chat-chip" type="button" data-lucy-q="Cô ơi, các đề vẽ nào đang mở và khi nào hết hạn?">Đề vẽ đang mở</button>
         </div>
 
