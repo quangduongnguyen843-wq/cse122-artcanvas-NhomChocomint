@@ -40,10 +40,13 @@
     return "";
   }
 
+  function artworkSource(item) {
+    return imageSource(item.thumbnail) || imageSource(item.canvasData) || sampleImages.get(item.tieuDe) || "";
+  }
+
   function artworkImage(item) {
     const original = imageSource(item.thumbnail) || imageSource(item.canvasData);
-    const illustration = sampleImages.get(item.tieuDe);
-    const source = original || illustration;
+    const source = artworkSource(item);
     if (!source) return '<figure class="exhibit-frame"><div class="missing-art">Tác phẩm chưa có ảnh xem trước.</div></figure>';
     return `<figure class="exhibit-frame${original ? "" : " is-illustration"}">
       <img src="${escapeHtml(source)}" alt="${escapeHtml(original ? item.tieuDe : `Minh họa cho chủ đề ${item.tieuDe}`)}" width="1536" height="1024" loading="lazy">
@@ -246,6 +249,21 @@
     return `<div class="exhibit-swatches" role="img" aria-label="${escapeHtml(palette.ten)}">${colors.map((color) => `<span style="background-color:${color}" title="${color}"></span>`).join("")}</div>`;
   }
 
+  /* Lời thoại chi tiết dùng chung cho phòng tranh lướt và phòng tranh 3D. */
+  function artworkDetailHtml(work) {
+    const { item, student, assignment, genre, palette, review, teacher } = work;
+    const criteria = [["Bố cục", "boCuc"], ["Màu sắc", "mauSac"], ["Phối cảnh", "phoiCanh"]];
+    const scores = criteria.filter(([, key]) => Number.isFinite(review?.tieuChi?.[key]));
+    return `<p class="kicker">${escapeHtml(genre?.ten || "Triển lãm tiêu biểu")}</p>
+      <h2 id="artwork-dialog-title">${escapeHtml(item.tieuDe)}</h2>
+      <p class="muted">${escapeHtml(student || "Học sinh ArtCanvas")}${assignment ? ` · ${escapeHtml(assignment.tieuDe)}` : ""}</p>
+      ${artworkImage(item)}${palette ? `<p><strong>Bộ màu:</strong> ${escapeHtml(palette.ten)}</p>${paletteSwatches(palette)}` : ""}
+      <section class="dialog-review"><h3>Nhận xét của giáo viên</h3>
+        ${review?.nhanXet ? `<blockquote>${escapeHtml(review.nhanXet)}</blockquote><p class="muted small">${escapeHtml(teacher || "Giáo viên ArtCanvas")}</p>` : '<p class="muted">Chưa có nhận xét.</p>'}
+        ${scores.length ? `<div class="data-chips">${scores.map(([label, key]) => `<span class="badge badge-indigo">${label}: ${escapeHtml(review.tieuChi[key])}/10</span>`).join("")}</div>` : ""}
+      </section>`;
+  }
+
   function gallery() {
     const grid = get("visitor-gallery");
     const toolbar = get("gallery-toolbar");
@@ -256,17 +274,7 @@
     let works = [];
 
     function showArtwork(work) {
-      const { item, student, assignment, genre, palette, review, teacher } = work;
-      const criteria = [["Bố cục", "boCuc"], ["Màu sắc", "mauSac"], ["Phối cảnh", "phoiCanh"]];
-      const scores = criteria.filter(([, key]) => Number.isFinite(review?.tieuChi?.[key]));
-      details.innerHTML = `<p class="kicker">${escapeHtml(genre?.ten || "Triển lãm tiêu biểu")}</p>
-        <h2 id="artwork-dialog-title">${escapeHtml(item.tieuDe)}</h2>
-        <p class="muted">${escapeHtml(student || "Học sinh ArtCanvas")}${assignment ? ` · ${escapeHtml(assignment.tieuDe)}` : ""}</p>
-        ${artworkImage(item)}${palette ? `<p><strong>Bộ màu:</strong> ${escapeHtml(palette.ten)}</p>${paletteSwatches(palette)}` : ""}
-        <section class="dialog-review"><h3>Nhận xét của giáo viên</h3>
-          ${review?.nhanXet ? `<blockquote>${escapeHtml(review.nhanXet)}</blockquote><p class="muted small">${escapeHtml(teacher || "Giáo viên ArtCanvas")}</p>` : '<p class="muted">Chưa có nhận xét.</p>'}
-          ${scores.length ? `<div class="data-chips">${scores.map(([label, key]) => `<span class="badge badge-indigo">${label}: ${escapeHtml(review.tieuChi[key])}/10</span>`).join("")}</div>` : ""}
-        </section>`;
+      details.innerHTML = artworkDetailHtml(work);
       dialog.showModal();
       handleBrokenImages(details);
     }
@@ -306,6 +314,316 @@
       const selected = works.find(({ item }) => sameId(item.id, target));
       if (selected) showArtwork(selected);
     });
+  }
+
+  /* ---------- Phòng tranh 3D (CSS 3D transforms, không dùng thư viện ngoài) ---------- */
+
+  const ROOM = { width: 2400, depth: 1700, height: 880 };
+  const WALLS = {
+    back: { label: "Tường trung tâm", x: 0, z: -ROOM.depth / 2, nx: 0, nz: 1, ax: 1, az: 0, yaw: 0 },
+    left: { label: "Tường trái", x: -ROOM.width / 2, z: 0, nx: 1, nz: 0, ax: 0, az: -1, yaw: -90 },
+    right: { label: "Tường phải", x: ROOM.width / 2, z: 0, nx: -1, nz: 0, ax: 0, az: 1, yaw: 90 }
+  };
+  const LOOK_PER_PIXEL = 0.16;
+  const TILT_PER_PIXEL = 0.1;
+
+  function masterPieces() {
+    if (!window.ArtThemes) return [];
+    return window.ArtThemes.CATALOG
+      .filter((t) => t.id !== "atelier-classic")
+      .map((t) => ({ kind: "master", label: t.title, sub: t.artist, src: t.image, theme: t }));
+  }
+
+  function roomPieces(works) {
+    const artworks = works.map((work) => ({
+      kind: "artwork",
+      label: work.item.tieuDe,
+      sub: work.student || "Học sinh ArtCanvas",
+      src: artworkSource(work.item),
+      work
+    }));
+    const pieces = artworks.slice(0, 6);
+    for (const master of masterPieces()) {
+      if (pieces.length >= 9) break;
+      pieces.push(master);
+    }
+    return pieces;
+  }
+
+  function pieceHtml(piece, index) {
+    const art = piece.src
+      ? `<span class="rg-frame"><img src="${escapeHtml(piece.src)}" alt="${escapeHtml(piece.label)}" draggable="false"></span>`
+      : '<span class="rg-frame rg-frame--empty">Chưa có ảnh tác phẩm</span>';
+    return `<button class="rg-piece" type="button" data-piece="${index}" title="${escapeHtml(piece.label)}">
+      ${art}
+      <span class="rg-plaque">
+        <span class="rg-plaque-title">${escapeHtml(piece.label)}</span>
+        <span class="rg-plaque-sub">${escapeHtml(piece.sub)}</span>
+      </span>
+    </button>`;
+  }
+
+  function roomShellHtml(perWall) {
+    const walls = Object.entries(WALLS).map(([key, wall]) =>
+      `<div class="rg-wall rg-wall--${key}" data-span="${wall.span}">${perWall[key].map((p) => p.html).join("")}</div>`
+    ).join("");
+    return `<div class="rg-world">
+      ${walls}
+      <div class="rg-wall rg-wall--front"><span class="rg-doorway"><span>Lối vào</span></span></div>
+      <div class="rg-plane rg-plane--floor"><span class="rg-rug"></span></div>
+      <div class="rg-plane rg-plane--ceiling"></div>
+    </div>`;
+  }
+
+  function gallery3d() {
+    const stage = get("room-stage");
+    const dialog = get("artwork-dialog");
+    const details = get("artwork-details");
+    const strip = get("room-strip");
+    const readout = get("room-readout");
+    if (!stage) return;
+
+    stage.innerHTML = '<div class="visitor-state state-loading"><span class="spinner" aria-hidden="true"></span><p class="state-note">Đang dựng phòng tranh…</p></div>';
+
+    const finish = (works) => {
+      const pieces = roomPieces(works);
+      if (!pieces.length) {
+        stage.innerHTML = '<div class="visitor-state state-empty"><p class="state-title">Phòng tranh chưa có tác phẩm</p></div>';
+        return;
+      }
+      const order = ["back", "left", "right"];
+      const perWall = { back: [], left: [], right: [] };
+      pieces.forEach((piece, index) => {
+        const wall = order[index % order.length];
+        perWall[wall].push({ piece, html: pieceHtml(piece, index) });
+        piece.wall = wall;
+      });
+      drawRoom(perWall, pieces, stage, strip, readout, dialog, details);
+    };
+
+    /* Phòng 3D vẫn dựng được khi JSON Server chưa chạy: tường chỉ có kiệt tác danh họa. */
+    galleryData().then(finish).catch(() => finish([]));
+  }
+
+  function drawRoom(perWall, pieces, stage, strip, readout, dialog, details) {
+    const worldHost = el(`<div class="rg-viewport" tabindex="0" role="application"
+        aria-label="Phòng tranh 3D. Kéo chuột để nhìn quanh, dùng phím mũi tên để di chuyển.">
+        ${roomShellHtml(perWall)}
+        <span class="rg-vignette" aria-hidden="true"></span>
+      </div>`);
+    stage.innerHTML = "";
+    stage.appendChild(worldHost);
+    const world = worldHost.querySelector(".rg-world");
+
+    pieces.forEach((piece, index) => {
+      piece.el = worldHost.querySelector(`[data-piece="${index}"]`);
+      piece.wallEl = piece.el.closest(".rg-wall");
+      const image = piece.el.querySelector("img");
+      if (image) {
+        image.addEventListener("error", () => {
+          image.closest(".rg-frame").classList.add("rg-frame--empty");
+          image.remove();
+        }, { once: true });
+      }
+    });
+
+    strip.innerHTML = pieces.map((piece, index) => `<button type="button" class="rg-thumb" data-goto="${index}">
+        <img src="${escapeHtml(piece.src || "assets/visitor/ceramic.png")}" alt="" loading="lazy">
+        <span>${escapeHtml(piece.label)}</span>
+      </button>`).join("");
+
+    const cam = { x: 0, y: 0, z: ROOM.depth / 2 - 240, yaw: 0, pitch: 0, scale: 1 };
+    let focus = -1;
+    let raf = 0;
+
+    function fitScale() {
+      cam.scale = Math.min(1, Math.max(0.42, worldHost.clientWidth / 1250));
+    }
+
+    function applyCam() {
+      world.style.transform =
+        `scale3d(${cam.scale}, ${cam.scale}, ${cam.scale}) rotateX(${cam.pitch.toFixed(2)}deg) ` +
+        `rotateY(${cam.yaw.toFixed(2)}deg) translate3d(${(-cam.x).toFixed(1)}px, ${(-cam.y).toFixed(1)}px, ${(-cam.z).toFixed(1)}px)`;
+    }
+
+    function clampCam() {
+      const margin = 170;
+      cam.x = Math.min(ROOM.width / 2 - margin, Math.max(-ROOM.width / 2 + margin, cam.x));
+      cam.z = Math.min(ROOM.depth / 2 - 120, Math.max(-ROOM.depth / 2 + margin, cam.z));
+      cam.pitch = Math.min(22, Math.max(-22, cam.pitch));
+    }
+
+    function lookDir() {
+      const rad = (cam.yaw * Math.PI) / 180;
+      return { x: Math.sin(rad), z: -Math.cos(rad) };
+    }
+
+    function stepForward(px) {
+      const dir = lookDir();
+      cam.x += dir.x * px;
+      cam.z += dir.z * px;
+      clampCam();
+      applyCam();
+    }
+
+    /* Đường đi của camera nội suy trong một khung hình để không giật khi nhảy giữa các bức. */
+    function glide(target, duration = 620) {
+      const from = { ...cam };
+      let deltaYaw = ((target.yaw - from.yaw + 540) % 360) - 180;
+      const started = performance.now();
+      cancelAnimationFrame(raf);
+      const tick = (now) => {
+        const t = Math.min(1, (now - started) / duration);
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        cam.x = from.x + (target.x - from.x) * eased;
+        cam.z = from.z + (target.z - from.z) * eased;
+        cam.yaw = from.yaw + deltaYaw * eased;
+        cam.pitch = from.pitch + ((target.pitch || 0) - from.pitch) * eased;
+        clampCam();
+        applyCam();
+        if (t < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }
+
+    function viewOf(piece) {
+      const wall = WALLS[piece.wall];
+      const offset = piece.el.offsetLeft + piece.el.offsetWidth / 2 - piece.wallEl.offsetWidth / 2;
+      const distance = Math.min(980, piece.el.offsetWidth * 0.9 + 340);
+      return {
+        x: wall.x + wall.ax * offset + wall.nx * distance,
+        z: wall.z + wall.az * offset + wall.nz * distance,
+        yaw: wall.yaw,
+        pitch: 0
+      };
+    }
+
+    function setFocus(index) {
+      focus = index;
+      strip.querySelectorAll("[data-goto]").forEach((btn) => {
+        btn.classList.toggle("is-active", Number(btn.dataset.goto) === index);
+      });
+      const piece = pieces[index];
+      readout.textContent = piece
+        ? `${WALLS[piece.wall].label} · ${piece.label} — ${piece.sub}`
+        : `Đang đứng giữa phòng · ${pieces.length} tác phẩm trên tường`;
+    }
+
+    function walkTo(index) {
+      const piece = pieces[index];
+      if (!piece) return;
+      setFocus(index);
+      glide(viewOf(piece));
+    }
+
+    function openPiece(piece) {
+      if (piece.kind === "master") {
+        const t = piece.theme;
+        details.innerHTML = `<p class="kicker">${escapeHtml(t.movement)} · ${escapeHtml(t.year)}</p>
+          <h2 id="artwork-dialog-title">${escapeHtml(t.title)}</h2>
+          <p class="muted">${escapeHtml(t.artist)} — bản trưng bày trong phòng 3D</p>
+          <figure class="master-dialog-art"><img src="${escapeHtml(t.image)}" alt="${escapeHtml(t.title)}"></figure>
+          <p>${escapeHtml(t.studyNote)}</p>
+          <div class="editorial-actions"><button type="button" class="btn btn-primary btn-sm" data-room-apply-theme="${escapeHtml(t.id)}">Áp dụng chủ đề ${escapeHtml(t.shortLabel)}</button></div>`;
+        const apply = details.querySelector("[data-room-apply-theme]");
+        if (apply) {
+          apply.addEventListener("click", () => {
+            const chosen = window.ArtThemes.applyTheme(t.id, true);
+            if (typeof showToast === "function") showToast("Đã đổi chủ đề: " + chosen.shortLabel, "success");
+            dialog.close();
+          });
+        }
+      } else {
+        details.innerHTML = artworkDetailHtml(piece.work);
+      }
+      dialog.showModal();
+    }
+
+    let drag = null;
+    worldHost.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      drag = { x: event.clientX, y: event.clientY, yaw: cam.yaw, pitch: cam.pitch, moved: 0 };
+      worldHost.setPointerCapture(event.pointerId);
+      worldHost.classList.add("is-grabbing");
+    });
+    worldHost.addEventListener("pointermove", (event) => {
+      if (!drag) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
+      cam.yaw = drag.yaw - dx * LOOK_PER_PIXEL;
+      cam.pitch = drag.pitch - dy * TILT_PER_PIXEL;
+      clampCam();
+      applyCam();
+    });
+    const endDrag = () => {
+      if (!drag) return;
+      worldHost.classList.remove("is-grabbing");
+      const moved = drag.moved;
+      drag = null;
+      if (moved > 8) worldHost.dataset.justDragged = "1";
+      setTimeout(() => { delete worldHost.dataset.justDragged; }, 60);
+    };
+    worldHost.addEventListener("pointerup", endDrag);
+    worldHost.addEventListener("pointercancel", endDrag);
+
+    worldHost.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      stepForward(event.deltaY > 0 ? -110 : 110);
+    }, { passive: false });
+
+    worldHost.addEventListener("click", (event) => {
+      if (worldHost.dataset.justDragged) return;
+      const trigger = event.target.closest("[data-piece]");
+      if (!trigger) return;
+      const piece = pieces[Number(trigger.dataset.piece)];
+      if (!piece) return;
+      setFocus(Number(trigger.dataset.piece));
+      openPiece(piece);
+    });
+
+    worldHost.addEventListener("keydown", (event) => {
+      const keys = {
+        ArrowLeft: () => glide({ ...cam, x: cam.x, z: cam.z, yaw: cam.yaw - 18 }),
+        ArrowRight: () => glide({ ...cam, x: cam.x, z: cam.z, yaw: cam.yaw + 18 }),
+        ArrowUp: () => stepForward(-200),
+        ArrowDown: () => stepForward(200)
+      };
+      const run = keys[event.key];
+      if (!run) return;
+      event.preventDefault();
+      run();
+    });
+
+    stage.parentElement.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-room-cmd]");
+      if (btn) {
+        const cmd = btn.dataset.roomCmd;
+        if (cmd === "left") glide({ ...cam, yaw: cam.yaw - 30 });
+        else if (cmd === "right") glide({ ...cam, yaw: cam.yaw + 30 });
+        else if (cmd === "near") stepForward(-260);
+        else if (cmd === "far") stepForward(260);
+        else if (cmd === "back") { setFocus(-1); glide({ x: 0, z: ROOM.depth / 2 - 240, yaw: 0, pitch: 0 }); }
+        else if (cmd === "next") walkTo((focus + 1) % pieces.length);
+        else if (cmd === "prev") walkTo((focus - 1 + pieces.length) % pieces.length);
+        return;
+      }
+      const thumb = event.target.closest("[data-goto]");
+      if (thumb) walkTo(Number(thumb.dataset.goto));
+    });
+
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(() => { fitScale(); applyCam(); }).observe(worldHost);
+    } else {
+      window.addEventListener("resize", () => { fitScale(); applyCam(); });
+    }
+
+    fitScale();
+    applyCam();
+    setFocus(-1);
+    const wanted = new URLSearchParams(location.search).get("piece");
+    const first = wanted != null ? Number(wanted) : 0;
+    if (Number.isInteger(first) && pieces[first]) walkTo(first);
   }
 
   function guestbook() {
@@ -365,6 +683,11 @@
     document.addEventListener("artcanvas:themechange", (e) => syncVisitorTheme(e.detail));
   }
 
-  const pages = { "visitor-art-overview": overview, "visitor-gallery-preview": gallery, "visitor-art-feedback": guestbook };
+  const pages = {
+    "visitor-art-overview": overview,
+    "visitor-gallery-preview": gallery,
+    "visitor-gallery-3d": gallery3d,
+    "visitor-art-feedback": guestbook
+  };
   pages[document.body.dataset.page]?.();
 })();
