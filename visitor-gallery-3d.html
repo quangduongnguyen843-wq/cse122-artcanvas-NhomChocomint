@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phòng tranh 3D — ArtCanvas</title>
+  <meta name="description" content="Đi bộ trong phòng tranh: kéo chuột để nhìn quanh, lăn chuột để tới gần tác phẩm, bấm vào tranh để đọc phân tích bố cục và nhận xét của giáo viên.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/visitor.css">
+</head>
+<body data-role="visitor" data-page="visitor-gallery-3d">
+  <main id="app-main" class="visitor-editorial">
+    <nav class="editorial-crumb" aria-label="Vị trí trang">
+      <a href="visitor-art-overview.html">Tổng quan</a>
+      <a href="visitor-gallery-preview.html">Triển lãm</a>
+      <span aria-current="page">Phòng tranh 3D</span>
+    </nav>
+
+    <header class="editorial-masthead gallery-masthead">
+      <div>
+        <p class="folio"><span>02b</span> Phòng tranh 3D</p>
+        <h1>Đi bộ giữa <em>phòng tranh.</em></h1>
+        <p>Cùng bộ sưu tập của Triển lãm Tiêu biểu, nhưng dựng trong một không gian có tường, sàn và ánh sáng.
+          Bạn tự chọn: xem lướt trên lưới ảnh, hoặc bước vào phòng và ngắm từng bức như ngoài đời.</p>
+        <div class="rg-viewswitch" role="group" aria-label="Chọn cách xem phòng tranh">
+          <a class="rg-viewopt" href="visitor-gallery-preview.html">Xem lướt</a>
+          <span class="rg-viewopt is-active" aria-current="page">Xem 3D</span>
+        </div>
+      </div>
+      <figure class="gallery-masthead-art">
+        <img id="gallery-masthead-img" src="assets/themes/van-gogh-starry-night.jpg" width="1280" height="1014" alt="Kiệt tác chủ đề triển lãm">
+        <figcaption id="gallery-masthead-caption">Vincent van Gogh · Đêm đầy sao (1889)</figcaption>
+      </figure>
+    </header>
+
+    <section class="editorial-section" aria-labelledby="room-title">
+      <div class="editorial-heading">
+        <div>
+          <p class="kicker">Không gian trưng bày</p>
+          <h2 id="room-title">Ba tường tranh và một lối vào</h2>
+        </div>
+        <p class="rg-readout" id="room-readout" aria-live="polite">Đang dựng phòng…</p>
+      </div>
+
+      <div class="rg-controls" aria-label="Điều khiển phòng tranh">
+        <button type="button" class="btn btn-outline btn-sm" data-room-cmd="left" title="Quay nhìn sang trái">◀ Trái</button>
+        <button type="button" class="btn btn-outline btn-sm" data-room-cmd="right" title="Quay nhìn sang phải">Phải ▶</button>
+        <button type="button" class="btn btn-outline btn-sm" data-room-cmd="near" title="Bước tới gần">Đến gần</button>
+        <button type="button" class="btn btn-outline btn-sm" data-room-cmd="far" title="Lùi ra xa">Ra xa</button>
+        <button type="button" class="btn btn-outline btn-sm" data-room-cmd="prev" title="Bức trước">← Bức trước</button>
+        <button type="button" class="btn btn-primary btn-sm" data-room-cmd="next" title="Bức tiếp theo">Bức tiếp →</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-room-cmd="back" title="Về lối vào">Lối vào</button>
+      </div>
+
+      <div class="room-stage" id="room-stage" aria-busy="true"></div>
+      <p class="rg-hint">Kéo chuột để nhìn quanh · Lăn chuột hoặc phím ↑ ↓ để bước tới · Phím ← → để quay · Bấm vào tranh để đọc chi tiết</p>
+      <div class="rg-strip" id="room-strip" aria-label="Danh sách tác phẩm trong phòng"></div>
+    </section>
+
+    <section class="editorial-invitation" aria-labelledby="room-invitation">
+      <div><p class="kicker">Rời phòng tranh</p><h2 id="room-invitation">Thấy bức nào khiến bạn dừng lâu?</h2><p>Viết vài dòng cho người vẽ, giáo viên sẽ đọc trên bảng Chấm điểm.</p></div>
+      <a class="btn btn-outline" href="visitor-art-feedback.html">Viết cảm nhận <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <dialog class="visitor-dialog" id="artwork-dialog" aria-labelledby="artwork-dialog-title">
+      <form method="dialog" class="dialog-toolbar"><button class="btn btn-outline btn-sm" autofocus>Đóng <span aria-hidden="true">×</span></button></form>
+      <div id="artwork-details"></div>
+    </dialog>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/visitor.js"></script>
+</body>
+</html>

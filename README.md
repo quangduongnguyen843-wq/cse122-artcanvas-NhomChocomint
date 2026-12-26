@@ -25,10 +25,12 @@ artcanvas/
 │
 ├── visitor-art-overview.html     # Khách: tổng quan mỹ thuật
 ├── visitor-gallery-preview.html  # Khách: triển lãm tiêu biểu (isFeatured)
+├── visitor-gallery-3d.html       # Khách: phòng tranh 3D (CSS 3D transforms, không thư viện ngoài)
 ├── visitor-art-feedback.html     # Khách: góp ý & cảm nhận (feedbacks)
 │
 ├── student-dashboard.html        # HS: góc học tập (flashcard + quiz demo có sẵn)
 ├── student-canvas.html           # HS: xưởng vẽ canvas (brushPresets + colorPalettes)
+├── student-practice.html         # HS: luyện vẽ tĩnh vật 3D trên canvas (xoay, zoom, sáng – bóng đổ)
 ├── student-gallery.html          # HS: phòng tranh cá nhân (so sánh Trước & Sau)
 ├── student-submission.html       # HS: nộp bài & phiên bản
 │

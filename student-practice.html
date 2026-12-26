@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luyện vẽ tĩnh vật — ArtCanvas</title>
+  <meta name="description" content="Phòng luyện hình họa: xoay khối, phóng to thu nhỏ, dời nguồn sáng để quan sát sáng tối và bóng đổ, chọn sẵn góc nhìn dựng hình.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/student.css">
+</head>
+<body data-role="student" data-page="student-practice">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Học sinh</p>
+      <h1 class="page-title">Luyện vẽ tĩnh vật</h1>
+      <p class="page-desc">
+        Bàn vẽ khối cơ bản dựng bằng canvas: xoay vật thể, tiến gần – ra xa, dời nguồn sáng để xem giới hạn
+        sáng tối và bóng đổ thay đổi, rồi chọn một góc nhìn dựng sẵn trước khi phác nét đầu tiên.
+      </p>
+    </header>
+
+    <div class="sv-canvas-layout">
+      <aside class="sv-toolbar" aria-label="Điều khiển phòng luyện vẽ">
+        <div class="sv-tool-group">
+          <p class="sv-tool-group-label">Xoay vật thể</p>
+          <div class="sv-range-row">
+            <label for="sp-yaw" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Ngang</label>
+            <input type="range" id="sp-yaw" min="-180" max="180" value="34" aria-label="Góc xoay ngang của vật thể">
+            <span class="sv-range-val" id="sp-yaw-val">34°</span>
+          </div>
+          <div class="sv-range-row">
+            <label for="sp-pitch" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Dọc</label>
+            <input type="range" id="sp-pitch" min="2" max="84" value="18" aria-label="Cao độ quan sát">
+            <span class="sv-range-val" id="sp-pitch-val">18°</span>
+          </div>
+          <div class="sv-guide-grid">
+            <button class="sv-tool-btn" type="button" id="sp-turn-l" title="Xoay trái 15°">⟲ 15°</button>
+            <button class="sv-tool-btn" type="button" id="sp-turn-r" title="Xoay phải 15°">⟳ 15°</button>
+            <button class="sv-tool-btn" type="button" id="sp-reset">Đặt lại</button>
+          </div>
+        </div>
+
+        <div class="sv-tool-group">
+          <p class="sv-tool-group-label">Kích thước &amp; khoảng cách</p>
+          <div class="sv-range-row">
+            <label for="sp-zoom" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Phóng to</label>
+            <input type="range" id="sp-zoom" min="60" max="180" value="100" aria-label="Tỉ lệ phóng to">
+            <span class="sv-range-val" id="sp-zoom-val">100%</span>
+          </div>
+          <div class="sv-range-row">
+            <label for="sp-dist" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Cách xa</label>
+            <input type="range" id="sp-dist" min="3.2" max="8" step="0.1" value="4.6" aria-label="Khoảng cách đến vật thể">
+            <span class="sv-range-val" id="sp-dist-val">4.6×</span>
+          </div>
+          <div class="sv-guide-grid">
+            <button class="sv-tool-btn" type="button" id="sp-tilt-up" title="Nâng cao độ quan sát">↑ Cao</button>
+            <button class="sv-tool-btn" type="button" id="sp-tilt-down" title="Hạ cao độ quan sát">↓ Thấp</button>
+            <button class="sv-tool-btn" type="button" id="sp-gray" aria-pressed="false">Thang xám</button>
+          </div>
+        </div>
+
+        <div class="sv-tool-group">
+          <p class="sv-tool-group-label">Nguồn sáng &amp; bóng đổ</p>
+          <div class="sv-range-row">
+            <label for="sp-light-az" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Hướng</label>
+            <input type="range" id="sp-light-az" min="0" max="359" value="315" aria-label="Hướng chiếu sáng">
+            <span class="sv-range-val" id="sp-light-az-val">315°</span>
+          </div>
+          <div class="sv-range-row">
+            <label for="sp-light-el" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Độ cao</label>
+            <input type="range" id="sp-light-el" min="6" max="80" value="42" aria-label="Độ cao nguồn sáng">
+            <span class="sv-range-val" id="sp-light-el-val">42°</span>
+          </div>
+          <div class="sv-guide-grid">
+            <button class="sv-tool-btn is-active" type="button" id="sp-shadow" aria-pressed="true">Bóng đổ</button>
+            <button class="sv-tool-btn is-active" type="button" id="sp-edges" aria-pressed="true">Nét khối</button>
+            <button class="sv-tool-btn is-active" type="button" id="sp-axes" aria-pressed="true">Trục vẽ</button>
+          </div>
+          <div class="sv-guide-grid" style="grid-template-columns:1fr">
+            <button class="sv-tool-btn" type="button" id="sp-spin" aria-pressed="false">Tự xoay chậm</button>
+          </div>
+        </div>
+
+        <div class="sv-tool-group">
+          <p class="sv-tool-group-label">Ghi chú cho khối này</p>
+          <p class="sp-note" id="sp-note"></p>
+        </div>
+      </aside>
+
+      <div class="sp-stage">
+        <div class="sv-preset-pills sp-shapes" id="sp-shapes" role="group" aria-label="Chọn vật thể"></div>
+
+        <div class="sp-canvas-wrap" id="sp-canvas-wrap">
+          <canvas id="sp-canvas" tabindex="0" aria-label="Khung dựng hình 3D. Kéo chuột để xoay, cuộn để phóng to, phím mũi tên để chỉnh góc."></canvas>
+          <p class="sp-hint">Kéo chuột để xoay · cuộn để phóng to · phím mũi tên chỉnh góc nhìn</p>
+        </div>
+
+        <div class="sp-view-pills" id="sp-views" role="group" aria-label="Góc nhìn dựng sẵn"></div>
+        <p class="sp-readout" id="sp-readout" aria-live="polite"></p>
+
+        <div class="sp-actions">
+          <a class="btn btn-outline btn-sm" href="student-canvas.html">Mở Xưởng vẽ Canvas để phác theo ↗</a>
+          <a class="btn btn-ghost btn-sm" href="student-submission.html">Nộp bài luyện vẽ</a>
+        </div>
+      </div>
+    </div>
+
+    <section class="section-gap" aria-label="Quy trình luyện vẽ tĩnh vật">
+      <div class="section-head" style="margin-bottom:12px">
+        <div>
+          <h2>Bốn bước dựng một tĩnh vật</h2>
+          <p class="muted small" style="margin:2px 0 0">Làm theo thứ tự, mỗi bước kiểm tra lại bằng cách xoay vật thể một góc nhỏ.</p>
+        </div>
+      </div>
+      <div class="sp-steps">
+        <div class="sp-step"><span class="sp-step-num">1</span><p><strong>Khung bao &amp; tỉ lệ.</strong> Phác khối chữ nhật bao toàn bộ nhóm vật, đánh dấu chiều cao từng vật trước khi vẽ chi tiết.</p></div>
+        <div class="sp-step"><span class="sp-step-num">2</span><p><strong>Trục &amp; đáy.</strong> Kẻ trục đứng của từng khối và elip đáy. Trục nghiêng là lỗi phổ biến nhất của bài dựng hình.</p></div>
+        <div class="sp-step"><span class="sp-step-num">3</span><p><strong>Ba bậc sáng tối.</strong> Tách mặt sáng, nửa tối, tối; sau đó thêm sáng phản. Dùng nút <em>Thang xám</em> để chỉ nhìn độ đậm nhạt.</p></div>
+        <div class="sp-step"><span class="sp-step-num">4</span><p><strong>Bóng đổ.</strong> Hạ thấp nguồn sáng để bóng dài và rõ hướng; bóng luôn chạy ngược hướng sáng và bám mặt bàn.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/student-practice.js"></script>
+</body>
+</html>
