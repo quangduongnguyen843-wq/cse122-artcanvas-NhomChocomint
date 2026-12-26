@@ -216,11 +216,3 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-/* Chuyển động parallax mượt rõ rệt cho tranh nền khi di chuột (chỉ giao diện Khách) */
-body[data-role="visitor"]::before {
-  inset: -6%;
-  transform: translate3d(var(--bg-pan-x, 0px), var(--bg-pan-y, 0px), 0) scale(var(--bg-zoom, 1.12));
-  will-change: transform;
-  transition: background-image 0.35s ease;
-}
