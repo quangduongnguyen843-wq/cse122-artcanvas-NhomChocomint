@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trưng bày phòng tranh — ArtCanvas</title>
+  <meta name="description" content="Giáo viên tuyển chọn tác phẩm học sinh, xếp tranh lên từng bức tường của phòng tranh 3D, viết chú thích bảng tên và chọn tác phẩm tâm điểm.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/teacher.css">
+</head>
+<body data-role="teacher" data-page="teacher-exhibition" data-resource="artworks">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Giáo viên</p>
+      <h1 class="page-title">Trưng bày phòng tranh</h1>
+      <p class="page-desc">
+        Chọn tác phẩm lên <strong>Triển lãm Tiêu biểu</strong>, xếp tranh vào từng bức tường của phòng tranh 3D theo thứ tự mong muốn,
+        viết chú thích hiển thị trên bảng tên và đánh dấu tác phẩm tâm điểm mở đầu khi khách bước vào.
+      </p>
+      <div class="te-links">
+        <a class="btn btn-outline btn-sm" href="visitor-gallery-3d.html" target="_blank" rel="noopener">Xem phòng tranh 3D ↗</a>
+        <a class="btn btn-outline btn-sm" href="visitor-gallery-preview.html" target="_blank" rel="noopener">Xem triển lãm lướt ↗</a>
+      </div>
+    </header>
+
+    <section id="api-status" class="api-status" aria-live="polite">
+      <div class="state-loading" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-note">Đang kết nối JSON Server và tải dữ liệu…</p>
+      </div>
+      <div class="state-empty" data-state="empty" hidden>
+        <span class="state-icon" aria-hidden="true">◌</span>
+        <p class="state-title">Chưa có dữ liệu</p>
+        <p class="state-note">Chưa có bài vẽ nào được học sinh nộp.</p>
+      </div>
+      <div class="state-error" data-state="error" hidden>
+        <span class="state-icon" aria-hidden="true">✕</span>
+        <p class="state-title">Không tải được dữ liệu</p>
+        <p class="state-note" data-error-message></p>
+        <button class="btn btn-outline btn-sm" type="button" data-retry>Thử lại</button>
+      </div>
+      <p class="api-ok" data-state="ok" hidden></p>
+    </section>
+
+    <section class="te-plan" aria-labelledby="te-plan-title">
+      <div class="te-plan-head">
+        <h2 id="te-plan-title" class="te-plan-title">Sơ đồ phòng tranh</h2>
+        <p class="te-warn" id="exhibit-warn" hidden></p>
+      </div>
+      <div class="te-room" id="room-map" aria-label="Sơ đồ tường phòng tranh"></div>
+      <p class="te-legend">Phòng tranh khách hiển thị tối đa <strong>3 tranh tường giữa</strong> và <strong>2 tranh mỗi tường bên</strong>.
+        Tranh vượt sức chứa sẽ được thay bằng kiệt tác danh họa.</p>
+    </section>
+
+    <div class="admin-toolbar">
+      <div class="admin-filters">
+        <input class="form-control admin-search" id="exhibit-search" type="search" placeholder="Tìm học sinh, tác phẩm hoặc đề vẽ…">
+        <select class="form-control" id="exhibit-filter">
+          <option value="">Tất cả tác phẩm</option>
+          <option value="exhibited">Đang trưng bày</option>
+          <option value="available">Đã chấm / nộp, chưa trưng bày</option>
+        </select>
+        <select class="form-control" id="exhibit-assignment"><option value="">Tất cả đề vẽ</option></select>
+      </div>
+      <button class="btn btn-primary btn-sm" type="button" id="exhibit-save-all">Lưu bố cục đang sửa</button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table-editorial te-table">
+        <thead>
+          <tr>
+            <th>Ảnh</th>
+            <th>Học sinh &amp; Tác phẩm</th>
+            <th>Tường</th>
+            <th>Thứ tự</th>
+            <th>Chú thích bảng tên</th>
+            <th>Tâm điểm</th>
+            <th>Trưng bày</th>
+          </tr>
+        </thead>
+        <tbody id="exhibit-tbody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/teacher-common.js"></script>
+  <script src="js/teacher-exhibition.js"></script>
+</body>
+</html>

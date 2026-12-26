@@ -400,3 +400,47 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- 9. Trưng bày phòng tranh (teacher-exhibition) ---------- */
+
+.te-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+.te-plan {
+  background: var(--surface);
+  border: 1px solid var(--soft-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 18px 20px 20px;
+  margin-bottom: 20px;
+}
+.te-plan-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.te-plan-title { font-family: var(--font-display); font-size: 1.15rem; margin: 0; }
+.te-warn { margin: 0; font-size: .82rem; font-weight: 600; color: var(--vermilion); }
+.te-legend { margin: 12px 0 0; font-size: .78rem; color: var(--stone); }
+
+.te-room { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.te-wallplan { border: 1px solid var(--soft-border); border-left: 4px solid var(--indigo); border-radius: 12px; padding: 10px 12px; background: var(--paper); }
+.te-wallplan--left { border-left-color: var(--moss); }
+.te-wallplan--right { border-left-color: var(--amber); }
+.te-wallhead { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px; }
+.te-wallhead em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--stone); }
+.te-slots { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.te-slot { display: flex; align-items: center; gap: 8px; font-size: .84rem; padding: 6px 8px; background: var(--surface); border-radius: 8px; box-shadow: 0 1px 2px rgba(28, 25, 23, .08); }
+.te-slot b { flex: 0 0 auto; width: 20px; height: 20px; display: grid; place-items: center; font-size: .7rem; color: #fdf8ec; background: var(--indigo); border-radius: 50%; }
+.te-slot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.te-slot.is-spot b { background: var(--vermilion); }
+.te-slot.is-empty { background: transparent; border: 1px dashed var(--soft-border); color: var(--stone); box-shadow: none; }
+.te-slot.is-empty b { background: var(--stone); }
+.te-door { grid-column: 1 / -1; text-align: center; font-size: .74rem; letter-spacing: .18em; text-transform: uppercase; color: var(--stone); border-top: 2px dashed var(--soft-border); padding-top: 10px; }
+
+.te-table .form-control { min-width: 104px; padding: 6px 8px; font-size: .82rem; }
+.te-table .te-note { min-width: 220px; }
+.te-table .te-spot { width: 16px; height: 16px; accent-color: var(--amber); cursor: pointer; }
+.te-table input:disabled, .te-table select:disabled { opacity: .45; cursor: not-allowed; }
+.te-sub { display: block; margin-top: 3px; }
+.te-switch { display: inline-flex; align-items: center; gap: 7px; font-size: .82rem; cursor: pointer; white-space: nowrap; }
+.te-switch input { accent-color: var(--vermilion); width: 16px; height: 16px; }
+
+@media (max-width: 1020px) {
+  .te-room { grid-template-columns: 1fr; }
+}

@@ -630,6 +630,14 @@
                          "canvasData":  null,
                          "thumbnail":  null,
                          "isFeatured":  true,
+                         "exhibit":  {
+                             "active":  true,
+                             "wall":  "back",
+                             "order":  1,
+                             "note":  "Bố cục chặt, khoảng thở bên cửa sổ rất đắt.",
+                             "spotlight":  true,
+                             "updatedAt":  "2026-12-24T09:30:00.000Z"
+                         },
                          "diem":  8.5,
                          "status":  "graded",
                          "createdAt":  "2026-12-14T10:00:00.000Z",
@@ -664,6 +672,14 @@
                          "canvasData":  null,
                          "thumbnail":  null,
                          "isFeatured":  true,
+                         "exhibit":  {
+                             "active":  true,
+                             "wall":  "left",
+                             "order":  1,
+                             "note":  "Màu phản chiếu trên mặt nước tốt, giữ được không khí sớm mai.",
+                             "spotlight":  false,
+                             "updatedAt":  "2026-12-24T09:34:00.000Z"
+                         },
                          "diem":  null,
                          "status":  "submitted",
                          "createdAt":  "2026-12-17T13:00:00.000Z",
