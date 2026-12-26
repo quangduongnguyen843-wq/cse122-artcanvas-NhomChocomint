@@ -229,7 +229,7 @@
 
   /* ---------- Máy ảnh & phép chiếu ---------- */
 
-  var canvas, ctx, readoutEl, noteEl;
+  var canvas, ctx, readoutEl, noteEl, coachEl;
   var viewW = 760, viewH = 500;
   var rafId = 0;
   var drag = null;
@@ -764,6 +764,7 @@
     setRange("sp-light-az", scene.lightAz, "sp-light-az-val", Math.round(scene.lightAz) + "°");
     setRange("sp-light-el", scene.lightEl, "sp-light-el-val", Math.round(scene.lightEl) + "°");
     updateReadout();
+    updateCoach();
   }
 
   function setRange(id, value, labelId, text) {
@@ -783,6 +784,49 @@
     readoutEl.textContent = "Xoay " + Math.round(scene.yaw) + "° · cao độ máy " + Math.round(scene.pitch) +
       "° · zoom " + Math.round(scene.zoom * 100) + "% · sáng " + hand + ", " + side +
       ", nâng " + Math.round(scene.lightEl) + "° · bóng dài " + ratio.toFixed(1) + "× chiều cao vật.";
+  }
+
+  var BOX_NORMALS = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]];
+
+  function updateCoach() {
+    if (!coachEl) return;
+    var cam = buildCamera();
+    var L = lightVector();
+    var horiz = Math.sqrt(L[0] * L[0] + L[2] * L[2]) || 1;
+    var h = [L[0] / horiz, 0, L[2] / horiz];
+    var dim = 1, bright = -1, brightNormal = h, seen = 0;
+    BOX_NORMALS.forEach(function (n) {
+      if (dot(n, cam.f) >= 0) return;
+      var v = Math.max(0, dot(h, n));
+      seen += 1;
+      if (v < dim) dim = v;
+      if (v > bright) { bright = v; brightNormal = n; }
+    });
+    var spread = seen > 1 ? bright - dim : 0;
+    var rel = ((Math.round(scene.yaw) % 90) + 90) % 90;
+    var off = Math.min(rel, 90 - rel);
+    var fixes = [], good = [];
+
+    if (off < 10) fixes.push("Góc nhìn gần chính diện: hai mặt khối chồng nhau, hình dễ dẹt — xoay về 3/4.");
+    else if (off < 26) fixes.push("Góc nghiêng " + Math.round(off) + "° mới mở một mặt khối — xoay tiếp để thấy hai mặt.");
+    else good.push("Đang ở góc 3/4 tốt: hai mặt khối hiện cùng lúc nên hình có chiều sâu.");
+
+    if (scene.pitch < 8) fixes.push("Cao độ dưới 8° làm elip đáy gần như thẳng, khó ước lòng bình — nâng lên 18–22°.");
+    else if (scene.pitch > 50) fixes.push("Nhìn từ trên cao: elip đáy mở rộng, khối thiên về mặt bằng thay vì dựng đứng.");
+    else good.push("Elip đáy mở khoảng " + Math.round(Math.sin(rad(scene.pitch)) * 100) + "% — đủ để kẻ trục đứng và tâm đáy.");
+
+    if (seen < 2) good.push("Đèn nâng " + Math.round(scene.lightEl) + "° nên bóng đổ dài ~" +
+      (1 / Math.tan(rad(clamp(scene.lightEl, 8, 80)))).toFixed(1) + "× chiều cao khối.");
+    else if (spread < 0.35) fixes.push("Sáng phủ đều, các mặt chưa tách bậc — kéo Hướng nguồn sáng lệch ~40° ra khỏi trục nhìn.");
+    else {
+      var sideName = dot(brightNormal, cam.r) < 0 ? "trái" : "phải";
+      good.push("Diện sáng nhất ở " + sideName + ", sáng hơn diện tối " + Math.round(spread * 100) + "% — kẻ ranh giới sáng–tối trước khi tán đậm.");
+      if (scene.lightEl > 60) fixes.push("Đèn cao " + Math.round(scene.lightEl) + "° nên bóng ngắn — hạ xuống ~15° để đọc hướng bóng.");
+    }
+    if (!scene.shadow) fixes.push("Bóng đổ đang tắt — bật lại để thấy bóng chạy ngược hướng sáng.");
+    if (scene.gray) fixes.push("Thang xám đang bật: nếu hai mặt vẫn tách hai bậc thì hình đã có khối.");
+
+    coachEl.textContent = fixes.concat(good).slice(0, 3).join(" ");
   }
 
   function buildShapePills(host) {
@@ -847,6 +891,7 @@
       btn.classList.toggle("is-active", scene[key]);
       btn.setAttribute("aria-pressed", String(scene[key]));
       if (afterChange) afterChange();
+      updateCoach();
       draw();
     });
   }
@@ -991,6 +1036,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     readoutEl = $("sp-readout");
     noteEl = $("sp-note");
+    coachEl = $("sp-coach");
     initStage();
     initControls();
     if (noteEl) noteEl.textContent = COMPOSITIONS[scene.key].note;

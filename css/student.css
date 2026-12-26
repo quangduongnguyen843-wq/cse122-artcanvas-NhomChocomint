@@ -1600,10 +1600,72 @@
 .sp-step p { margin: 0; font-size: 12.8px; line-height: 1.6; color: var(--ink-soft); }
 .sp-step em { color: var(--vermilion); font-style: normal; font-weight: 600; }
 
+.sp-coach {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 12.4px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  background: var(--vermilion-tint);
+  border-left: 3px solid var(--vermilion);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.sp-tones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.sp-tone {
+  padding: 12px 12px 13px;
+  background: var(--surface);
+  border: 1px solid var(--soft-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+.sp-tone span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--stone);
+}
+.sp-tone span::after {
+  content: "";
+  flex: 1;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  background: hsl(34 26% var(--tone-l, 60%));
+}
+.sp-tone strong { display: block; font-size: 12.8px; color: var(--ink); }
+.sp-tone p { margin: 3px 0 0; font-size: 11.8px; line-height: 1.55; color: var(--stone); }
+.sp-tone:nth-child(1) { --tone-l: 94%; }
+.sp-tone:nth-child(2) { --tone-l: 78%; }
+.sp-tone:nth-child(3) { --tone-l: 58%; }
+.sp-tone:nth-child(4) { --tone-l: 34%; }
+.sp-tone:nth-child(5) { --tone-l: 48%; }
+.sp-tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.sp-tip {
+  padding: 14px 15px;
+  background: var(--paper);
+  border: 1px dashed var(--soft-border);
+  border-radius: var(--radius-md);
+}
+.sp-tip h3 { margin: 0 0 6px; font-size: 13.5px; font-family: "Playfair Display", Georgia, serif; color: var(--ink); }
+.sp-tip p { margin: 0; font-size: 12.6px; line-height: 1.65; color: var(--ink-soft); }
+.sp-tip em { color: var(--vermilion); font-style: normal; font-weight: 600; }
+
 @media (max-width: 900px) {
   .sp-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sp-tones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sp-tips { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
-  .sp-steps, .sp-view-pills { grid-template-columns: minmax(0, 1fr); }
+  .sp-steps, .sp-view-pills, .sp-tones { grid-template-columns: minmax(0, 1fr); }
   .sp-hint { font-size: 10px; left: 16px; bottom: 16px; }
 }
+
+/* ---------- Chọn chế độ xem phòng tranh (lướt / 3D) ---------- */
+.sg-viewswitch { display: inline-flex; align-items: center; gap: 4px; margin-top: 14px; padding: 4px; border: 1px solid var(--line-strong, var(--soft-border)); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-card); }
+.sg-viewopt { display: inline-flex; align-items: center; gap: 6px; padding: 7px 18px; border-radius: 999px; font-size: .82rem; font-weight: 700; color: var(--stone); text-decoration: none; }
+.sg-viewopt.is-active { color: #fdf8ec; background: var(--vermilion); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+a.sg-viewopt:hover { color: var(--ink); background: var(--paper); }
