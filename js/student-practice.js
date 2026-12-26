@@ -22,8 +22,11 @@
     edges: true,
     axes: true,
     gray: false,
-    spin: false
+    spin: false,
+    items: [],
+    selected: 0
   };
+  var uidSeq = 1;
 
   var VIEWS = [
     { id: "front", label: "Chính diện", yaw: 0, pitch: 14 },
@@ -125,9 +128,119 @@
     };
   }
 
+  /* Lưới mặt tròn xoay từ biên dạng [bán kính, cao]. Pháp tuyến tính giải tích theo
+     tiếp tuyến biên dạng nên hình không bị vằn lật mặt ở chỗ lõm (cổ bình, núm táo). */
+  function latheMesh(profile, segs, caps) {
+    var verts = [], faces = [], normals = [], vertNormals = [], i, j;
+    for (i = 0; i < profile.length; i++) {
+      var r = profile[i][0], y = profile[i][1];
+      for (j = 0; j < segs; j++) {
+        var t = (j / segs) * Math.PI * 2;
+        verts.push([Math.cos(t) * r, y, Math.sin(t) * r]);
+      }
+    }
+    for (i = 0; i < profile.length; i++) {
+      var p = profile[Math.max(0, i - 1)], q = profile[Math.min(profile.length - 1, i + 1)];
+      var dr = q[0] - p[0], dy = q[1] - p[1];
+      var l = Math.sqrt(dr * dr + dy * dy) || 1;
+      for (j = 0; j < segs; j++) {
+        var a = (j / segs) * Math.PI * 2;
+        vertNormals.push([Math.cos(a) * (dy / l), -(dr / l), Math.sin(a) * (dy / l)]);
+      }
+    }
+    for (i = 0; i < profile.length - 1; i++) {
+      var r0 = profile[i][0], r1 = profile[i + 1][0];
+      if (r0 < 1e-4 && r1 < 1e-4) continue;
+      for (j = 0; j < segs; j++) {
+        var n = (j + 1) % segs;
+        faces.push([i * segs + j, i * segs + n, (i + 1) * segs + n, (i + 1) * segs + j]);
+        normals.push(normalize(add(vertNormals[i * segs + j], vertNormals[(i + 1) * segs + j])));
+      }
+    }
+    if (caps) {
+      caps.forEach(function (cap) {
+        var idx = cap.level, dir = cap.dir, rr = profile[idx][0];
+        if (rr < 1e-4) return;
+        var center = verts.length;
+        verts.push([0, profile[idx][1], 0]);
+        vertNormals.push([0, dir, 0]);
+        for (j = 0; j < segs; j++) {
+          var m = (j + 1) % segs;
+          faces.push(dir > 0 ? [center, idx * segs + j, idx * segs + m] : [center, idx * segs + m, idx * segs + j]);
+          normals.push([0, dir, 0]);
+        }
+      });
+    }
+    return { verts: verts, faces: faces, normals: normals, vertNormals: vertNormals };
+  }
+
+  /* Lưới ống cong theo đường dẫn: chuối, cành hoa, quai bình. */
+  function tubeMesh(path, radii, segs) {
+    var verts = [], faces = [], normals = [], vertNormals = [], i, j;
+    for (i = 0; i < path.length; i++) {
+      var prev = path[Math.max(0, i - 1)], next = path[Math.min(path.length - 1, i + 1)];
+      var tan = normalize(sub(next, prev));
+      var ref = Math.abs(tan[1]) > 0.92 ? [1, 0, 0] : [0, 1, 0];
+      var side = normalize(cross(ref, tan)), out = cross(tan, side);
+      var rr = radii[i], ring = [];
+      for (j = 0; j < segs; j++) {
+        var t = (j / segs) * Math.PI * 2, ca = Math.cos(t), sa = Math.sin(t);
+        var nrm = normalize(add(mul(side, ca), mul(out, sa)));
+        verts.push(add(path[i], add(mul(side, ca * rr), mul(out, sa * rr))));
+        vertNormals.push(nrm);
+        ring.push(verts.length - 1);
+      }
+      if (i > 0) {
+        for (j = 0; j < segs; j++) {
+          var m = (j + 1) % segs, back = ring[j], backM = ring[m], prevRing = (i - 1) * segs;
+          faces.push([prevRing + j, prevRing + m, backM, back]);
+          normals.push(normalize(add(vertNormals[prevRing + j], vertNormals[back])));
+        }
+      }
+    }
+    [0, path.length - 1].forEach(function (level, end) {
+      var prevL = path[Math.max(0, level - 1)], nextL = path[Math.min(path.length - 1, level + 1)];
+      var dir = mul(normalize(sub(nextL, prevL)), end === 0 ? -1 : 1);
+      var center = verts.length;
+      verts.push(path[level]);
+      vertNormals.push(dir);
+      for (j = 0; j < segs; j++) {
+        var m2 = (j + 1) % segs, base = level * segs;
+        faces.push(end === 0 ? [center, base + m2, base + j] : [center, base + j, base + m2]);
+        normals.push(dir);
+      }
+    });
+    return { verts: verts, faces: faces, normals: normals, vertNormals: vertNormals };
+  }
+
+  function moveMesh(mesh, off) {
+    return {
+      verts: mesh.verts.map(function (v) { return add(v, off); }),
+      faces: mesh.faces, normals: mesh.normals, vertNormals: mesh.vertNormals
+    };
+  }
+
+  /* Phóng đều và xoay quanh trục đứng tại gốc tọa độ lưới. */
+  function xfMesh(mesh, s, rotY) {
+    var c = Math.cos(rad(rotY || 0)), sn = Math.sin(rad(rotY || 0));
+    return {
+      verts: mesh.verts.map(function (v) {
+        return [(v[0] * c + v[2] * sn) * s, v[1] * s, (-v[0] * sn + v[2] * c) * s];
+      }),
+      faces: mesh.faces,
+      normals: mesh.normals && mesh.normals.map(function (n) {
+        return [n[0] * c + n[2] * sn, n[1], -n[0] * sn + n[2] * c];
+      }),
+      vertNormals: mesh.vertNormals && mesh.vertNormals.map(function (n) {
+        return [n[0] * c + n[2] * sn, n[1], -n[0] * sn + n[2] * c];
+      })
+    };
+  }
+
   /* Lưới dựng sẵn: đỉnh toạ độ world, pháp tuyến mặt & đỉnh để tô mượt.
-     finish: "faceted" (khối phẳng), "smooth" (trụ/nón), "sphere" (tô giải tích). */
-  function part(mesh, pos, color, spec, finish) {
+     finish: "faceted" (khối phẳng), "smooth" (trụ/nón), "sphere" (tô giải tích).
+     Lưới tự cung cấp pháp tuyến (lathe/tube) thì giữ nguyên, không suy từ pivot. */
+  function part(mesh, pos, color, spec, finish, aux) {
     var world = mesh.verts.map(function (v) { return add(v, pos); });
     var minX = Infinity, minY = Infinity, minZ = Infinity;
     var maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
@@ -137,19 +250,23 @@
       minZ = Math.min(minZ, v[2]); maxZ = Math.max(maxZ, v[2]);
     });
     var pivot = [(minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2];
+    var given = !!(mesh.normals || mesh.vertNormals);
 
-    var faceNormals = [], faceCentroids = [], vertNormals = world.map(function () { return [0, 0, 0]; });
+    var faceNormals = [], faceCentroids = [];
+    var vertNormals = mesh.vertNormals
+      ? mesh.vertNormals.map(function (n) { return n.slice(); })
+      : world.map(function () { return [0, 0, 0]; });
     mesh.faces.forEach(function (face, fi) {
-      var n = faceNormalAt(world, face);
       var c = centroidOf(world, face);
       faceCentroids.push(c);
-      if (length(n) < 1e-6) { faceNormals.push(null); return; }
+      var n = mesh.normals ? mesh.normals[fi] : faceNormalAt(world, face);
+      if (!n || length(n) < 1e-6) { faceNormals.push(null); return; }
       n = normalize(n);
-      if (dot(n, sub(c, pivot)) < 0) n = mul(n, -1);
+      if (!given && dot(n, sub(c, pivot)) < 0) n = mul(n, -1);
       faceNormals.push(n);
-      face.forEach(function (i) { vertNormals[i] = add(vertNormals[i], n); });
+      if (!mesh.vertNormals) face.forEach(function (i) { vertNormals[i] = add(vertNormals[i], n); });
     });
-    vertNormals = vertNormals.map(normalize);
+    vertNormals = vertNormals.map(function (n) { return normalize(n); });
 
     return {
       mesh: mesh,
@@ -157,6 +274,7 @@
       color: color,
       finish: finish || "faceted",
       spec: spec == null ? 0.14 : spec,
+      aux: !!aux,
       world: world,
       pivot: pivot,
       faceNormals: faceNormals,
@@ -224,8 +342,251 @@
         part(cylinderMesh(0.52, 1.85, 44), [0.1, G + 0.93, -0.45], "#EADCC4", 0.28, "smooth"),
         part(coneMesh(0.6, 1.5, 44), [1.12, G + 0.75, 0.35], "#E4D6BE", 0.28, "smooth")
       ]
+    },
+    arrange: {
+      label: "Tự xếp: hoa quả & bình",
+      note: "Chọn vật trong bảng Thêm vật vào bàn, rồi kéo vật ngay trên bàn để xếp lại. Bắt đầu bằng một bình cao làm tâm điểm, sau đó đặt mấy quả thấp quanh nó.",
+      parts: []
     }
   };
+
+  /* ---------- Thư viện hoa quả & bình hoa cho chế độ Tự xếp ---------- */
+
+  var F = 26;   /* số múi của mặt tròn xoay nhỏ */
+  var FRUIT = "#B8452F";
+
+  var APPLE_MESH = latheMesh([
+    [0, 0.03], [0.18, 0.02], [0.33, 0.09], [0.42, 0.22], [0.43, 0.38],
+    [0.36, 0.55], [0.24, 0.66], [0.13, 0.70], [0.07, 0.67], [0, 0.62]
+  ], F);
+  var PEAR_MESH = latheMesh([
+    [0, 0.02], [0.16, 0.02], [0.29, 0.10], [0.34, 0.24], [0.30, 0.40],
+    [0.24, 0.52], [0.20, 0.64], [0.16, 0.76], [0.10, 0.86], [0.04, 0.90], [0, 0.88]
+  ], F);
+  var LEMON_MESH = latheMesh([
+    [0, 0.05], [0.12, 0.04], [0.24, 0.12], [0.30, 0.26], [0.28, 0.42],
+    [0.18, 0.54], [0.07, 0.60], [0, 0.62]
+  ], F);
+  var VASE_ROUND_MESH = latheMesh([
+    [0.18, 0], [0.30, 0.03], [0.41, 0.15], [0.45, 0.32], [0.41, 0.50],
+    [0.30, 0.64], [0.23, 0.73], [0.22, 0.81], [0.26, 0.87]
+  ], 34, [{ level: 0, dir: -1 }, { level: 8, dir: 1 }]);
+  var VASE_TALL_MESH = latheMesh([
+    [0.16, 0], [0.23, 0.04], [0.21, 0.24], [0.25, 0.55], [0.22, 0.76],
+    [0.18, 0.88], [0.23, 0.96]
+  ], 30, [{ level: 0, dir: -1 }, { level: 6, dir: 1 }]);
+  var BOTTLE_MESH = latheMesh([
+    [0.18, 0], [0.27, 0.02], [0.29, 0.18], [0.26, 0.41], [0.16, 0.56],
+    [0.10, 0.65], [0.09, 0.87], [0.12, 0.94], [0.10, 0.97]
+  ], 30, [{ level: 0, dir: -1 }, { level: 8, dir: 1 }]);
+  var JUG_MESH = latheMesh([
+    [0.22, 0], [0.34, 0.03], [0.44, 0.21], [0.42, 0.43], [0.30, 0.61],
+    [0.22, 0.73], [0.21, 0.87], [0.26, 0.97]
+  ], 32, [{ level: 0, dir: -1 }, { level: 7, dir: 1 }]);
+
+  function stemMesh(top, bend, r0, r1) {
+    return tubeMesh([
+      [0, 0, 0], [bend[0] * 0.4, top[1] * 0.45, bend[2] * 0.4],
+      [bend[0] * 0.8, top[1] * 0.8, bend[2] * 0.8], top
+    ], [r0, (r0 + r1) / 2, (r0 + r1) / 2, r1], 9);
+  }
+
+  var GRAPES = [
+    [-0.14, 0.34, 0.06], [0.02, 0.36, 0.12], [0.16, 0.33, -0.02], [-0.02, 0.32, -0.14],
+    [-0.17, 0.23, -0.10], [0.10, 0.25, 0.15], [0.03, 0.23, -0.07], [0.20, 0.22, 0.04],
+    [-0.08, 0.24, 0.16], [-0.10, 0.12, 0.02], [0.08, 0.12, -0.10], [-0.01, 0.13, 0.11],
+    [0.14, 0.12, 0.10]
+  ];
+
+  var OBJECTS = {
+    apple: {
+      label: "Quả táo", group: "fruit", swatch: "#B8452F", foot: 0.44, h: 0.92,
+      pieces: [
+        { mesh: APPLE_MESH, color: FRUIT, spec: 0.55, finish: "smooth" },
+        { mesh: stemMesh([0.02, 0.92, 0.01], [0.05, 0, 0.02], 0.028, 0.016), at: [0, 0.60, 0], color: "#6E4A28", spec: 0.18, finish: "smooth", aux: true },
+        { mesh: moveMesh(boxMesh(0.22, 0.014, 0.12), [0.14, 0.76, 0.05]), color: "#5B7A2E", spec: 0.3, aux: true }
+      ]
+    },
+    orange: {
+      label: "Quả cam", group: "fruit", swatch: "#D9822B", foot: 0.40, h: 0.82,
+      pieces: [
+        { mesh: sphereMesh(0.40, 30, 16), at: [0, 0.40, 0], color: "#D9822B", spec: 0.6, finish: "sphere" },
+        { mesh: moveMesh(coneMesh(0.055, 0.06, 12), [0, 0.82, 0]), color: "#8E6A22", spec: 0.2, aux: true }
+      ]
+    },
+    pear: {
+      label: "Quả lê", group: "fruit", swatch: "#A8A24B", foot: 0.34, h: 0.98,
+      pieces: [
+        { mesh: PEAR_MESH, color: "#A9A24C", spec: 0.45, finish: "smooth" },
+        { mesh: stemMesh([0.01, 0.20, 0], [0.06, 0, 0.03], 0.022, 0.014), at: [0, 0.86, 0], color: "#6E4A28", spec: 0.18, finish: "smooth", aux: true }
+      ]
+    },
+    banana: {
+      label: "Quả chuối", group: "fruit", swatch: "#E0B93C", foot: 0.50, h: 0.24,
+      pieces: [
+        {
+          mesh: tubeMesh([
+            [-0.46, 0.06, 0], [-0.24, 0.14, 0.04], [0, 0.17, 0.05], [0.24, 0.13, 0.02], [0.46, 0.05, 0]
+          ], [0.045, 0.10, 0.11, 0.095, 0.04], 11),
+          color: "#E0B93C", spec: 0.42, finish: "smooth"
+        }
+      ]
+    },
+    lemon: {
+      label: "Quả chanh", group: "fruit", swatch: "#DCC94E", foot: 0.30, h: 0.66,
+      pieces: [
+        { mesh: LEMON_MESH, color: "#DCC94E", spec: 0.5, finish: "smooth" },
+        { mesh: moveMesh(sphereMesh(0.045, 12, 8), [0, 0.63, 0]), color: "#C9B83C", spec: 0.4, aux: true }
+      ]
+    },
+    grapes: {
+      label: "Chùm nho", group: "fruit", swatch: "#6B4B8A", foot: 0.30, h: 0.50,
+      pieces: GRAPES.map(function (c, i) {
+        return {
+          mesh: sphereMesh(0.115, 18, 12), at: c, color: i === 0 ? "#6B4B8A" : "#5E4079",
+          spec: 0.62, finish: "sphere", aux: i !== 0
+        };
+      }).concat([{
+        mesh: stemMesh([0.02, 0.20, 0], [0.10, 0, 0.06], 0.026, 0.014), at: [0, 0.34, 0],
+        color: "#6E4A28", spec: 0.16, finish: "smooth", aux: true
+      }])
+    },
+    vaseRound: {
+      label: "Bình hoa tròn", group: "vessel", swatch: "#DDD3C2", foot: 0.45, h: 1.20,
+      pieces: [
+        { mesh: VASE_ROUND_MESH, color: "#DFD5C4", spec: 0.34, finish: "smooth" },
+        { mesh: cylinderMesh(0.18, 0.04, 28), at: [0, 0.86, 0], color: "#5C4A38", spec: 0.12, finish: "smooth", aux: true },
+        { mesh: stemMesh([0.08, 0.24, 0.04], [0.20, 0, 0.09], 0.022, 0.016), at: [-0.04, 0.86, 0], color: "#4F6B25", spec: 0.2, finish: "smooth", aux: true },
+        { mesh: sphereMesh(0.10, 16, 10), at: [0.04, 1.10, 0.04], color: "#C2410C", spec: 0.5, finish: "sphere", aux: true },
+        { mesh: stemMesh([-0.05, 0.19, -0.07], [-0.22, 0, -0.12], 0.022, 0.016), at: [0.03, 0.86, -0.02], color: "#4F6B25", spec: 0.2, finish: "smooth", aux: true },
+        { mesh: sphereMesh(0.09, 16, 10), at: [-0.02, 1.05, -0.09], color: "#D9A441", spec: 0.5, finish: "sphere", aux: true },
+        { mesh: stemMesh([0.02, 0.15, 0.09], [0.02, 0, 0.24], 0.02, 0.014), at: [0, 0.86, 0.02], color: "#4F6B25", spec: 0.2, finish: "smooth", aux: true },
+        { mesh: sphereMesh(0.085, 16, 10), at: [0.02, 1.01, 0.11], color: "#8E4A6B", spec: 0.5, finish: "sphere", aux: true }
+      ]
+    },
+    vaseTall: {
+      label: "Lọ cao", group: "vessel", swatch: "#C9D3DC", foot: 0.23, h: 1.00,
+      pieces: [
+        { mesh: VASE_TALL_MESH, color: "#CBD5DE", spec: 0.42, finish: "smooth" },
+        { mesh: cylinderMesh(0.17, 0.04, 26), at: [0, 0.95, 0], color: "#4E5C6A", spec: 0.14, finish: "smooth", aux: true }
+      ]
+    },
+    bottle: {
+      label: "Chai thủy tinh", group: "vessel", swatch: "#7E9AA6", foot: 0.29, h: 1.02,
+      pieces: [
+        { mesh: BOTTLE_MESH, color: "#7E9AA6", spec: 0.7, finish: "smooth" },
+        { mesh: moveMesh(cylinderMesh(0.055, 0.06, 16), [0, 1.00, 0]), color: "#4A5A62", spec: 0.5, finish: "smooth", aux: true }
+      ]
+    },
+    jug: {
+      label: "Bình có quai", group: "vessel", swatch: "#D9C7A9", foot: 0.44, h: 0.97,
+      pieces: [
+        { mesh: JUG_MESH, color: "#DCCBAA", spec: 0.36, finish: "smooth" },
+        {
+          mesh: tubeMesh([[0.40, 0.30, 0], [0.62, 0.40, 0], [0.63, 0.64, 0], [0.40, 0.74, 0]],
+            [0.05, 0.062, 0.062, 0.048], 10),
+          color: "#D3C09E", spec: 0.36, finish: "smooth", aux: true
+        },
+        { mesh: cylinderMesh(0.20, 0.04, 28), at: [0, 0.95, 0], color: "#6B5B47", spec: 0.14, finish: "smooth", aux: true }
+      ]
+    }
+  };
+
+  var SAMPLE_ITEMS = [
+    { obj: "vaseRound", x: -0.75, z: -0.45, s: 1, rot: 12 },
+    { obj: "apple", x: 0.30, z: 0.20, s: 1, rot: 40 },
+    { obj: "orange", x: 0.95, z: -0.25, s: 1, rot: 0 },
+    { obj: "pear", x: -0.15, z: 0.62, s: 1, rot: 0 },
+    { obj: "banana", x: 0.72, z: 0.92, s: 1, rot: 28 }
+  ];
+
+  /* ---------- Trạng thái bàn xếp của học sinh ---------- */
+
+  var arrangeCache = null;
+
+  function touchArrange() { arrangeCache = null; }
+
+  function yawVec(v, deg, s) {
+    var c = Math.cos(rad(deg || 0)), sn = Math.sin(rad(deg || 0));
+    return [(v[0] * c + v[2] * sn) * s, v[1] * s, (-v[0] * sn + v[2] * c) * s];
+  }
+
+  function piecePart(p, it) {
+    var mesh = xfMesh(p.mesh, it.s, it.rot);
+    var at = yawVec(p.at || [0, 0, 0], it.rot, it.s);
+    var partObj = part(mesh, [it.x + at[0], GROUND_Y + at[1], it.z + at[2]], p.color, p.spec, p.finish, p.aux);
+    partObj.item = it;
+    return partObj;
+  }
+
+  function arrangementParts() {
+    if (arrangeCache) return arrangeCache;
+    var out = [];
+    scene.items.forEach(function (it) {
+      var def = OBJECTS[it.obj];
+      if (!def) return;
+      it.h = def.h * it.s;
+      it.foot = def.foot * it.s;
+      def.pieces.forEach(function (p, i) {
+        var partObj = piecePart(p, it);
+        if (i === 0) { partObj.itemH = it.h; partObj.footR = it.foot; }
+        out.push(partObj);
+      });
+    });
+    arrangeCache = out;
+    return out;
+  }
+
+  function activeParts() {
+    return scene.key === "arrange" ? arrangementParts() : COMPOSITIONS[scene.key].parts;
+  }
+
+  function selectedItem() {
+    for (var i = 0; i < scene.items.length; i++) {
+      if (scene.items[i].id === scene.selected) return scene.items[i];
+    }
+    return null;
+  }
+
+  var SPOTS = [
+    [0.95, 0.5], [-0.95, 0.55], [1.3, -0.2], [-1.3, -0.25], [0.1, 0.95],
+    [0.05, -0.95], [1.65, 0.35], [-1.65, 0.4], [0.6, -0.7], [-0.6, 0.9]
+  ];
+
+  function freeSpot(def) {
+    for (var i = 0; i < SPOTS.length; i++) {
+      var p = SPOTS[i];
+      var clear = scene.items.every(function (it) {
+        var need = (OBJECTS[it.obj].foot + def.foot) * 1.08;
+        return Math.sqrt((p[0] - it.x) * (p[0] - it.x) + (p[1] - it.z) * (p[1] - it.z)) > need;
+      });
+      if (clear) return p;
+    }
+    return SPOTS[0];
+  }
+
+  function addItem(objId, x, z) {
+    var def = OBJECTS[objId];
+    if (!def) return null;
+    var spot = (x == null) ? freeSpot(def) : [x, z];
+    var it = {
+      id: uidSeq++, obj: objId,
+      x: clamp(spot[0], -2.4, 2.4), z: clamp(spot[1], -2.4, 2.4),
+      s: 1, rot: 0, h: def.h, foot: def.foot
+    };
+    scene.items.push(it);
+    scene.selected = it.id;
+    touchArrange();
+    return it;
+  }
+
+  function removeItem(id) {
+    scene.items = scene.items.filter(function (it) { return it.id !== id; });
+    if (scene.selected === id) {
+      scene.selected = scene.items.length ? scene.items[scene.items.length - 1].id : 0;
+    }
+    touchArrange();
+  }
 
   /* ---------- Máy ảnh & phép chiếu ---------- */
 
@@ -470,8 +831,10 @@
 
     /* Chỗ vật chạm mặt bàn luôn đậm nhất (bóng tiếp xúc). */
     parts.forEach(function (partObj) {
+      if (partObj.aux) return;
+      var rr = partObj.footR || partObj.baseRadius;
       var c = projectPoint(toView(cam, [partObj.pos[0], GROUND_Y + 0.012, partObj.pos[2]]));
-      var edge = projectPoint(toView(cam, [partObj.pos[0] + partObj.baseRadius, GROUND_Y + 0.012, partObj.pos[2]]));
+      var edge = projectPoint(toView(cam, [partObj.pos[0] + rr, GROUND_Y + 0.012, partObj.pos[2]]));
       var rx = Math.max(10, Math.abs(edge[0] - c[0]) * 1.12);
       var ry = Math.max(3.5, rx * 0.3);
       ctx.save();
@@ -690,11 +1053,13 @@
     ctx.lineWidth = 1.2;
     ctx.setLineDash([5, 4]);
     parts.forEach(function (partObj) {
+      if (partObj.aux) return;
       var center = [partObj.pos[0], GROUND_Y, partObj.pos[2]];
-      var axis = projectSegment(cam, center, [partObj.pos[0], GROUND_Y + partObj.height, partObj.pos[2]]);
+      var top = GROUND_Y + (partObj.itemH || partObj.height);
+      var axis = projectSegment(cam, center, [partObj.pos[0], top, partObj.pos[2]]);
       if (axis) { ctx.beginPath(); ctx.moveTo(axis[0][0], axis[0][1]); ctx.lineTo(axis[1][0], axis[1][1]); ctx.stroke(); }
 
-      var ring = [], r = partObj.baseRadius * 1.02;
+      var ring = [], r = (partObj.footR || partObj.baseRadius) * 1.02;
       for (var i = 0; i <= 48; i++) {
         var th = (i / 48) * Math.PI * 2;
         ring.push(toView(cam, [center[0] + Math.cos(th) * r, GROUND_Y + 0.004, center[2] + Math.sin(th) * r]));
@@ -737,18 +1102,80 @@
     return l > 1e-6 ? [a[0] / l, a[1] / l] : [0, -1];
   }
 
+  function groundDir(v) {
+    var l = Math.sqrt(v[0] * v[0] + v[2] * v[2]);
+    return l > 1e-6 ? [v[0] / l, 0, v[2] / l] : [0, 0, 1];
+  }
+
+  /* Đưa điểm trên canvas về vị trí trên mặt bàn (mặt phẳng y = GROUND_Y). */
+  function groundPoint(cam, sx, sy) {
+    var K = viewH * 1.42 * scene.zoom;
+    var a = (sx - viewW / 2) / K, b = (viewH * 0.47 - sy) / K;
+    var D = normalize(add(add(mul(cam.r, a), mul(cam.u, b)), cam.f));
+    if (D[1] > -1e-4) return null;
+    var t = (GROUND_Y - cam.eye[1]) / D[1];
+    if (!(t > 0)) return null;
+    return add(cam.eye, mul(D, t));
+  }
+
+  function segDist(px, py, a, b) {
+    var vx = b[0] - a[0], vy = b[1] - a[1];
+    var L = vx * vx + vy * vy;
+    var t = L > 1e-6 ? clamp(((px - a[0]) * vx + (py - a[1]) * vy) / L, 0, 1) : 0;
+    var dx = px - (a[0] + vx * t), dy = py - (a[1] + vy * t);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  /* Chọn vật theo nét bao dựng đứng từ đáy tới đỉnh của vật. */
+  function itemAtScreen(cam, mx, my) {
+    var best = null, bestDepth = Infinity;
+    scene.items.forEach(function (it) {
+      var base = toView(cam, [it.x, GROUND_Y + 0.02, it.z]);
+      if (base[2] <= NEAR) return;
+      var p0 = projectPoint(base);
+      var p1 = projectPoint(toView(cam, [it.x, GROUND_Y + Math.max(0.18, it.h), it.z]));
+      var footPx = Math.max(18, Math.abs(projectPoint(toView(cam, [it.x + it.foot, GROUND_Y + 0.02, it.z]))[0] - p0[0]));
+      if (segDist(mx, my, p0, p1) > footPx * 1.12) return;
+      if (base[2] < bestDepth) { best = it; bestDepth = base[2]; }
+    });
+    return best;
+  }
+
+  function drawSelection(cam) {
+    if (scene.key !== "arrange") return;
+    var it = selectedItem();
+    if (!it) return;
+    var pts = [], i;
+    for (i = 0; i <= 44; i++) {
+      var th = (i / 44) * Math.PI * 2;
+      var v = toView(cam, [it.x + Math.cos(th) * it.foot * 1.2, GROUND_Y + 0.008, it.z + Math.sin(th) * it.foot * 1.2]);
+      if (v[2] > NEAR) pts.push(projectPoint(v));
+    }
+    if (pts.length < 3) return;
+    ctx.save();
+    ctx.strokeStyle = "rgba(242, 198, 104, 0.95)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function draw() {
     if (!ctx) return;
-    var comp = COMPOSITIONS[scene.key];
+    var parts = activeParts();
     var cam = buildCamera();
     var light = lightVector();
     drawBackdrop(cam, light);
     drawTable(cam, light);
-    if (scene.shadow) drawShadows(cam, comp.parts, light);
-    var built = collectFaces(cam, comp.parts, light);
+    if (scene.shadow) drawShadows(cam, parts, light);
+    var built = collectFaces(cam, parts, light);
     drawFaces(built.faces);
     drawOutlines(built.outlines, built.creases);
-    if (scene.axes) drawAxes(cam, comp.parts);
+    if (scene.axes) drawAxes(cam, parts);
+    drawSelection(cam);
     drawLightGauge(cam, light);
   }
 
@@ -765,6 +1192,8 @@
     setRange("sp-light-el", scene.lightEl, "sp-light-el-val", Math.round(scene.lightEl) + "°");
     updateReadout();
     updateCoach();
+    updateArrangeNote();
+    syncItemPanel();
   }
 
   function setRange(id, value, labelId, text) {
@@ -781,47 +1210,109 @@
     var hand = dot(L, cam.r) < 0 ? "trái" : "phải";
     var side = dot(L, cam.f) < 0 ? "chiếu từ trước" : "chiếu từ sau";
     var ratio = 1 / Math.tan(rad(clamp(scene.lightEl, 8, 80)));
+    var tally = scene.key === "arrange" ? " · " + scene.items.length + " vật trên bàn" : "";
     readoutEl.textContent = "Xoay " + Math.round(scene.yaw) + "° · cao độ máy " + Math.round(scene.pitch) +
-      "° · zoom " + Math.round(scene.zoom * 100) + "% · sáng " + hand + ", " + side +
+      "° · zoom " + Math.round(scene.zoom * 100) + "%" + tally + " · sáng " + hand + ", " + side +
       ", nâng " + Math.round(scene.lightEl) + "° · bóng dài " + ratio.toFixed(1) + "× chiều cao vật.";
   }
 
   var BOX_NORMALS = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]];
 
+  function depthOf(cam, it) {
+    return dot(sub([it.x, GROUND_Y, it.z], cam.eye), cam.f);
+  }
+
+  function arrangeCoach(cam, fixes, good) {
+    var items = scene.items;
+    if (!items.length) {
+      fixes.push("Bàn đang trống — chọn bình hoặc quả ở bảng Thêm vật vào bàn, kéo trên bàn để xếp.");
+      return;
+    }
+    if (items.length < 3) {
+      fixes.push("Mới " + items.length + " vật — nhóm tĩnh vật thường cần 3 đến 5 vật cao thấp khác nhau.");
+    }
+    var vessels = items.filter(function (it) { return OBJECTS[it.obj].group === "vessel"; }).length;
+    if (!vessels) fixes.push("Chưa có bình, lọ hay chai — thêm một vật cao làm tâm điểm cho nhóm.");
+
+    if (items.length > 1) {
+      var near = null, nearDist = Infinity, i, j;
+      for (i = 0; i < items.length; i++) {
+        for (j = i + 1; j < items.length; j++) {
+          var a = items[i], b = items[j];
+          var gap = Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z)) - (a.foot + b.foot);
+          if (gap < nearDist) { nearDist = gap; near = [a, b]; }
+        }
+      }
+      if (nearDist < -0.2) {
+        fixes.push("Có hai vật lồng hẳn vào nhau — nới ra để mỗi vật còn đọc được nét bao của mình.");
+      } else if (nearDist < 0.02) {
+        good.push("Các vật kề nhau vừa phải: vẽ được nét bao chung của nhóm mà vẫn tách từng vật.");
+      }
+      var hi = items[0], lo = items[0];
+      items.forEach(function (it) { if (it.h > hi.h) hi = it; if (it.h < lo.h) lo = it; });
+      if (hi.h / lo.h < 1.5) fixes.push("Các vật gần bằng nhau về cao độ — chỉnh Cỡ hoặc thêm vật thấp để nhóm có nhịp.");
+      else good.push("Cao nhất là " + OBJECTS[hi.obj].label.toLowerCase() + ", thấp nhất là " +
+        OBJECTS[lo.obj].label.toLowerCase() + " (tỉ lệ " + (hi.h / lo.h).toFixed(1) + "×) — dựng khung bao theo nhịp đó.");
+
+      var front = items[0];
+      items.forEach(function (it) { if (depthOf(cam, it) < depthOf(cam, front)) front = it; });
+      if (front.h > 1.1) fixes.push("Vật cao nhất đang đứng trước mặt cả nhóm — lùi nó ra sau để hở các vật thấp.");
+      else good.push("Vật thấp ở trước, vật cao ở sau: nhóm đã có tương quan trước – sau.");
+    }
+  }
+
   function updateCoach() {
     if (!coachEl) return;
     var cam = buildCamera();
     var L = lightVector();
-    var horiz = Math.sqrt(L[0] * L[0] + L[2] * L[2]) || 1;
-    var h = [L[0] / horiz, 0, L[2] / horiz];
-    var dim = 1, bright = -1, brightNormal = h, seen = 0;
-    BOX_NORMALS.forEach(function (n) {
-      if (dot(n, cam.f) >= 0) return;
-      var v = Math.max(0, dot(h, n));
-      seen += 1;
-      if (v < dim) dim = v;
-      if (v > bright) { bright = v; brightNormal = n; }
-    });
-    var spread = seen > 1 ? bright - dim : 0;
+    var arrange = scene.key === "arrange";
+    var fixes = [], good = [];
     var rel = ((Math.round(scene.yaw) % 90) + 90) % 90;
     var off = Math.min(rel, 90 - rel);
-    var fixes = [], good = [];
 
-    if (off < 10) fixes.push("Góc nhìn gần chính diện: hai mặt khối chồng nhau, hình dễ dẹt — xoay về 3/4.");
-    else if (off < 26) fixes.push("Góc nghiêng " + Math.round(off) + "° mới mở một mặt khối — xoay tiếp để thấy hai mặt.");
-    else good.push("Đang ở góc 3/4 tốt: hai mặt khối hiện cùng lúc nên hình có chiều sâu.");
+    if (arrange) {
+      arrangeCoach(cam, fixes, good);
+      if (off < 10) fixes.push("Góc nhìn gần chính diện nên các vật đè lên nhau — xoay ra 3/4 để tách trước sau.");
+      else good.push(off < 26 ? "Góc nhìn mới nghiêng nhẹ, vật sau còn che vật trước — xoay tiếp ra 3/4." :
+        "Góc 3/4 đang ổn: các vật tách nhau rõ nên khung hình có chiều sâu.");
+    } else {
+      if (off < 10) fixes.push("Góc nhìn gần chính diện: hai mặt khối chồng nhau, hình dễ dẹt — xoay về 3/4.");
+      else if (off < 26) fixes.push("Góc nghiêng " + Math.round(off) + "° mới mở một mặt khối — xoay tiếp để thấy hai mặt.");
+      else good.push("Đang ở góc 3/4 tốt: hai mặt khối hiện cùng lúc nên hình có chiều sâu.");
+    }
 
     if (scene.pitch < 8) fixes.push("Cao độ dưới 8° làm elip đáy gần như thẳng, khó ước lòng bình — nâng lên 18–22°.");
     else if (scene.pitch > 50) fixes.push("Nhìn từ trên cao: elip đáy mở rộng, khối thiên về mặt bằng thay vì dựng đứng.");
     else good.push("Elip đáy mở khoảng " + Math.round(Math.sin(rad(scene.pitch)) * 100) + "% — đủ để kẻ trục đứng và tâm đáy.");
 
-    if (seen < 2) good.push("Đèn nâng " + Math.round(scene.lightEl) + "° nên bóng đổ dài ~" +
-      (1 / Math.tan(rad(clamp(scene.lightEl, 8, 80)))).toFixed(1) + "× chiều cao khối.");
-    else if (spread < 0.35) fixes.push("Sáng phủ đều, các mặt chưa tách bậc — kéo Hướng nguồn sáng lệch ~40° ra khỏi trục nhìn.");
-    else {
-      var sideName = dot(brightNormal, cam.r) < 0 ? "trái" : "phải";
-      good.push("Diện sáng nhất ở " + sideName + ", sáng hơn diện tối " + Math.round(spread * 100) + "% — kẻ ranh giới sáng–tối trước khi tán đậm.");
+    var horiz = Math.sqrt(L[0] * L[0] + L[2] * L[2]) || 1;
+    var h = [L[0] / horiz, 0, L[2] / horiz];
+    var frontal = Math.abs(dot(h, groundDir(cam.f)));
+
+    if (arrange) {
+      if (frontal > 0.86) fixes.push("Đèn chiếu gần theo trục nhìn nên mọi vật thiếu diện tối bên — xoay Hướng nguồn sáng ~40°.");
+      else good.push("Sáng xiên từ " + (dot(h, groundDir(cam.r)) < 0 ? "trái" : "phải") +
+        ", mỗi vật có một diện sáng và một diện tối rõ — kẻ ranh giới sáng tối từng vật một.");
       if (scene.lightEl > 60) fixes.push("Đèn cao " + Math.round(scene.lightEl) + "° nên bóng ngắn — hạ xuống ~15° để đọc hướng bóng.");
+    } else {
+      var dim = 1, bright = -1, brightNormal = h, seen = 0;
+      BOX_NORMALS.forEach(function (n) {
+        if (dot(n, cam.f) >= 0) return;
+        var v = Math.max(0, dot(h, n));
+        seen += 1;
+        if (v < dim) dim = v;
+        if (v > bright) { bright = v; brightNormal = n; }
+      });
+      var spread = seen > 1 ? bright - dim : 0;
+      if (seen < 2) good.push("Đèn nâng " + Math.round(scene.lightEl) + "° nên bóng đổ dài ~" +
+        (1 / Math.tan(rad(clamp(scene.lightEl, 8, 80)))).toFixed(1) + "× chiều cao khối.");
+      else if (spread < 0.35) fixes.push("Sáng phủ đều, các mặt chưa tách bậc — kéo Hướng nguồn sáng lệch ~40° ra khỏi trục nhìn.");
+      else {
+        var sideName = dot(brightNormal, cam.r) < 0 ? "trái" : "phải";
+        good.push("Diện sáng nhất ở " + sideName + ", sáng hơn diện tối " + Math.round(spread * 100) +
+          "% — kẻ ranh giới sáng–tối trước khi tán đậm.");
+        if (scene.lightEl > 60) fixes.push("Đèn cao " + Math.round(scene.lightEl) + "° nên bóng ngắn — hạ xuống ~15° để đọc hướng bóng.");
+      }
     }
     if (!scene.shadow) fixes.push("Bóng đổ đang tắt — bật lại để thấy bóng chạy ngược hướng sáng.");
     if (scene.gray) fixes.push("Thang xám đang bật: nếu hai mặt vẫn tách hai bậc thì hình đã có khối.");
@@ -843,6 +1334,69 @@
     }).join("");
   }
 
+  function buildPalette(host) {
+    var groups = [{ id: "fruit", label: "Hoa quả" }, { id: "vessel", label: "Bình, lọ" }];
+    host.innerHTML = groups.map(function (g) {
+      var btns = Object.keys(OBJECTS).filter(function (k) {
+        return OBJECTS[k].group === g.id;
+      }).map(function (k) {
+        return '<button type="button" class="sv-tool-btn sp-obj" data-obj="' + k + '">' +
+          '<span class="sp-obj-dot" style="background:' + OBJECTS[k].swatch + '" aria-hidden="true"></span>' +
+          escapeHtml(OBJECTS[k].label) + "</button>";
+      }).join("");
+      return '<p class="sp-obj-group-label">' + g.label + '</p><div class="sp-obj-grid">' + btns + "</div>";
+    }).join("");
+  }
+
+  function setDisabled(id, off) {
+    var el = $(id);
+    if (el) el.disabled = off;
+  }
+
+  function syncItemPanel() {
+    var it = scene.key === "arrange" ? selectedItem() : null;
+    var label = $("sp-item-label");
+    if (label) {
+      if (scene.key !== "arrange") label.textContent = "Đang xem khối dựng sẵn — chọn thẻ Tự xếp để xếp bàn.";
+      else if (it) label.textContent = OBJECTS[it.obj].label + " · cỡ " + Math.round(it.s * 100) + "%";
+      else label.textContent = scene.items.length ? "Chạm một vật trên bàn để chỉnh." : "Bàn đang trống — chọn vật để thêm vào.";
+    }
+    var size = $("sp-size"), rot = $("sp-rot");
+    if (size) { size.value = it ? Math.round(it.s * 100) : 100; }
+    if (rot) { rot.value = it ? Math.round(it.rot) : 0; }
+    var sizeVal = $("sp-size-val"), rotVal = $("sp-rot-val");
+    if (sizeVal) sizeVal.textContent = it ? Math.round(it.s * 100) + "%" : "—";
+    if (rotVal) rotVal.textContent = it ? Math.round(it.rot) + "°" : "—";
+    setDisabled("sp-size", !it);
+    setDisabled("sp-rot", !it);
+    setDisabled("sp-dup", !it);
+    setDisabled("sp-del", !it);
+    var palette = $("sp-palette");
+    if (palette) {
+      palette.querySelectorAll("[data-obj]").forEach(function (b) {
+        b.classList.toggle("is-selected", !!it && b.dataset.obj === it.obj);
+      });
+    }
+  }
+
+  function updateArrangeNote() {
+    if (!noteEl || scene.key !== "arrange") return;
+    if (!scene.items.length) {
+      noteEl.textContent = "Bàn đang trống. Thêm một bình cao làm tâm điểm trước, rồi mới đến mấy quả thấp.";
+      return;
+    }
+    var tally = {};
+    scene.items.forEach(function (it) {
+      var g = OBJECTS[it.obj].group;
+      tally[g] = (tally[g] || 0) + 1;
+    });
+    var parts = [];
+    if (tally.vessel) parts.push(tally.vessel + " bình/lọ");
+    if (tally.fruit) parts.push(tally.fruit + " quả");
+    noteEl.textContent = "Bàn có " + scene.items.length + " vật (" + parts.join(", ") +
+      "). Kéo vật để xếp, giữ Shift + phím mũi tên để đẩy từng nấc.";
+  }
+
   function setShape(key) {
     if (!COMPOSITIONS[key]) return;
     scene.key = key;
@@ -856,6 +1410,8 @@
         btn.setAttribute("aria-pressed", String(active));
       });
     }
+    touchArrange();
+    syncControls();
     draw();
   }
 
@@ -917,12 +1473,52 @@
 
     canvas.addEventListener("pointerdown", function (event) {
       if (event.button !== 0) return;
-      drag = { x: event.clientX, y: event.clientY, yaw: scene.yaw, pitch: scene.pitch };
-      canvas.setPointerCapture(event.pointerId);
-      canvas.classList.add("is-grabbing");
+      var rect = canvas.getBoundingClientRect();
+      var mx = event.clientX - rect.left, my = event.clientY - rect.top;
+      var cam = buildCamera();
+      var hit = scene.key === "arrange" ? itemAtScreen(cam, mx, my) : null;
+      if (hit) {
+        var gp = groundPoint(cam, mx, my);
+        scene.selected = hit.id;
+        drag = {
+          mode: "move", id: hit.id,
+          off: gp ? [hit.x - gp[0], hit.z - gp[2]] : [0, 0]
+        };
+        canvas.classList.add("is-grabbing");
+        syncItemPanel();
+      } else {
+        drag = { mode: "orbit", x: event.clientX, y: event.clientY, yaw: scene.yaw, pitch: scene.pitch };
+        canvas.classList.add("is-grabbing");
+      }
+      try {
+        canvas.setPointerCapture(event.pointerId);
+      } catch (err) {
+        /* trình duyệt không nhận con trỏ giả thì bỏ qua, kéo vẫn chạy trên canvas */
+      }
     });
     canvas.addEventListener("pointermove", function (event) {
-      if (!drag) return;
+      if (!drag) {
+        if (event.pointerType === "mouse") {
+          var box = canvas.getBoundingClientRect();
+          var over = scene.key === "arrange" &&
+            !!itemAtScreen(buildCamera(), event.clientX - box.left, event.clientY - box.top);
+          canvas.classList.toggle("is-over-item", over);
+        }
+        return;
+      }
+      if (drag.mode === "move") {
+        var rect = canvas.getBoundingClientRect();
+        var gp = groundPoint(buildCamera(), event.clientX - rect.left, event.clientY - rect.top);
+        if (!gp) return;
+        var it = scene.items.filter(function (o) { return o.id === drag.id; })[0];
+        if (!it) return;
+        it.x = clamp(gp[0] + drag.off[0], -2.4, 2.4);
+        it.z = clamp(gp[2] + drag.off[1], -2.4, 2.4);
+        touchArrange();
+        syncControls();
+        draw();
+        return;
+      }
       scene.yaw = ((drag.yaw + (event.clientX - drag.x) * 0.55 + 540) % 360) - 180;
       scene.pitch = clamp(drag.pitch + (event.clientY - drag.y) * 0.4, 2, 84);
       syncControls();
@@ -935,6 +1531,8 @@
     };
     canvas.addEventListener("pointerup", endDrag);
     canvas.addEventListener("pointercancel", endDrag);
+    canvas.addEventListener("lostpointercapture", endDrag);
+    canvas.addEventListener("pointerleave", function () { canvas.classList.remove("is-over-item"); });
 
     canvas.addEventListener("wheel", function (event) {
       event.preventDefault();
@@ -944,13 +1542,31 @@
     }, { passive: false });
 
     canvas.addEventListener("keydown", function (event) {
+      if (event.shiftKey && scene.key === "arrange" && selectedItem()) {
+        var cam = buildCamera();
+        var step = { ArrowUp: groundDir(cam.f), ArrowDown: groundDir(cam.f), ArrowLeft: groundDir(cam.r), ArrowRight: groundDir(cam.r) }[event.key];
+        if (step) {
+          event.preventDefault();
+          var sign = event.key === "ArrowUp" || event.key === "ArrowRight" ? 1 : -1;
+          var it = selectedItem();
+          it.x = clamp(it.x + step[0] * 0.16 * sign, -2.4, 2.4);
+          it.z = clamp(it.z + step[2] * 0.16 * sign, -2.4, 2.4);
+          touchArrange();
+          syncControls();
+          draw();
+          return;
+        }
+      }
       var map = {
         ArrowLeft: function () { scene.yaw = ((scene.yaw - 6 + 540) % 360) - 180; },
         ArrowRight: function () { scene.yaw = ((scene.yaw + 6 + 540) % 360) - 180; },
         ArrowUp: function () { scene.pitch = clamp(scene.pitch + 4, 2, 84); },
         ArrowDown: function () { scene.pitch = clamp(scene.pitch - 4, 2, 84); },
         "+": function () { scene.zoom = clamp(scene.zoom * 1.06, 0.6, 1.8); },
-        "-": function () { scene.zoom = clamp(scene.zoom * 0.94, 0.6, 1.8); }
+        "-": function () { scene.zoom = clamp(scene.zoom * 0.94, 0.6, 1.8); },
+        Delete: function () { if (scene.key === "arrange" && selectedItem()) { removeItem(scene.selected); syncItemPanel(); } },
+        Backspace: function () { if (scene.key === "arrange" && selectedItem()) { removeItem(scene.selected); syncItemPanel(); } },
+        Escape: function () { scene.selected = 0; syncItemPanel(); }
       };
       var run = map[event.key];
       if (!run) return;
@@ -974,6 +1590,72 @@
       });
     }
 
+    var palette = $("sp-palette");
+    if (palette) {
+      buildPalette(palette);
+      palette.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-obj]");
+        if (!btn) return;
+        if (scene.key !== "arrange") setShape("arrange");
+        if (!addItem(btn.dataset.obj)) return;
+        syncControls();
+        draw();
+      });
+    }
+
+    bindRange("sp-size", function (v) {
+      var it = selectedItem();
+      if (!it) return;
+      it.s = clamp(v / 100, 0.6, 1.7);
+      it.h = OBJECTS[it.obj].h * it.s;
+      it.foot = OBJECTS[it.obj].foot * it.s;
+      touchArrange();
+    });
+    bindRange("sp-rot", function (v) {
+      var it = selectedItem();
+      if (!it) return;
+      it.rot = v;
+      touchArrange();
+    });
+
+    [["sp-dup", function () {
+      var it = selectedItem();
+      if (!it) return;
+      var off = Math.max(0.45, it.foot * 1.7);
+      var nx = it.x + off;
+      if (nx > 2.4) nx = it.x - off;
+      var clone = {
+        id: uidSeq++, obj: it.obj, x: clamp(nx, -2.4, 2.4), z: it.z,
+        s: it.s, rot: it.rot, h: it.h, foot: it.foot
+      };
+      scene.items.push(clone);
+      scene.selected = clone.id;
+      touchArrange();
+    }], ["sp-del", function () {
+      if (!selectedItem()) return;
+      removeItem(scene.selected);
+    }], ["sp-clear", function () {
+      scene.items = [];
+      scene.selected = 0;
+      touchArrange();
+    }], ["sp-sample", function () {
+      scene.items = SAMPLE_ITEMS.map(function (s) {
+        return { id: uidSeq++, obj: s.obj, x: s.x, z: s.z, s: s.s, rot: s.rot, h: OBJECTS[s.obj].h, foot: OBJECTS[s.obj].foot };
+      });
+      scene.selected = scene.items[0].id;
+      touchArrange();
+      setShape("arrange");
+    }]].forEach(function (pair) {
+      var btn = $(pair[0]);
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        pair[1]();
+        syncItemPanel();
+        syncControls();
+        draw();
+      });
+    });
+
     var views = $("sp-views");
     if (views) {
       buildViewPills(views);
@@ -995,8 +1677,7 @@
       });
     }
 
-    bindRange("sp-yaw", function (v) { scene.yaw = v; });
-    bindRange("sp-pitch", function (v) { scene.pitch = v; });
+    bindRange("sp-yaw", function (v) { scene.yaw = v; });    bindRange("sp-pitch", function (v) { scene.pitch = v; });
     bindRange("sp-zoom", function (v) { scene.zoom = v / 100; });
     bindRange("sp-dist", function (v) { scene.dist = v; });
     bindRange("sp-light-az", function (v) { scene.lightAz = v; });

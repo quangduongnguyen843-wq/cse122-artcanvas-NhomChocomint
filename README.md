@@ -31,7 +31,7 @@ artcanvas/
 │
 ├── student-dashboard.html        # HS: góc học tập (flashcard + quiz demo có sẵn)
 ├── student-canvas.html           # HS: xưởng vẽ canvas (brushPresets + colorPalettes)
-├── student-practice.html         # HS: luyện vẽ tĩnh vật 3D trên canvas (xoay, zoom, sáng – bóng đổ) + dạy vẽ tích hợp
+├── student-practice.html         # HS: luyện vẽ tĩnh vật 3D trên canvas (xoay, zoom, sáng – bóng đổ, xếp hoa quả & bình lọ) + dạy vẽ tích hợp
 ├── student-gallery.html          # HS: phòng tranh cá nhân (so sánh Trước & Sau)
 ├── student-submission.html       # HS: nộp bài & phiên bản
 │
@@ -103,6 +103,13 @@ và báo "Đã nạp dữ liệu Demo" ở thanh trạng thái đầu trang. Dù
   ngay dưới stage — `sp-tones` (năm bậc sáng tối), `sp-steps` (bốn bước dựng hình), `sp-tips` (ba mẹo đọc
   bóng / chọn góc / thang xám) — và bảng **Gợi ý quan sát** `#sp-coach` do `updateCoach()` trong
   `js/student-practice.js` viết lại mỗi lần xoay, đổi đèn hoặc bật/tắt bóng đổ.
+- **Bàn xếp tĩnh vật (`student-practice.html`):** thẻ **Tự xếp: hoa quả & bình** chuyển stage sang chế độ xếp bàn.
+  Thư viện `OBJECTS` trong `js/student-practice.js` có 6 loại quả (táo, cam, lê, chuối, chanh, nho) và
+  4 bình/lọ (bình hoa tròn, lọ cao, chai thủy tinh, bình có quai) dựng bằng `latheMesh` + `tubeMesh`,
+  chọn qua lưới `sp-palette`. Bàn xếp nằm ở `scene.items` (`{ id, obj, x, z, s, rot }`, kẹp trong ±2.4):
+  bấm vật trên bàn để chọn, kéo để xếp lại, `Cỡ`/`Nghiêng`, **Nhân đôi / Bỏ vật / Xếp mẫu / Dọn bàn**,
+  `Shift` + phím mũi tên đẩy từng nấc, `Delete` bỏ vật, `Esc` bỏ chọn. `updateCoach()` có nhánh riêng cho
+  chế độ xếp (số vật, thiếu bình cao làm tâm điểm, vật lồng nhau, tương quan cao thấp và trước sau).
 - **Flashcard / Quiz:** nhúng trong `lessons[].flashcards` và `lessons[].quiz`.
 - **Phiên đăng nhập giả lập:** `localStorage` khóa `artcanvas.currentUser`
   (`getCurrentUser` / `setCurrentUser` / `logout` trong `js/api.js`).
@@ -161,6 +168,9 @@ refactor(layout): tách hàm render sidebar
 3. Demo Switcher → **Học sinh**: Góc học tập có flashcard lật + trắc nghiệm chạy được.
    Mục **Luyện vẽ tĩnh vật**: kéo chuột để xoay, lăn chuột để zoom, đổi góc sáng và bật/tắt nét;
    bảng **Gợi ý quan sát** đổi theo từng thao tác, bên dưới là năm bậc sáng tối + bốn bước dựng hình.
+   Bấm thẻ **Tự xếp: hoa quả & bình** → chọn **Xếp mẫu** hoặc thêm từng vật từ lưới *Hoa quả / Bình, lọ*,
+   kéo vật trên bàn để xếp, thử **Nhân đôi**, **Cỡ**, `Shift` + mũi tên rồi đọc bảng Gợi ý quan sát nhận xét
+   về tương quan cao thấp và trước sau của nhóm.
 4. Demo Switcher → **Giáo viên**: Chấm điểm thấy hàng đợi `status=submitted`. Ngay trên bảng chấm điểm có
    khối **Bố trí Phòng tranh 3D**: bật treo một tác phẩm, chọn tường/thứ tự, viết chú thích bảng tên, chọn
    tác phẩm tâm điểm rồi mở **Phòng tranh 3D** (Khách) kiểm tra — tranh hiện đúng tường và đúng thứ tự.

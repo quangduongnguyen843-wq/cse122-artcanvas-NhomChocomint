@@ -20,8 +20,9 @@
       <p class="page-desc">
         Bàn vẽ khối cơ bản dựng bằng canvas: xoay vật thể, tiến gần – ra xa, dời nguồn sáng để xem giới hạn
         sáng tối và bóng đổ thay đổi, rồi chọn một góc nhìn dựng sẵn trước khi phác nét đầu tiên.
-        Mỗi thao tác đều có <strong>Gợi ý quan sát</strong> đọc lại tình hình khối, và phía dưới bàn vẽ là
-        năm bậc sáng tối, bốn bước dựng hình cùng ba mẹo dành cho bài hình họa.
+        Ở thẻ <strong>Tự xếp: hoa quả &amp; bình</strong>, chọn sáu loại quả và bốn bình lọ rồi kéo xếp thành
+        một nhóm tĩnh vật của riêng mình. Mỗi thao tác đều có <strong>Gợi ý quan sát</strong> đọc lại tình hình
+        khối, và phía dưới bàn vẽ là năm bậc sáng tối, bốn bước dựng hình cùng ba mẹo dành cho bài hình họa.
       </p>
     </header>
 
@@ -88,6 +89,30 @@
         </div>
 
         <div class="sv-tool-group">
+          <p class="sv-tool-group-label">Thêm vật vào bàn</p>
+          <div class="sp-palette" id="sp-palette" role="group" aria-label="Chọn hoa quả, bình lọ để xếp tĩnh vật"></div>
+          <p class="sp-item-label" id="sp-item-label">Đang xem khối dựng sẵn</p>
+          <div class="sv-range-row">
+            <label for="sp-size" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Cỡ</label>
+            <input type="range" id="sp-size" min="60" max="170" value="100" disabled aria-label="Kích thước vật đang chọn">
+            <span class="sv-range-val" id="sp-size-val">—</span>
+          </div>
+          <div class="sv-range-row">
+            <label for="sp-rot" style="font-size:11px;min-width:52px;color:var(--stone);font-weight:700">Nghiêng</label>
+            <input type="range" id="sp-rot" min="0" max="359" value="0" disabled aria-label="Xoay vật quanh trục đứng">
+            <span class="sv-range-val" id="sp-rot-val">—</span>
+          </div>
+          <div class="sv-guide-grid">
+            <button class="sv-tool-btn" type="button" id="sp-dup" disabled title="Thêm một bản sao cạnh vật đang chọn">Nhân đôi</button>
+            <button class="sv-tool-btn" type="button" id="sp-del" disabled title="Bỏ vật đang chọn khỏi bàn">Bỏ vật</button>
+          </div>
+          <div class="sv-guide-grid">
+            <button class="sv-tool-btn" type="button" id="sp-sample">Xếp mẫu</button>
+            <button class="sv-tool-btn" type="button" id="sp-clear">Dọn bàn</button>
+          </div>
+        </div>
+
+        <div class="sv-tool-group">
           <p class="sv-tool-group-label">Gợi ý quan sát</p>
           <p class="sp-coach" id="sp-coach"></p>
         </div>
@@ -102,8 +127,8 @@
         <div class="sv-preset-pills sp-shapes" id="sp-shapes" role="group" aria-label="Chọn vật thể"></div>
 
         <div class="sp-canvas-wrap" id="sp-canvas-wrap">
-          <canvas id="sp-canvas" tabindex="0" aria-label="Khung dựng hình 3D. Kéo chuột để xoay, cuộn để phóng to, phím mũi tên để chỉnh góc."></canvas>
-          <p class="sp-hint">Kéo chuột để xoay · cuộn để phóng to · phím mũi tên chỉnh góc nhìn</p>
+          <canvas id="sp-canvas" tabindex="0" aria-label="Bàn tĩnh vật 3D. Kéo vật để xếp lại, kéo nền để xoay bàn, cuộn để phóng to, phím mũi tên chỉnh góc nhìn, Delete để bỏ vật đang chọn."></canvas>
+          <p class="sp-hint">Kéo vật để xếp lại · kéo nền để xoay bàn · cuộn để phóng to · Shift + mũi tên đẩy vật</p>
         </div>
 
         <div class="sp-view-pills" id="sp-views" role="group" aria-label="Góc nhìn dựng sẵn"></div>
