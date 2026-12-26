@@ -5,7 +5,12 @@
   const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" });
   const sameId = (left, right) => left != null && right != null && String(left) === String(right);
   const timestamp = (value) => Date.parse(value) || 0;
-  const newest = (a, b) => timestamp(b.updatedAt || b.createdAt) - timestamp(a.updatedAt || a.createdAt);
+  const newest = (a, b) => timestamp(b.updatedAt || b.createdAt) - timestamp(a.updatedAt || b.createdAt);
+  /* Thứ tự do giáo viên xếp trong trang Trưng bày; chưa xếp thì để cuối. */
+  const curatorOrder = (item) => {
+    const n = Number(item && item.exhibit && item.exhibit.order);
+    return Number.isFinite(n) && n > 0 ? n : 999;
+  };
   const sampleImages = new Map([
     ["Bình gốm bên cửa sổ", "assets/visitor/ceramic.png"],
     ["Ao súng buổi sớm", "assets/visitor/pond.png"]
@@ -30,7 +35,8 @@
 
   async function getFeatured() {
     const items = await apiGet("artworks", { isFeatured: true });
-    return items.filter((item) => item.isFeatured === true && ["submitted", "graded", "revised"].includes(item.status)).sort(newest);
+    return items.filter((item) => item.isFeatured === true && ["submitted", "graded", "revised"].includes(item.status))
+      .sort((a, b) => curatorOrder(a) - curatorOrder(b) || newest(a, b));
   }
 
   function imageSource(value) {
@@ -318,7 +324,7 @@
 
   /* ---------- Phòng tranh 3D (CSS 3D transforms, không dùng thư viện ngoài) ---------- */
 
-  const ROOM = { width: 2400, depth: 1700, height: 880 };
+  const ROOM = { width: 1500, depth: 1050, height: 700 };
   const WALLS = {
     back: { label: "Tường trung tâm", x: 0, z: -ROOM.depth / 2, nx: 0, nz: 1, ax: 1, az: 0, yaw: 0 },
     left: { label: "Tường trái", x: -ROOM.width / 2, z: 0, nx: 1, nz: 0, ax: 0, az: -1, yaw: -90 },
@@ -326,6 +332,9 @@
   };
   const LOOK_PER_PIXEL = 0.16;
   const TILT_PER_PIXEL = 0.1;
+  /* Sức chứa mỗi tường tính theo chiều dài tường và bề ngang khung tranh. */
+  const WALL_CAP = { back: 3, left: 2, right: 2 };
+  const WALL_CYCLE = ["back", "left", "right"];
 
   function masterPieces() {
     if (!window.ArtThemes) return [];
@@ -335,30 +344,37 @@
   }
 
   function roomPieces(works) {
-    const artworks = works.map((work) => ({
-      kind: "artwork",
-      label: work.item.tieuDe,
-      sub: work.student || "Học sinh ArtCanvas",
-      src: artworkSource(work.item),
-      work
-    }));
-    const pieces = artworks.slice(0, 6);
-    for (const master of masterPieces()) {
-      if (pieces.length >= 9) break;
-      pieces.push(master);
-    }
-    return pieces;
+    const artworks = works.map((work) => {
+      const ex = work.item.exhibit || {};
+      return {
+        kind: "artwork",
+        label: work.item.tieuDe,
+        sub: work.student || "Học sinh ArtCanvas",
+        note: typeof ex.note === "string" ? ex.note : "",
+        wallPref: WALL_CAP[ex.wall] ? ex.wall : "",
+        spotlight: ex.spotlight === true,
+        order: Number.isFinite(Number(ex.order)) ? Number(ex.order) : 999,
+        src: artworkSource(work.item),
+        work
+      };
+    });
+    /* Giáo viên đã đánh số thứ tự thì giữ nguyên trình tự trưng bày. */
+    artworks.sort((a, b) => a.order - b.order || newest(a.work.item, b.work.item));
+    const slots = WALL_CAP.back + WALL_CAP.left + WALL_CAP.right;
+    const masters = masterPieces().slice(0, Math.max(0, slots - artworks.length));
+    return artworks.slice(0, slots).concat(masters);
   }
 
   function pieceHtml(piece, index) {
     const art = piece.src
       ? `<span class="rg-frame"><img src="${escapeHtml(piece.src)}" alt="${escapeHtml(piece.label)}" draggable="false"></span>`
       : '<span class="rg-frame rg-frame--empty">Chưa có ảnh tác phẩm</span>';
-    return `<button class="rg-piece" type="button" data-piece="${index}" title="${escapeHtml(piece.label)}">
+    return `<button class="rg-piece${piece.spotlight ? " is-spotlight" : ""}" type="button" data-piece="${index}" title="${escapeHtml(piece.label)}">
       ${art}
       <span class="rg-plaque">
         <span class="rg-plaque-title">${escapeHtml(piece.label)}</span>
         <span class="rg-plaque-sub">${escapeHtml(piece.sub)}</span>
+        ${piece.note ? `<span class="rg-plaque-note">${escapeHtml(piece.note)}</span>` : ""}
       </span>
     </button>`;
   }
@@ -391,13 +407,20 @@
         stage.innerHTML = '<div class="visitor-state state-empty"><p class="state-title">Phòng tranh chưa có tác phẩm</p></div>';
         return;
       }
-      const order = ["back", "left", "right"];
       const perWall = { back: [], left: [], right: [] };
-      pieces.forEach((piece, index) => {
-        const wall = order[index % order.length];
-        perWall[wall].push({ piece, html: pieceHtml(piece, index) });
+      const count = { back: 0, left: 0, right: 0 };
+      const assign = (piece, index) => {
+        const wall = piece.wallPref && count[piece.wallPref] < WALL_CAP[piece.wallPref]
+          ? piece.wallPref
+          : WALL_CYCLE.find((w) => count[w] < WALL_CAP[w]);
+        if (!wall) return;
+        count[wall]++;
         piece.wall = wall;
-      });
+        perWall[wall].push({ piece, html: pieceHtml(piece, index) });
+      };
+      /* Giữ đúng tường giáo viên đã chọn trước, phần còn lại phân bổ luân phiên. */
+      pieces.forEach((piece, index) => { if (piece.wallPref) assign(piece, index); });
+      pieces.forEach((piece, index) => { if (!piece.wall) assign(piece, index); });
       drawRoom(perWall, pieces, stage, strip, readout, dialog, details);
     };
 
@@ -432,12 +455,13 @@
         <span>${escapeHtml(piece.label)}</span>
       </button>`).join("");
 
-    const cam = { x: 0, y: 0, z: ROOM.depth / 2 - 240, yaw: 0, pitch: 0, scale: 1 };
+    const cam = { x: 0, y: 0, z: ROOM.depth / 2 - 170, yaw: 0, pitch: 0, scale: 1 };
     let focus = -1;
     let raf = 0;
 
     function fitScale() {
-      cam.scale = Math.min(1, Math.max(0.42, worldHost.clientWidth / 1250));
+      /* Để nét, phòng chỉ bị thu nhẹ: từ 1040px trở lên vẽ 1:1, không downscale ảnh. */
+      cam.scale = Math.min(1, Math.max(0.78, worldHost.clientWidth / 1040));
     }
 
     function applyCam() {
@@ -447,10 +471,10 @@
     }
 
     function clampCam() {
-      const margin = 170;
+      const margin = 150;
       cam.x = Math.min(ROOM.width / 2 - margin, Math.max(-ROOM.width / 2 + margin, cam.x));
-      cam.z = Math.min(ROOM.depth / 2 - 120, Math.max(-ROOM.depth / 2 + margin, cam.z));
-      cam.pitch = Math.min(22, Math.max(-22, cam.pitch));
+      cam.z = Math.min(ROOM.depth / 2 - 90, Math.max(-ROOM.depth / 2 + margin, cam.z));
+      cam.pitch = Math.min(20, Math.max(-20, cam.pitch));
     }
 
     function lookDir() {
@@ -489,7 +513,7 @@
     function viewOf(piece) {
       const wall = WALLS[piece.wall];
       const offset = piece.el.offsetLeft + piece.el.offsetWidth / 2 - piece.wallEl.offsetWidth / 2;
-      const distance = Math.min(980, piece.el.offsetWidth * 0.9 + 340);
+      const distance = Math.min(520, piece.el.offsetWidth * 0.95 + 190);
       return {
         x: wall.x + wall.ax * offset + wall.nx * distance,
         z: wall.z + wall.az * offset + wall.nz * distance,
@@ -569,7 +593,7 @@
 
     worldHost.addEventListener("wheel", (event) => {
       event.preventDefault();
-      stepForward(event.deltaY > 0 ? -110 : 110);
+      stepForward(event.deltaY > 0 ? -95 : 95);
     }, { passive: false });
 
     worldHost.addEventListener("click", (event) => {
@@ -586,8 +610,8 @@
       const keys = {
         ArrowLeft: () => glide({ ...cam, x: cam.x, z: cam.z, yaw: cam.yaw - 18 }),
         ArrowRight: () => glide({ ...cam, x: cam.x, z: cam.z, yaw: cam.yaw + 18 }),
-        ArrowUp: () => stepForward(-200),
-        ArrowDown: () => stepForward(200)
+        ArrowUp: () => stepForward(-170),
+        ArrowDown: () => stepForward(170)
       };
       const run = keys[event.key];
       if (!run) return;
@@ -601,9 +625,9 @@
         const cmd = btn.dataset.roomCmd;
         if (cmd === "left") glide({ ...cam, yaw: cam.yaw - 30 });
         else if (cmd === "right") glide({ ...cam, yaw: cam.yaw + 30 });
-        else if (cmd === "near") stepForward(-260);
-        else if (cmd === "far") stepForward(260);
-        else if (cmd === "back") { setFocus(-1); glide({ x: 0, z: ROOM.depth / 2 - 240, yaw: 0, pitch: 0 }); }
+        else if (cmd === "near") stepForward(-210);
+        else if (cmd === "far") stepForward(210);
+        else if (cmd === "back") { setFocus(-1); glide({ x: 0, z: ROOM.depth / 2 - 170, yaw: 0, pitch: 0 }); }
         else if (cmd === "next") walkTo((focus + 1) % pieces.length);
         else if (cmd === "prev") walkTo((focus - 1 + pieces.length) % pieces.length);
         return;
@@ -622,7 +646,8 @@
     applyCam();
     setFocus(-1);
     const wanted = new URLSearchParams(location.search).get("piece");
-    const first = wanted != null ? Number(wanted) : 0;
+    const spot = pieces.findIndex((p) => p.spotlight);
+    const first = wanted != null ? Number(wanted) : (spot >= 0 ? spot : 0);
     if (Number.isInteger(first) && pieces[first]) walkTo(first);
   }
 
