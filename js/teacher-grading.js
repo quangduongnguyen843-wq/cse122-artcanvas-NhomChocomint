@@ -1,18 +1,25 @@
 /* ============================================================
    ArtCanvas — js/teacher-grading.js
    Chấm điểm & Nhận xét bài nộp trực tiếp vào db.json (reviews & artworks):
-   hỗ trợ lọc, bật/tắt Triển lãm Tiêu biểu và vẽ chú thích trên ảnh nộp.
+   hỗ trợ lọc, vẽ chú thích trên ảnh nộp và bố trí tranh học sinh vào phòng
+   tranh 3D (artworks[].exhibit: tường, thứ tự, chú thích bảng tên, tâm điểm).
    ============================================================ */
 
 "use strict";
 
 (function () {
   var T = window.TeacherCommon;
+  var WALLS = [
+    { id: "back", label: "Tường giữa", cap: 3 },
+    { id: "left", label: "Tường trái", cap: 2 },
+    { id: "right", label: "Tường phải", cap: 2 }
+  ];
   var allArtworks = [];
   var allReviews = [];
   var allAssignments = [];
   var allUsers = [];
   var allPalettes = [];
+  var exhibitModels = {};
 
   var currentTool = null;
   var annotations = [];
@@ -193,12 +200,209 @@
     document.getElementById("score-color").value = review && review.tieuChi ? review.tieuChi.mauSac : (artwork.diem != null ? artwork.diem : 8);
     document.getElementById("score-perspective").value = review && review.tieuChi ? review.tieuChi.phoiCanh : (artwork.diem != null ? artwork.diem : 8);
     document.getElementById("grading-comment").value = review ? (review.nhanXet || "") : "";
-    document.getElementById("is-featured-check").checked = Boolean(artwork.isFeatured);
+    document.getElementById("is-featured-check").checked = modelOf(artwork).active;
     annotations = review && Array.isArray(review.annotations) ? review.annotations.slice() : [];
 
     updateLiveTotal();
     openModal("grading-modal");
     setTimeout(resizeAnnotationCanvas, 80);
+  }
+
+  /* ---------- Treo tranh vào Phòng tranh 3D (nghệ sĩ: artworks[].exhibit) ---------- */
+
+  function exhibitOf(artwork) {
+    var ex = artwork.exhibit || {};
+    return {
+      active: ex.active === true || artwork.isFeatured === true,
+      wall: WALLS.some(function (w) { return w.id === ex.wall; }) ? ex.wall : "back",
+      order: Number.isFinite(Number(ex.order)) && Number(ex.order) > 0 ? Number(ex.order) : 1,
+      note: typeof ex.note === "string" ? ex.note : "",
+      spotlight: ex.spotlight === true
+    };
+  }
+
+  function modelOf(artwork) {
+    var key = String(artwork.id);
+    if (!exhibitModels[key]) exhibitModels[key] = exhibitOf(artwork);
+    return exhibitModels[key];
+  }
+
+  function hungList() {
+    return allArtworks.filter(function (a) {
+      return a.status !== "archived" && modelOf(a).active;
+    });
+  }
+
+  function usedOn(wallId, except) {
+    return hungList().filter(function (a) {
+      return a !== except && modelOf(a).wall === wallId;
+    }).length;
+  }
+
+  /* Vừa bật treo: đưa tranh vào tường còn chỗ và xếp số thứ tự kế tiếp. */
+  function autoPlace(artwork) {
+    var m = modelOf(artwork);
+    var target = WALLS.find(function (w) { return w.id === m.wall && usedOn(w.id, artwork) < w.cap; }) ||
+      WALLS.find(function (w) { return usedOn(w.id, artwork) < w.cap; });
+    if (!target) return;
+    m.wall = target.id;
+    m.order = usedOn(target.id, artwork) + 1;
+  }
+
+  function exhibitPayload(artwork) {
+    var m = modelOf(artwork);
+    return {
+      isFeatured: m.active,
+      exhibit: {
+        active: m.active,
+        wall: m.wall,
+        order: m.order,
+        note: m.note.trim(),
+        spotlight: m.active ? m.spotlight : false,
+        updatedAt: new Date().toISOString()
+      }
+    };
+  }
+
+  var saveTimers = {};
+  var pendingSave = {};
+
+  function flushExhibit(artwork, message) {
+    var key = String(artwork.id);
+    var body = exhibitPayload(artwork);
+    window.clearTimeout(saveTimers[key]);
+    delete pendingSave[key];
+    return apiPatch("artworks/" + encodeURIComponent(artwork.id), body).then(function (saved) {
+      artwork.isFeatured = saved.isFeatured;
+      artwork.exhibit = saved.exhibit;
+      if (message) showToast(message, "success");
+    }).catch(function (err) {
+      showToast("Chưa lưu được bố trí tranh: " + err.message, "error");
+    });
+  }
+
+  /* Giáo viên sửa liên tiếp (đặc biệt là chú thích): gom 250ms rồi ghi một lần. */
+  function saveExhibit(artwork, message) {
+    var key = String(artwork.id);
+    pendingSave[key] = artwork;
+    window.clearTimeout(saveTimers[key]);
+    saveTimers[key] = window.setTimeout(function () {
+      flushExhibit(artwork, message);
+    }, 250);
+  }
+
+  window.addEventListener("beforeunload", function () {
+    Object.keys(pendingSave).forEach(function (key) { flushExhibit(pendingSave[key], null); });
+  });
+
+  function renderPlan() {
+    var host = document.getElementById("room-map");
+    if (!host) return;
+    var hung = hungList();
+    host.innerHTML = WALLS.map(function (w) {
+      var items = hung.filter(function (a) { return modelOf(a).wall === w.id; })
+        .sort(function (x, y) { return modelOf(x).order - modelOf(y).order; });
+      var list = items.length
+        ? items.map(function (a) {
+            var m = modelOf(a);
+            return '<li class="te-slot' + (m.spotlight ? " is-spot" : "") + '">' +
+              "<b>" + escapeHtml(m.order) + "</b>" +
+              "<span>" + escapeHtml(T.studentNameOf(a, allUsers)) + " — " + escapeHtml(a.tieuDe) + "</span>" +
+              "</li>";
+          }).join("")
+        : '<li class="te-slot is-empty"><b>·</b><span>Chưa có tranh — phòng sẽ treo kiệt tác danh họa</span></li>';
+      return '<div class="te-wallplan te-wallplan--' + w.id + '">' +
+        '<div class="te-wallhead"><span>' + w.label + "</span><em>" + items.length + "/" + w.cap + "</em></div>" +
+        '<ol class="te-slots">' + list + "</ol>" +
+        "</div>";
+    }).join("") + '<div class="te-door">Lối vào · Khách tham quan</div>';
+
+    var warn = document.getElementById("exhibit-warn");
+    var over = WALLS.map(function (w) {
+      return { label: w.label, extra: Math.max(0, hung.filter(function (a) { return modelOf(a).wall === w.id; }).length - w.cap) };
+    }).filter(function (x) { return x.extra > 0; });
+    if (over.length) {
+      warn.hidden = false;
+      warn.textContent = "Vượt sức chứa: " + over.map(function (x) {
+        return x.label + " thừa " + x.extra + " tranh";
+      }).join(", ") + " — những tranh vượt sẽ không hiển thị trong phòng 3D.";
+    } else {
+      warn.hidden = true;
+    }
+  }
+
+  function bindExhibitCell(tbody) {
+    function edit(artwork, evt, apply, message) {
+      evt.stopPropagation();
+      apply(artwork);
+      renderArtworks();
+      saveExhibit(artwork, message);
+    }
+    tbody.querySelectorAll("[data-hang-id]").forEach(function (chk) {
+      chk.addEventListener("click", function (evt) { evt.stopPropagation(); });
+      chk.addEventListener("change", function (evt) {
+        var artwork = findArtwork(chk.getAttribute("data-hang-id"));
+        if (!artwork) return;
+        edit(artwork, evt, function (a) {
+          modelOf(a).active = chk.checked;
+          if (chk.checked) autoPlace(a);
+        }, chk.checked
+          ? "Đã treo «" + artwork.tieuDe + "» vào " + wallLabel(modelOf(artwork).wall) + "."
+          : "Đã gỡ «" + artwork.tieuDe + "» khỏi phòng tranh.");
+      });
+    });
+    tbody.querySelectorAll("[data-wall-id]").forEach(function (sel) {
+      sel.addEventListener("click", function (evt) { evt.stopPropagation(); });
+      sel.addEventListener("change", function (evt) {
+        var artwork = findArtwork(sel.getAttribute("data-wall-id"));
+        if (!artwork) return;
+        edit(artwork, evt, function (a) {
+          var m = modelOf(a);
+          m.wall = sel.value;
+          m.order = usedOn(m.wall, a) + 1;
+        }, "Đã chuyển «" + artwork.tieuDe + "» sang " + wallLabel(sel.value) + ".");
+      });
+    });
+    tbody.querySelectorAll("[data-order-id]").forEach(function (inp) {
+      inp.addEventListener("click", function (evt) { evt.stopPropagation(); });
+      inp.addEventListener("change", function (evt) {
+        var artwork = findArtwork(inp.getAttribute("data-order-id"));
+        if (!artwork) return;
+        edit(artwork, evt, function (a) {
+          modelOf(a).order = Math.min(9, Math.max(1, Math.round(Number(inp.value) || 1)));
+        }, null);
+      });
+    });
+    tbody.querySelectorAll("[data-note-id]").forEach(function (inp) {
+      inp.addEventListener("click", function (evt) { evt.stopPropagation(); });
+      inp.addEventListener("change", function (evt) {
+        var artwork = findArtwork(inp.getAttribute("data-note-id"));
+        if (!artwork) return;
+        evt.stopPropagation();
+        modelOf(artwork).note = inp.value;
+        saveExhibit(artwork, null);
+      });
+    });
+    tbody.querySelectorAll("[data-spot-id]").forEach(function (radio) {
+      radio.addEventListener("click", function (evt) { evt.stopPropagation(); });
+      radio.addEventListener("change", function (evt) {
+        var artwork = findArtwork(radio.getAttribute("data-spot-id"));
+        if (!artwork) return;
+        edit(artwork, evt, function (a) {
+          hungList().forEach(function (other) { modelOf(other).spotlight = other === a; });
+          modelOf(a).spotlight = true;
+        }, "Tác phẩm tâm điểm: «" + artwork.tieuDe + "».");
+      });
+    });
+  }
+
+  function wallLabel(id) {
+    var w = WALLS.find(function (x) { return x.id === id; });
+    return w ? w.label : WALLS[0].label;
+  }
+
+  function findArtwork(id) {
+    return allArtworks.find(function (a) { return T.sameId(a.id, id); });
   }
 
   function renderArtworks() {
@@ -221,7 +425,8 @@
 
     var tbody = document.getElementById("artworks-tbody");
     if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">Không có tác phẩm nào phù hợp bộ lọc.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">Không có tác phẩm nào phù hợp bộ lọc.</td></tr>';
+      renderPlan();
       return;
     }
 
@@ -230,6 +435,8 @@
       var score = a.diem != null ? a.diem : T.computeReviewAvg(review);
       var scoreHtml = score != null ? "<strong>" + escapeHtml(score) + "/10</strong>" : '<span class="muted">—</span>';
       var imgSrc = T.resolveArtworkSrc(a, allPalettes);
+      var m = modelOf(a);
+      var off = m.active ? "" : " disabled";
 
       return (
         "<tr>" +
@@ -237,7 +444,24 @@
           '<td><strong>' + escapeHtml(T.studentNameOf(a, allUsers)) + '</strong><br><span class="muted small">' + escapeHtml(a.tieuDe) + " (v" + escapeHtml(a.version || 1) + ")</span></td>" +
           "<td>" + escapeHtml(T.assignmentTitleOf(a, allAssignments)) + "</td>" +
           "<td>" + scoreHtml + "</td>" +
-          '<td><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px"><input type="checkbox" style="accent-color:var(--vermilion)" data-feature-id="' + escapeHtml(a.id) + '"' + (a.isFeatured ? " checked" : "") + "> Tiêu biểu</label></td>" +
+          '<td class="tg-exhibit">' +
+            '<label class="te-switch"><input type="checkbox" data-hang-id="' + escapeHtml(a.id) + '"' + (m.active ? " checked" : "") + ">" +
+              "<span>" + (m.active ? "Đang treo" : "Chọn treo") + "</span></label>" +
+            '<span class="tg-place">' +
+              '<select class="form-control" data-wall-id="' + escapeHtml(a.id) + '"' + off + ">" +
+                WALLS.map(function (w) {
+                  return '<option value="' + w.id + '"' + (w.id === m.wall ? " selected" : "") + ">" + w.label + "</option>";
+                }).join("") + "</select>" +
+              '<input class="form-control" type="number" min="1" max="9" step="1" value="' + escapeHtml(m.order) +
+                '" data-order-id="' + escapeHtml(a.id) + '"' + off + ' aria-label="Thứ tự trên tường">' +
+            "</span>" +
+          "</td>" +
+          '<td class="tg-plaque">' +
+            '<input class="form-control te-note" type="text" maxlength="90" placeholder="Chú thích bảng tên…" value="' +
+              escapeHtml(m.note) + '" data-note-id="' + escapeHtml(a.id) + '"' + off + ">" +
+            '<label class="tg-spot"><input type="radio" name="tg-spotlight" data-spot-id="' + escapeHtml(a.id) + '"' +
+              (m.spotlight ? " checked" : "") + off + "> Tâm điểm</label>" +
+          "</td>" +
           "<td>" + T.getStatusBadge(a.status) + "</td>" +
           '<td><button class="btn btn-primary btn-sm" type="button" data-grade-id="' + escapeHtml(a.id) + '">' + (review || a.diem != null ? "Sửa điểm" : "Chấm điểm") + "</button></td>" +
         "</tr>"
@@ -248,20 +472,8 @@
       btn.addEventListener("click", function () { openGradingModal(btn.getAttribute("data-grade-id")); });
     });
 
-    tbody.querySelectorAll("[data-feature-id]").forEach(function (chk) {
-      chk.addEventListener("change", function () {
-        var id = chk.getAttribute("data-feature-id");
-        var isFeatured = chk.checked;
-        apiPatch("artworks/" + encodeURIComponent(id), { isFeatured: isFeatured }).then(function () {
-          var a = allArtworks.find(function (x) { return T.sameId(x.id, id); });
-          if (a) a.isFeatured = isFeatured;
-          showToast(isFeatured ? "Đã đưa lên Triển lãm Tiêu biểu." : "Đã gỡ khỏi Triển lãm Tiêu biểu.", "info");
-        }).catch(function (err) {
-          chk.checked = !isFeatured;
-          showToast("Lỗi cập nhật triển lãm: " + err.message, "error");
-        });
-      });
-    });
+    bindExhibitCell(tbody);
+    renderPlan();
   }
 
   function initEvents() {
@@ -308,14 +520,29 @@
         ? apiPatch("reviews/" + encodeURIComponent(existingReview.id), reviewPayload)
         : apiPost("reviews", reviewPayload);
 
+      var graded = allArtworks.find(function (x) { return T.sameId(x.id, artworkId); });
+      var model = graded ? modelOf(graded) : null;
+      if (model && model.active !== isFeatured) {
+        model.active = isFeatured;
+        if (isFeatured) autoPlace(graded);
+        else model.spotlight = false;
+      }
+      var exhibit = model ? exhibitPayload(graded) : null;
+      if (exhibit) {
+        window.clearTimeout(saveTimers[String(graded.id)]);
+        delete pendingSave[String(graded.id)];
+      }
+      var artworkPatch = {
+        status: "graded",
+        diem: diemTong,
+        isFeatured: exhibit ? exhibit.isFeatured : isFeatured,
+        updatedAt: new Date().toISOString()
+      };
+      if (exhibit) artworkPatch.exhibit = exhibit.exhibit;
+
       Promise.all([
         saveRevPromise,
-        apiPatch("artworks/" + encodeURIComponent(artworkId), {
-          status: "graded",
-          diem: diemTong,
-          isFeatured: isFeatured,
-          updatedAt: new Date().toISOString()
-        })
+        apiPatch("artworks/" + encodeURIComponent(artworkId), artworkPatch)
       ]).then(function (results) {
         var savedReview = results[0];
         if (existingReview) {
@@ -328,7 +555,8 @@
         if (a) {
           a.status = "graded";
           a.diem = diemTong;
-          a.isFeatured = isFeatured;
+          a.isFeatured = artworkPatch.isFeatured;
+          if (exhibit) a.exhibit = exhibit.exhibit;
         }
         closeModal("grading-modal");
         renderArtworks();
@@ -348,6 +576,7 @@
       allAssignments = data.assignments;
       allUsers = data.users;
       allPalettes = data.palettes;
+      exhibitModels = {};
       populateFilters();
       renderArtworks();
 

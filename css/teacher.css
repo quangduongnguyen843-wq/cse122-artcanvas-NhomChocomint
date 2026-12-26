@@ -401,9 +401,7 @@
   }
 }
 
-/* ---------- 9. Trưng bày phòng tranh (teacher-exhibition) ---------- */
-
-.te-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+/* ---------- 9. Treo tranh học sinh vào Phòng tranh 3D (teacher-grading) ---------- */
 
 .te-plan {
   background: var(--surface);
@@ -415,10 +413,10 @@
 }
 .te-plan-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .te-plan-title { font-family: var(--font-display); font-size: 1.15rem; margin: 0; }
-.te-warn { margin: 0; font-size: .82rem; font-weight: 600; color: var(--vermilion); }
-.te-legend { margin: 12px 0 0; font-size: .78rem; color: var(--stone); }
+.te-warn { margin: 0 0 12px; font-size: .82rem; font-weight: 600; color: var(--vermilion); }
+.te-legend { margin: 0; font-size: .78rem; color: var(--stone); }
 
-.te-room { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.te-room { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
 .te-wallplan { border: 1px solid var(--soft-border); border-left: 4px solid var(--indigo); border-radius: 12px; padding: 10px 12px; background: var(--paper); }
 .te-wallplan--left { border-left-color: var(--moss); }
 .te-wallplan--right { border-left-color: var(--amber); }
@@ -433,14 +431,16 @@
 .te-slot.is-empty b { background: var(--stone); }
 .te-door { grid-column: 1 / -1; text-align: center; font-size: .74rem; letter-spacing: .18em; text-transform: uppercase; color: var(--stone); border-top: 2px dashed var(--soft-border); padding-top: 10px; }
 
-.te-table .form-control { min-width: 104px; padding: 6px 8px; font-size: .82rem; }
-.te-table .te-note { min-width: 220px; }
-.te-table .te-spot { width: 16px; height: 16px; accent-color: var(--amber); cursor: pointer; }
-.te-table input:disabled, .te-table select:disabled { opacity: .45; cursor: not-allowed; }
-.te-sub { display: block; margin-top: 3px; }
+.tg-table .tg-exhibit { min-width: 190px; }
+.tg-table .tg-plaque { min-width: 200px; }
+.tg-exhibit .te-switch { margin-bottom: 6px; }
+.tg-place { display: flex; gap: 6px; align-items: center; }
+.tg-place select { flex: 1 1 auto; min-width: 112px; }
+.tg-place input[type="number"] { width: 54px; text-align: center; }
+.tg-table .form-control { padding: 5px 7px; font-size: .82rem; }
+.tg-table .te-note { width: 100%; }
+.tg-spot { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: .8rem; color: var(--ink-soft); cursor: pointer; white-space: nowrap; }
+.tg-spot input { width: 15px; height: 15px; accent-color: var(--amber); cursor: pointer; }
+.tg-table input:disabled, .tg-table select:disabled { opacity: .45; cursor: not-allowed; }
 .te-switch { display: inline-flex; align-items: center; gap: 7px; font-size: .82rem; cursor: pointer; white-space: nowrap; }
 .te-switch input { accent-color: var(--vermilion); width: 16px; height: 16px; }
-
-@media (max-width: 1020px) {
-  .te-room { grid-template-columns: 1fr; }
-}

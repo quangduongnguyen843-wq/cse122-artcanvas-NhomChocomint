@@ -37,7 +37,6 @@ const ROLE_NAV = {
       { page: "teacher-theory-manage", href: "teacher-theory-manage.html", label: "Quản lý Lý thuyết" },
       { page: "teacher-assignment", href: "teacher-assignment.html", label: "Ra bài tập" },
       { page: "teacher-grading", href: "teacher-grading.html", label: "Chấm điểm & Nhận xét" },
-      { page: "teacher-exhibition", href: "teacher-exhibition.html", label: "Trưng bày phòng tranh" },
       { page: "teacher-class-analysis", href: "teacher-class-analysis.html", label: "Phân tích Lớp học" }
     ]
   },

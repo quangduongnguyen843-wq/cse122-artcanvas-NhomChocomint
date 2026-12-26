@@ -18,7 +18,8 @@
       <p class="kicker">ArtCanvas · Giáo viên</p>
       <h1 class="page-title">Chấm điểm &amp; Nhận xét</h1>
       <p class="page-desc">
-        Đánh giá tác phẩm theo 3 tiêu chí (Bố cục, Màu sắc, Phối cảnh), khoanh vùng góp ý trên tranh và chọn tác phẩm xuất sắc lên Triển lãm Tiêu biểu.
+        Đánh giá tác phẩm theo 3 tiêu chí (Bố cục, Màu sắc, Phối cảnh), khoanh vùng góp ý trên tranh,
+        và treo thẳng tác phẩm của học sinh vào Phòng tranh 3D dành cho khách.
       </p>
     </header>
 
@@ -54,15 +55,25 @@
       </div>
     </div>
 
+    <section class="te-plan" aria-label="Sơ đồ phòng tranh">
+      <div class="te-plan-head">
+        <h2 class="te-plan-title">Bố trí Phòng tranh 3D</h2>
+        <p class="te-legend">Tối đa 3 tranh ở tường giữa và 2 tranh mỗi tường bên · tranh vượt sức chứa sẽ không hiển thị.</p>
+      </div>
+      <p class="te-warn" id="exhibit-warn" hidden></p>
+      <div class="te-room" id="room-map"></div>
+    </section>
+
     <div class="table-wrap">
-      <table class="table-editorial">
+      <table class="table-editorial tg-table">
         <thead>
           <tr>
             <th>Ảnh</th>
             <th>Học sinh &amp; Tác phẩm</th>
             <th>Đề vẽ</th>
             <th>Điểm TB</th>
-            <th>Triển lãm</th>
+            <th>Phòng tranh</th>
+            <th>Bảng tên</th>
             <th>Trạng thái</th>
             <th>Thao tác</th>
           </tr>
@@ -126,7 +137,7 @@
 
                 <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer">
                   <input type="checkbox" id="is-featured-check" style="accent-color:var(--vermilion)">
-                  <span>Chọn đưa lên <strong>Triển lãm Tiêu biểu</strong></span>
+                  <span>Treo vào <strong>Phòng tranh 3D</strong> <span class="muted small">(xếp tường &amp; chú thích ở cột Bảng tên)</span></span>
                 </label>
               </div>
             </div>
