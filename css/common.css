@@ -3294,13 +3294,37 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
 }
 
 /* =========================================================
-   FLOATING ATELIER MUSIC PLAYER (YouTube + Pentatonic Synth)
+   PERSISTENT SHELL & FLOATING ATELIER PLAYLIST PLAYER
 ========================================================= */
+body[data-shell="1"] {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0f1626;
+}
+
+body[data-shell="1"]::before,
+body[data-shell="1"]::after {
+  content: none;
+}
+
+.atelier-app-frame {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  z-index: 1;
+}
+
 .atelier-music-dock {
   position: fixed;
   right: 20px;
   bottom: 20px;
-  z-index: 165;
+  z-index: 210;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -3309,7 +3333,9 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
 }
 
 .atelier-music-panel {
-  width: min(332px, calc(100vw - 24px));
+  width: min(344px, calc(100vw - 24px));
+  max-height: min(82vh, 580px);
+  overflow-y: auto;
   background: var(--surface, rgba(251, 248, 243, 0.96));
   backdrop-filter: blur(12px);
   border: 1px solid var(--line, rgba(25, 29, 36, 0.14));
@@ -3318,6 +3344,20 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
   box-shadow: var(--shadow-pop, 0 18px 40px rgba(17, 19, 25, 0.22));
   color: var(--ink, #171a21);
   transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.atelier-music-loop-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--indigo, #24466b);
+  background: var(--indigo-tint, #e6edf8);
+  border: 1px solid color-mix(in srgb, var(--indigo, #24466b) 20%, transparent);
 }
 
 /* Keep non-zero painted box when collapsed so YouTube audio keeps playing smoothly */
@@ -3527,6 +3567,12 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
   border-color: var(--vermilion, #9c4a2b);
 }
 
+.atelier-music-icon-btn.is-primary {
+  background: var(--vermilion, #9c4a2b);
+  border-color: var(--vermilion, #9c4a2b);
+  color: #fff;
+}
+
 .atelier-music-slider {
   flex: 1;
   min-width: 0;
@@ -3542,33 +3588,88 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
   color: var(--stone, #616774);
 }
 
-.atelier-music-url-form {
+.atelier-music-playlist {
   display: flex;
-  gap: 6px;
-  margin-bottom: 8px;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 10px;
+  max-height: 196px;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
-.atelier-music-url-input {
+.atelier-music-track {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--soft-border, rgba(25, 29, 36, 0.12));
+  background: var(--paper, #f5f0e3);
+  color: var(--ink, #171a21);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.atelier-music-track:hover {
+  border-color: var(--vermilion, #9c4a2b);
+  background: var(--vermilion-tint, #fbf0df);
+}
+
+.atelier-music-track.is-active {
+  border-color: var(--indigo, #1d447b);
+  background: var(--indigo-tint, #e6edf8);
+  box-shadow: inset 3px 0 0 var(--indigo, #1d447b);
+}
+
+.atelier-music-track-num {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--stone, #4a5670);
+  flex-shrink: 0;
+}
+
+.atelier-music-track.is-active .atelier-music-track-num {
+  color: var(--indigo, #1d447b);
+}
+
+.atelier-music-track-info {
   flex: 1;
   min-width: 0;
-  padding: 6px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--soft-border, rgba(25, 29, 36, 0.16));
-  background: #fff;
-  color: var(--ink, #171a21);
-  font-size: 12px;
+  display: flex;
+  flex-direction: column;
 }
 
-.atelier-music-url-btn {
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: none;
-  background: var(--vermilion, #9c4a2b);
-  color: #fff;
-  font-size: 12px;
+.atelier-music-track-title {
+  font-size: 12.5px;
   font-weight: 600;
-  cursor: pointer;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.atelier-music-track-artist {
+  font-size: 10.5px;
+  line-height: 1.25;
+  color: var(--stone, #4a5670);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.atelier-music-track-state {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--vermilion, #9c4a2b);
   flex-shrink: 0;
+}
+
+.atelier-music-track.is-active .atelier-music-track-state {
+  color: var(--indigo, #1d447b);
 }
 
 .atelier-music-foot {

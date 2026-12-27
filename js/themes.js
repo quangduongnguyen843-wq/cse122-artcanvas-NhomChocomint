@@ -13,6 +13,24 @@
   var STORAGE_KEY = "artcanvas_theme";
   var DEFAULT_THEME_ID = "van-gogh-starry-night";
 
+  (function promoteToMusicShell() {
+    try {
+      if (window.top !== window.self) return;
+      if (document.body && document.body.getAttribute("data-shell") === "1") return;
+      var proto = window.location.protocol;
+      if (proto !== "http:" && proto !== "https:") return;
+      var params = new URLSearchParams(window.location.search || "");
+      if (params.get("noshell") === "1") return;
+      var role = document.body ? document.body.getAttribute("data-role") : "";
+      if (role !== "visitor" && role !== "student" && role !== "teacher") return;
+      var parts = (window.location.pathname || "").split("/");
+      var file = parts[parts.length - 1] || "";
+      if (!file || /^index\.html$/i.test(file)) return;
+      var target = file + (window.location.search || "") + (window.location.hash || "");
+      window.location.replace("index.html?page=" + encodeURIComponent(target));
+    } catch (_) {}
+  })();
+
   var CATALOG = [
     {
       id: "van-gogh-starry-night",
@@ -304,7 +322,14 @@
   function applyTheme(id, persist) {
     var theme = getTheme(id || DEFAULT_THEME_ID);
     document.documentElement.setAttribute("data-art-theme", theme.id);
-    if (persist) safeSaveStored(theme.id);
+    if (persist) {
+      safeSaveStored(theme.id);
+      try {
+        if (window.parent && window.parent !== window && window.parent.ArtThemes) {
+          window.parent.ArtThemes.applyTheme(theme.id, false);
+        }
+      } catch (_) {}
+    }
     syncThemeWidgets(theme);
     try {
       document.dispatchEvent(new CustomEvent("artcanvas:themechange", { detail: theme }));
@@ -582,21 +607,39 @@
   applyTheme(safeGetStored() || DEFAULT_THEME_ID, false);
 
   function ensureMusicPlayerLoaded() {
+    var isShellHost = Boolean(document.body && document.body.getAttribute("data-shell") === "1");
+    if (!isShellHost && window.top !== window.self) {
+      try {
+        if (window.parent && window.parent.ArtMusic) {
+          window.ArtMusic = window.parent.ArtMusic;
+        }
+      } catch (_) {}
+      return;
+    }
+    if (!isShellHost) {
+      var role = document.body ? (document.body.getAttribute("data-role") || "") : "";
+      if (role !== "visitor" && role !== "student" && role !== "teacher") return;
+    }
     if (window.ArtMusic) return;
     if (document.querySelector('script[src$="js/music.js"], script[src*="js/music.js?"]')) return;
     var s = document.createElement("script");
-    s.src = "js/music.js?v=2";
+    s.src = "js/music.js?v=3";
     s.defer = true;
     document.head.appendChild(s);
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    mountAmbientFx();
-    ensureThemeModal();
-    renderAtelierRibbon();
-    syncThemeWidgets(getCurrentTheme());
-    bindGlobalTriggers();
-    bindMotionInteractions();
+    var isShellHost = Boolean(document.body && document.body.getAttribute("data-shell") === "1");
+    if (!isShellHost) {
+      mountAmbientFx();
+      ensureThemeModal();
+      renderAtelierRibbon();
+      syncThemeWidgets(getCurrentTheme());
+      bindGlobalTriggers();
+      bindMotionInteractions();
+    } else {
+      bindGlobalTriggers();
+    }
     ensureMusicPlayerLoaded();
   });
 

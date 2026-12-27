@@ -1,13 +1,41 @@
 (function () {
-  var STORAGE_KEY = "artcanvas.musicPrefs.v1";
+  var STORAGE_KEY = "artcanvas.musicPrefs.v2";
+  var ALLOWED_ROLES = { visitor: true, student: true, teacher: true };
   var DEFAULT_ART = "assets/themes/vn-to-ngoc-van-hoa-hue.jpg";
-  var DEFAULT_TRACK = {
-    videoId: "FhPmHEGzyvU",
-    title: "Nhạc Cổ Tranh Thư Giãn — Hòa Tấu Đàn Tranh Sáo Trúc",
-    artist: "Hoa Ngữ Chill Vibes"
-  };
 
-  var VALID_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+  var PLAYLIST = [
+    {
+      id: "DJlkioj_I-M",
+      title: "Merry Christmas Mr. Lawrence",
+      artist: "Ryuichi Sakamoto (TPYE)",
+      mood: "Piano & Dàn nhạc • Sâu lắng"
+    },
+    {
+      id: "4VR-6AS0-l4",
+      title: "Nuvole Bianche",
+      artist: "Ludovico Einaudi",
+      mood: "Piano Đương đại • Nhẹ nhàng"
+    },
+    {
+      id: "_IJf1SwEyuM",
+      title: "Birds Waltz",
+      artist: "Maxime Verdoni",
+      mood: "Waltz Piano • Bay bổng"
+    },
+    {
+      id: "-8X_aMT5z0A",
+      title: "Una Mattina",
+      artist: "Ludovico Einaudi",
+      mood: "Piano Tối giản • Trong trẻo"
+    },
+    {
+      id: "TK1Ij_-mank",
+      title: "One Summer's Day",
+      artist: "Joe Hisaishi",
+      mood: "Nhạc phim Ghibli • Hoài niệm"
+    }
+  ];
+
   var PENTATONIC_SCALE = [
     293.66, // D4
     329.63, // E4
@@ -19,23 +47,23 @@
     739.99, // F#5
     880.00  // A5
   ];
-  var GUZHENG_PHRASE = [
+  var PIANO_PHRASE = [
     { idx: 4, len: 1.6, grace: 3 },
-    { idx: 5, len: 1.9, flute: true },
+    { idx: 5, len: 1.9, pad: true },
     { idx: 6, len: 1.3 },
     { idx: 5, len: 1.5 },
-    { idx: 3, len: 2.1, grace: 2, flute: true },
+    { idx: 3, len: 2.1, grace: 2, pad: true },
     { idx: 4, len: 1.4 },
     { idx: 2, len: 1.8 },
     { idx: 0, len: 2.3, bass: true },
     { idx: 2, len: 1.3 },
     { idx: 3, len: 1.7, grace: 4 },
-    { idx: 5, len: 2.0, flute: true },
+    { idx: 5, len: 2.0, pad: true },
     { idx: 7, len: 1.8 },
     { idx: 6, len: 1.4 },
     { idx: 5, len: 1.9, bass: true },
     { idx: 3, len: 1.6 },
-    { idx: 2, len: 2.4, flute: true }
+    { idx: 2, len: 2.4, pad: true }
   ];
 
   var prefs = loadPrefs();
@@ -53,9 +81,29 @@
     synthTimer: null,
     synthStep: 0,
     activeEngine: "youtube",
+    activeThumbId: "",
     statusNote: "",
-    isPlayingNow: false
+    isPlayingNow: false,
+    currentRole: detectInitialRole()
   };
+
+  function detectInitialRole() {
+    if (typeof window.__ARTCANVAS_SHELL_ROLE === "string") {
+      return window.__ARTCANVAS_SHELL_ROLE;
+    }
+    return document.body ? (document.body.getAttribute("data-role") || "visitor") : "visitor";
+  }
+
+  function findTrackById(id) {
+    for (var i = 0; i < PLAYLIST.length; i += 1) {
+      if (PLAYLIST[i].id === id) return PLAYLIST[i];
+    }
+    return null;
+  }
+
+  function getCurrentTrack() {
+    return findTrackById(prefs.videoId) || PLAYLIST[0];
+  }
 
   function safeGetStorage(key) {
     try {
@@ -71,7 +119,7 @@
         window.localStorage.setItem(key, value);
       }
     } catch (e) {
-      // Ignore quota / privacy mode storage restrictions
+      // Ignore private mode / storage quota restrictions
     }
   }
 
@@ -81,32 +129,6 @@
     return Math.max(0, Math.min(100, Math.round(n)));
   }
 
-  function parseYouTubeId(raw) {
-    if (!raw) return "";
-    var trimmed = String(raw).trim();
-    if (VALID_VIDEO_ID.test(trimmed)) return trimmed;
-    try {
-      var u = new URL(trimmed);
-      var host = u.hostname.replace(/^www\./i, "").toLowerCase();
-      var candidate = "";
-      if (host === "youtu.be") {
-        candidate = u.pathname.split("/").filter(Boolean)[0] || "";
-      } else if (host === "youtube.com" || host === "m.youtube.com" || host === "music.youtube.com") {
-        candidate = u.searchParams.get("v") || "";
-        if (!candidate) {
-          var parts = u.pathname.split("/").filter(Boolean);
-          if (parts[0] === "embed" || parts[0] === "shorts" || parts[0] === "live") {
-            candidate = parts[1] || "";
-          }
-        }
-      }
-      if (VALID_VIDEO_ID.test(candidate)) return candidate;
-    } catch (e) {
-      return "";
-    }
-    return "";
-  }
-
   function loadPrefs() {
     var raw = safeGetStorage(STORAGE_KEY);
     var base = {
@@ -114,29 +136,21 @@
       volume: 55,
       muted: false,
       expanded: false,
-      mode: "youtube", // "youtube" | "synth"
-      videoId: DEFAULT_TRACK.videoId,
-      title: DEFAULT_TRACK.title,
-      artist: DEFAULT_TRACK.artist
+      mode: "youtube",
+      videoId: PLAYLIST[0].id
     };
     if (!raw) return base;
     try {
       var parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object") return base;
-      var id = parseYouTubeId(parsed.videoId) || DEFAULT_TRACK.videoId;
+      var track = findTrackById(parsed.videoId) || PLAYLIST[0];
       return {
         playing: Boolean(parsed.playing),
         volume: clampVolume(parsed.volume),
         muted: Boolean(parsed.muted),
         expanded: Boolean(parsed.expanded),
         mode: parsed.mode === "synth" ? "synth" : "youtube",
-        videoId: id,
-        title: typeof parsed.title === "string" && parsed.title.trim()
-          ? parsed.title.trim().slice(0, 120)
-          : (id === DEFAULT_TRACK.videoId ? DEFAULT_TRACK.title : "Nhạc nền YouTube (" + id + ")"),
-        artist: typeof parsed.artist === "string" && parsed.artist.trim()
-          ? parsed.artist.trim().slice(0, 80)
-          : (id === DEFAULT_TRACK.videoId ? DEFAULT_TRACK.artist : "YouTube")
+        videoId: track.id
       };
     } catch (e) {
       return base;
@@ -157,30 +171,36 @@
   }
 
   function notify(msg, type) {
+    try {
+      var frame = document.getElementById("atelier-app-frame");
+      if (frame && frame.contentWindow && typeof frame.contentWindow.showToast === "function") {
+        frame.contentWindow.showToast(msg, type || "info");
+        return;
+      }
+    } catch (_) {}
     if (typeof window.showToast === "function") {
       window.showToast(msg, type || "info");
     }
   }
 
-  function resolveArtUrl(videoId) {
-    if (runtime.activeThumbLoaded && VALID_VIDEO_ID.test(videoId)) {
-      return "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg";
-    }
-    return DEFAULT_ART;
-  }
-
   function refreshTrackThumbnail() {
-    if (!runtime.dockEl || prefs.mode !== "youtube" || !prefs.playing) return;
-    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
-    var url = "https://i.ytimg.com/vi/" + prefs.videoId + "/hqdefault.jpg";
+    if (!runtime.dockEl) return;
     var discImg = runtime.dockEl.querySelector("#atelier-music-disc-img");
-    if (discImg && discImg.getAttribute("src") !== url) {
+    if (!discImg) return;
+    if (prefs.mode !== "youtube" || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+      if (discImg.getAttribute("src") !== DEFAULT_ART) discImg.src = DEFAULT_ART;
+      return;
+    }
+    var track = getCurrentTrack();
+    if (!prefs.playing && !prefs.expanded && runtime.activeThumbId !== track.id) return;
+    var url = "https://i.ytimg.com/vi/" + track.id + "/hqdefault.jpg";
+    if (discImg.getAttribute("src") !== url) {
       discImg.onerror = function () {
         discImg.onerror = null;
         discImg.src = DEFAULT_ART;
       };
       discImg.src = url;
-      runtime.activeThumbLoaded = true;
+      runtime.activeThumbId = track.id;
     }
   }
 
@@ -189,7 +209,7 @@
     updateUI();
   }
 
-  // ---- Offline Pentatonic Guzheng (Cổ Tranh Ngũ Cung) Synth ----
+  // ---- Offline Web Audio Piano Ngũ Cung Fallback ----
   function ensureSynthAudio() {
     var AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
@@ -212,7 +232,7 @@
     }
   }
 
-  function pluckString(freq, durationSec, gainAmount, delaySec) {
+  function pluckNote(freq, durationSec, gainAmount, delaySec) {
     var ctx = runtime.synthCtx;
     if (!ctx || !runtime.synthMaster) return;
     var t0 = ctx.currentTime + (delaySec || 0);
@@ -250,7 +270,7 @@
     osc2.stop(t0 + durationSec + 0.04);
   }
 
-  function playFluteBreath(freq, durationSec) {
+  function playPadBreath(freq, durationSec) {
     var ctx = runtime.synthCtx;
     if (!ctx || !runtime.synthMaster) return;
     var t0 = ctx.currentTime;
@@ -262,13 +282,13 @@
     osc.type = "sine";
     osc.frequency.setValueAtTime(freq, t0);
     lfo.type = "sine";
-    lfo.frequency.setValueAtTime(4.6, t0);
-    lfoGain.gain.setValueAtTime(2.6, t0);
+    lfo.frequency.setValueAtTime(4.2, t0);
+    lfoGain.gain.setValueAtTime(2.2, t0);
     lfo.connect(lfoGain);
     lfoGain.connect(osc.frequency);
 
     env.gain.setValueAtTime(0.0001, t0);
-    env.gain.linearRampToValueAtTime(0.11, t0 + 0.45);
+    env.gain.linearRampToValueAtTime(0.10, t0 + 0.45);
     env.gain.exponentialRampToValueAtTime(0.0001, t0 + durationSec);
 
     osc.connect(env);
@@ -281,21 +301,21 @@
 
   function scheduleNextSynthStep() {
     if (!runtime.isPlayingNow || runtime.activeEngine !== "synth") return;
-    var step = GUZHENG_PHRASE[runtime.synthStep % GUZHENG_PHRASE.length];
-    runtime.synthStep = (runtime.synthStep + 1) % GUZHENG_PHRASE.length;
+    var step = PIANO_PHRASE[runtime.synthStep % PIANO_PHRASE.length];
+    runtime.synthStep = (runtime.synthStep + 1) % PIANO_PHRASE.length;
 
     var freq = PENTATONIC_SCALE[step.idx];
     if (typeof step.grace === "number") {
-      pluckString(PENTATONIC_SCALE[step.grace], 0.9, 0.28, 0);
-      pluckString(freq, 2.3, 0.52, 0.08);
+      pluckNote(PENTATONIC_SCALE[step.grace], 0.9, 0.28, 0);
+      pluckNote(freq, 2.3, 0.52, 0.08);
     } else {
-      pluckString(freq, 2.4, 0.54, 0);
+      pluckNote(freq, 2.4, 0.54, 0);
     }
     if (step.bass) {
-      pluckString(PENTATONIC_SCALE[0] * 0.5, 3.0, 0.34, 0.02);
+      pluckNote(PENTATONIC_SCALE[0] * 0.5, 3.0, 0.34, 0.02);
     }
-    if (step.flute) {
-      playFluteBreath(freq, 2.6);
+    if (step.pad) {
+      playPadBreath(freq, 2.6);
     }
 
     var delayMs = Math.round(step.len * 430);
@@ -323,7 +343,7 @@
     var launchLoop = function () {
       runtime.needsGestureResume = false;
       runtime.isPlayingNow = true;
-      runtime.statusNote = "Đang hòa tấu Cổ Tranh Ngũ Cung (Ngoại tuyến)";
+      runtime.statusNote = "Đang hòa tấu Piano Ngũ Cung (Ngoại tuyến)";
       syncSynthGain();
       if (!runtime.synthTimer) {
         scheduleNextSynthStep();
@@ -334,7 +354,7 @@
       ctx.resume().then(launchLoop).catch(function () {
         runtime.needsGestureResume = true;
         runtime.isPlayingNow = false;
-        setStatus("Chạm vào trang để phát tiếp Cổ Tranh");
+        setStatus("Chạm vào trang để phát tiếp nhạc nền");
       });
     } else {
       launchLoop();
@@ -342,7 +362,7 @@
     return true;
   }
 
-  // ---- YouTube IFrame Player API ----
+  // ---- YouTube IFrame Player API (Strict Single-Track Loop) ----
   function stopYouTubeTimers() {
     if (runtime.ytLoadTimer) {
       window.clearTimeout(runtime.ytLoadTimer);
@@ -358,9 +378,7 @@
     if (runtime.ytPlayer && runtime.ytReady && typeof runtime.ytPlayer.pauseVideo === "function") {
       try {
         runtime.ytPlayer.pauseVideo();
-      } catch (e) {
-        // Ignore teardown errors
-      }
+      } catch (e) {}
     }
   }
 
@@ -373,16 +391,14 @@
         runtime.ytPlayer.unMute();
       }
       runtime.ytPlayer.setVolume(prefs.volume);
-    } catch (e) {
-      // Ignore YT sync error
-    }
+    } catch (e) {}
   }
 
   function fallbackToSynth(reasonMsg) {
     stopYouTubeTimers();
     runtime.ytLoading = false;
     runtime.activeEngine = "synth";
-    runtime.statusNote = reasonMsg || "Tự chuyển sang Cổ Tranh Ngũ Cung";
+    runtime.statusNote = reasonMsg || "Tự chuyển sang Piano Ngũ Cung";
     if (prefs.playing) {
       startSynth();
     } else {
@@ -394,6 +410,7 @@
   function mountYouTubePlayer() {
     var host = runtime.dockEl && runtime.dockEl.querySelector("#atelier-yt-host");
     if (!host || !window.YT || typeof window.YT.Player !== "function") return;
+    var track = getCurrentTrack();
     runtime.activeEngine = "youtube";
     if (runtime.ytPlayer) {
       syncYouTubeVolume();
@@ -410,7 +427,7 @@
       rel: 0,
       playsinline: 1,
       loop: 1,
-      playlist: prefs.videoId
+      playlist: track.id
     };
     if (window.location && window.location.protocol && window.location.protocol.indexOf("http") === 0) {
       vars.origin = window.location.origin;
@@ -420,7 +437,7 @@
       runtime.ytPlayer = new window.YT.Player(host, {
         width: "260",
         height: "146",
-        videoId: prefs.videoId,
+        videoId: track.id,
         playerVars: vars,
         events: {
           onReady: function () {
@@ -442,7 +459,7 @@
               runtime.needsGestureResume = false;
               runtime.isPlayingNow = true;
               prefs.playing = true;
-              runtime.statusNote = "Đang phát từ YouTube";
+              runtime.statusNote = "Đang phát lặp lại • " + getCurrentTrack().title;
               savePrefs();
               refreshTrackThumbnail();
               updateUI();
@@ -453,20 +470,26 @@
                 updateUI();
               }
             } else if (state === window.YT.PlayerState.ENDED) {
+              // Strictly repeat the exact same chosen track — NEVER auto-advance
               if (prefs.playing && prefs.mode === "youtube") {
-                tryPlayYouTube();
+                try {
+                  runtime.ytPlayer.seekTo(0, true);
+                  runtime.ytPlayer.playVideo();
+                } catch (e) {
+                  tryPlayYouTube();
+                }
               }
             }
           },
           onError: function () {
             if (prefs.mode === "youtube") {
-              fallbackToSynth("Video YouTube bị chặn — tự chuyển Cổ Tranh Ngũ Cung");
+              fallbackToSynth("Video YouTube tạm gián đoạn — chuyển sang Piano Ngũ Cung");
             }
           }
         }
       });
     } catch (e) {
-      fallbackToSynth("Không thể khởi tạo trình phát YouTube — dùng Cổ Tranh Ngũ Cung");
+      fallbackToSynth("Không thể khởi tạo trình phát YouTube — dùng Piano Ngũ Cung");
     }
   }
 
@@ -476,7 +499,7 @@
     try {
       runtime.ytPlayer.playVideo();
     } catch (e) {
-      fallbackToSynth("Không phát được YouTube — tự chuyển Cổ Tranh Ngũ Cung");
+      fallbackToSynth("Không phát được YouTube — tự chuyển Piano Ngũ Cung");
       return;
     }
     if (runtime.ytResumeCheckTimer) {
@@ -490,17 +513,15 @@
         if (PS && st !== PS.PLAYING && st !== PS.BUFFERING) {
           runtime.needsGestureResume = true;
           runtime.isPlayingNow = false;
-          setStatus("Nhấn ▶ để phát tiếp nhạc nền");
+          setStatus("Nhấn ▶ để phát nhạc nền");
         }
-      } catch (e) {
-        // Ignore state probe failure
-      }
+      } catch (e) {}
     }, 1100);
   }
 
   function ensureYouTubeApiAndPlay() {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      fallbackToSynth("Không có mạng — đang hòa tấu Cổ Tranh Ngũ Cung");
+      fallbackToSynth("Không có mạng — đang hòa tấu Piano Ngũ Cung");
       return;
     }
     if (window.YT && typeof window.YT.Player === "function") {
@@ -514,7 +535,7 @@
 
     runtime.ytLoadTimer = window.setTimeout(function () {
       if (!runtime.ytReady && prefs.mode === "youtube" && prefs.playing) {
-        fallbackToSynth("YouTube phản hồi chậm — chuyển sang Cổ Tranh Ngũ Cung");
+        fallbackToSynth("YouTube phản hồi chậm — chuyển sang Piano Ngũ Cung");
       }
     }, 8000);
 
@@ -538,7 +559,7 @@
       tag.async = true;
       tag.setAttribute("data-artcanvas-yt-api", "1");
       tag.onerror = function () {
-        fallbackToSynth("Không tải được YouTube — đang hòa tấu Cổ Tranh Ngũ Cung");
+        fallbackToSynth("Không tải được YouTube — đang hòa tấu Piano Ngũ Cung");
       };
       document.head.appendChild(tag);
     }
@@ -576,9 +597,63 @@
     }
   }
 
+  function selectTrack(id, autoplay) {
+    var track = findTrackById(id);
+    if (!track) return false;
+    var shouldPlay = typeof autoplay === "boolean" ? autoplay : true;
+    prefs.videoId = track.id;
+    prefs.mode = "youtube";
+    prefs.playing = shouldPlay;
+    runtime.activeThumbId = "";
+    savePrefs();
+    stopSynth();
+
+    if (shouldPlay) {
+      if (runtime.ytPlayer && runtime.ytReady && typeof runtime.ytPlayer.loadVideoById === "function") {
+        try {
+          runtime.activeEngine = "youtube";
+          runtime.ytPlayer.loadVideoById(track.id);
+          syncYouTubeVolume();
+        } catch (e) {
+          ensureYouTubeApiAndPlay();
+        }
+      } else {
+        ensureYouTubeApiAndPlay();
+      }
+      refreshTrackThumbnail();
+    } else if (runtime.ytPlayer && runtime.ytReady && typeof runtime.ytPlayer.cueVideoById === "function") {
+      try {
+        runtime.ytPlayer.cueVideoById(track.id);
+      } catch (e) {}
+    }
+
+    setStatus((shouldPlay ? "Đang chọn lặp: " : "Đã chọn: ") + track.title);
+    return true;
+  }
+
+  function stepTrack(delta) {
+    var currentIndex = 0;
+    for (var i = 0; i < PLAYLIST.length; i += 1) {
+      if (PLAYLIST[i].id === prefs.videoId) {
+        currentIndex = i;
+        break;
+      }
+    }
+    var nextIndex = (currentIndex + delta + PLAYLIST.length) % PLAYLIST.length;
+    return selectTrack(PLAYLIST[nextIndex].id, true);
+  }
+
+  function prevTrack() {
+    return stepTrack(-1);
+  }
+
+  function nextTrack() {
+    return stepTrack(1);
+  }
+
   function setMode(mode) {
     var next = mode === "synth" ? "synth" : "youtube";
-    if (prefs.mode === next && !prefs.playing) {
+    if (prefs.mode === next && runtime.activeEngine === next && !prefs.playing) {
       updateUI();
       return;
     }
@@ -592,7 +667,7 @@
         startSynth();
       } else {
         runtime.isPlayingNow = false;
-        setStatus("Chế độ Cổ Tranh Ngũ Cung (Ngoại tuyến)");
+        setStatus("Chế độ Piano Ngũ Cung (Offline)");
       }
     } else {
       stopSynth();
@@ -601,7 +676,7 @@
         ensureYouTubeApiAndPlay();
         refreshTrackThumbnail();
       } else {
-        setStatus("Chế độ YouTube Cổ Tranh");
+        setStatus("Playlist 5 bản nhạc • Sẵn sàng");
       }
     }
     updateUI();
@@ -629,77 +704,42 @@
   function toggleExpand(forceState) {
     prefs.expanded = typeof forceState === "boolean" ? forceState : !prefs.expanded;
     savePrefs();
-    if (prefs.expanded && prefs.mode === "youtube" && !runtime.ytPlayer && typeof navigator !== "undefined" && navigator.onLine !== false) {
-      // Pre-load player cleanly only when user explicitly opens panel in YouTube mode
-      ensureYouTubeApiAndPlayOnExpand();
-    }
-    updateUI();
-  }
-
-  function ensureYouTubeApiAndPlayOnExpand() {
-    if (runtime.ytPlayer || runtime.ytLoading || prefs.mode !== "youtube") return;
-    if (prefs.playing) {
-      ensureYouTubeApiAndPlay();
-    }
-  }
-
-  function fetchTrackMetadata(videoId) {
-    if (typeof fetch !== "function" || (typeof navigator !== "undefined" && navigator.onLine === false)) {
-      return;
-    }
-    var targetUrl = "https://www.youtube.com/oembed?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + videoId) + "&format=json";
-    fetch(targetUrl)
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (data) {
-        if (!data || prefs.videoId !== videoId) return;
-        if (data.title) prefs.title = String(data.title).slice(0, 120);
-        if (data.author_name) prefs.artist = String(data.author_name).slice(0, 80);
-        savePrefs();
-        updateUI();
-      })
-      .catch(function () {
-        // Ignore optional metadata lookup errors offline
-      });
-  }
-
-  function setVideoUrl(rawUrl) {
-    var id = parseYouTubeId(rawUrl);
-    if (!id) {
-      notify("Liên kết YouTube chưa hợp lệ (ví dụ: https://youtu.be/FhPmHEGzyvU).", "warning");
-      return false;
-    }
-    prefs.videoId = id;
-    prefs.mode = "youtube";
-    runtime.activeThumbLoaded = false;
-    if (id === DEFAULT_TRACK.videoId) {
-      prefs.title = DEFAULT_TRACK.title;
-      prefs.artist = DEFAULT_TRACK.artist;
-    } else {
-      prefs.title = "Nhạc nền YouTube (" + id + ")";
-      prefs.artist = "Đang tải tên bài...";
-      fetchTrackMetadata(id);
-    }
-    prefs.playing = true;
-    savePrefs();
-    stopSynth();
-
-    if (runtime.ytPlayer && runtime.ytReady && typeof runtime.ytPlayer.loadVideoById === "function") {
-      try {
-        runtime.ytPlayer.loadVideoById(id);
-        syncYouTubeVolume();
-      } catch (e) {
-        ensureYouTubeApiAndPlay();
-      }
-    } else {
-      ensureYouTubeApiAndPlay();
-    }
     refreshTrackThumbnail();
     updateUI();
-    notify("Đã đổi nhạc nền YouTube.", "success");
-    return true;
+  }
+
+  function setContextRole(role) {
+    runtime.currentRole = role || "";
+    if (!runtime.dockEl) return;
+    if (runtime.currentRole === "admin") {
+      runtime.dockEl.hidden = true;
+      if (runtime.isPlayingNow || prefs.playing) {
+        pausePlayback();
+      }
+      return;
+    }
+    runtime.dockEl.hidden = !ALLOWED_ROLES[runtime.currentRole];
   }
 
   // ---- UI Rendering & Sync ----
+  function renderPlaylistRows() {
+    var activeId = getCurrentTrack().id;
+    return PLAYLIST.map(function (t, idx) {
+      var active = t.id === activeId;
+      var num = (idx < 9 ? "0" : "") + (idx + 1);
+      return [
+        '<button type="button" class="atelier-music-track' + (active ? " is-active" : "") + '" data-track-id="' + escapeHtml(t.id) + '" role="option" aria-selected="' + (active ? "true" : "false") + '">',
+        '  <span class="atelier-music-track-num">' + num + '</span>',
+        '  <span class="atelier-music-track-info">',
+        '    <span class="atelier-music-track-title">' + escapeHtml(t.title) + '</span>',
+        '    <span class="atelier-music-track-artist">' + escapeHtml(t.artist + " • " + t.mood) + '</span>',
+        '  </span>',
+        '  <span class="atelier-music-track-state">' + (active ? (runtime.isPlayingNow ? "♫ Lặp" : "Đang chọn") : "▶") + '</span>',
+        '</button>'
+      ].join("");
+    }).join("");
+  }
+
   function renderDock() {
     if (document.getElementById("atelier-music-dock")) {
       runtime.dockEl = document.getElementById("atelier-music-dock");
@@ -708,49 +748,48 @@
     var dock = document.createElement("aside");
     dock.id = "atelier-music-dock";
     dock.className = "atelier-music-dock";
-    dock.setAttribute("aria-label", "Trình phát nhạc nền phòng tranh");
+    dock.setAttribute("aria-label", "Playlist nhạc nền phòng tranh");
 
     dock.innerHTML = [
-      '<div class="atelier-music-panel is-collapsed" id="atelier-music-panel" role="region" aria-label="Bảng điều khiển nhạc nền">',
+      '<div class="atelier-music-panel is-collapsed" id="atelier-music-panel" role="region" aria-label="Bảng chọn nhạc nền 5 bài">',
       '  <div class="atelier-music-panel-head">',
       '    <div>',
-      '      <p class="atelier-music-kicker">KHÔNG GIAN ÂM NHẠC PHÒNG TRANH</p>',
+      '      <p class="atelier-music-kicker">PLAYLIST PHÒNG TRANH · 5 BẢN NHẠC</p>',
       '      <h4 class="atelier-music-title" id="atelier-music-title"></h4>',
       '      <p class="atelier-music-artist" id="atelier-music-artist"></p>',
+      '      <span class="atelier-music-loop-badge">🔁 Lặp lại 1 bài · Không tự chuyển</span>',
       '    </div>',
       '    <button type="button" class="atelier-music-close" id="atelier-music-close" title="Thu gọn trình phát" aria-label="Thu gọn trình phát">▾</button>',
       '  </div>',
       '  <div class="atelier-music-modes" role="tablist" aria-label="Nguồn phát nhạc">',
-      '    <button type="button" class="atelier-music-mode-btn" data-music-mode="youtube" id="atelier-mode-youtube">YouTube Cổ Tranh</button>',
-      '    <button type="button" class="atelier-music-mode-btn" data-music-mode="synth" id="atelier-mode-synth">Ngũ Cung (Offline)</button>',
+      '    <button type="button" class="atelier-music-mode-btn" data-music-mode="youtube" id="atelier-mode-youtube">Playlist YouTube</button>',
+      '    <button type="button" class="atelier-music-mode-btn" data-music-mode="synth" id="atelier-mode-synth">Piano Offline</button>',
       '  </div>',
       '  <div class="atelier-music-stage-wrap" id="atelier-music-stage-wrap">',
       '    <div class="atelier-music-stage" id="atelier-yt-host"></div>',
-      '    <p class="atelier-music-stage-hint" id="atelier-music-stage-hint">Nhấn ▶ để phát hòa tấu Cổ Tranh từ YouTube.</p>',
+      '    <p class="atelier-music-stage-hint" id="atelier-music-stage-hint">Chọn một bản nhạc bên dưới — bài đã chọn sẽ phát lặp liên tục khi bạn chuyển trang.</p>',
       '  </div>',
       '  <div class="atelier-music-synth-card" id="atelier-music-synth-card" hidden>',
       '    <div class="atelier-music-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>',
       '    <div>',
-      '      <strong>Đàn Tranh & Sáo Trúc Ngũ Cung</strong>',
-      '      <p>Âm thanh tổng hợp nhẹ bằng Web Audio API — phát mượt ngay cả khi mất mạng.</p>',
+      '      <strong>Piano Ngũ Cung Tổng Hợp</strong>',
+      '      <p>Âm thanh nhẹ bằng Web Audio API — phát liên tục ngay cả khi mất mạng.</p>',
       '    </div>',
       '  </div>',
       '  <div class="atelier-music-controls-row">',
-      '    <button type="button" class="atelier-music-icon-btn" id="atelier-music-panel-play" aria-label="Phát hoặc tạm dừng">▶</button>',
+      '    <button type="button" class="atelier-music-icon-btn" id="atelier-music-prev" title="Chủ động chuyển bài trước" aria-label="Bài trước">⏮</button>',
+      '    <button type="button" class="atelier-music-icon-btn is-primary" id="atelier-music-panel-play" title="Phát hoặc tạm dừng" aria-label="Phát hoặc tạm dừng">▶</button>',
+      '    <button type="button" class="atelier-music-icon-btn" id="atelier-music-next" title="Chủ động chuyển bài kế tiếp" aria-label="Bài kế tiếp">⏭</button>',
       '    <button type="button" class="atelier-music-icon-btn" id="atelier-music-mute" aria-label="Bật hoặc tắt tiếng">🔊</button>',
       '    <input type="range" class="atelier-music-slider" id="atelier-music-volume" min="0" max="100" step="1" aria-label="Âm lượng nhạc nền">',
       '    <span class="atelier-music-vol-label" id="atelier-music-vol-label">55%</span>',
       '  </div>',
-      '  <form class="atelier-music-url-form" id="atelier-music-url-form">',
-      '    <input type="text" class="atelier-music-url-input" id="atelier-music-url-input" placeholder="Dán link YouTube mới..." aria-label="Liên kết nhạc YouTube">',
-      '    <button type="submit" class="atelier-music-url-btn">Đổi bài</button>',
-      '  </form>',
+      '  <div class="atelier-music-playlist" id="atelier-music-list" role="listbox" aria-label="Danh sách 5 bản nhạc nền">',
+      renderPlaylistRows(),
+      '  </div>',
       '  <div class="atelier-music-foot">',
       '    <span class="atelier-music-status" id="atelier-music-status">Sẵn sàng</span>',
-      '    <div class="atelier-music-foot-links">',
-      '      <button type="button" class="atelier-music-reset-btn" id="atelier-music-reset">Mặc định</button>',
-      '      <a class="atelier-music-ext-link" id="atelier-music-ext-link" target="_blank" rel="noopener noreferrer">Mở YouTube ↗</a>',
-      '    </div>',
+      '    <a class="atelier-music-ext-link" id="atelier-music-ext-link" target="_blank" rel="noopener noreferrer">Mở YouTube ↗</a>',
       '  </div>',
       '</div>',
       '<div class="atelier-music-pill" id="atelier-music-pill">',
@@ -759,8 +798,8 @@
       '    <span class="atelier-music-play-badge" id="atelier-music-play-badge" aria-hidden="true">▶</span>',
       '  </button>',
       '  <button type="button" class="atelier-music-pill-meta" id="atelier-music-expand" aria-expanded="false" aria-controls="atelier-music-panel">',
-      '    <span class="atelier-music-pill-name" id="atelier-music-pill-name">Nhạc Cổ Tranh Thư Giãn</span>',
-      '    <span class="atelier-music-pill-sub" id="atelier-music-pill-sub">Nhấn ▶ để nghe nhạc phòng tranh</span>',
+      '    <span class="atelier-music-pill-name" id="atelier-music-pill-name"></span>',
+      '    <span class="atelier-music-pill-sub" id="atelier-music-pill-sub"></span>',
       '  </button>',
       '</div>'
     ].join("\n");
@@ -768,6 +807,7 @@
     document.body.appendChild(dock);
     runtime.dockEl = dock;
     bindDockEvents(dock);
+    setContextRole(runtime.currentRole);
     updateUI();
   }
 
@@ -777,6 +817,12 @@
     });
     dock.querySelector("#atelier-music-panel-play").addEventListener("click", function () {
       togglePlay();
+    });
+    dock.querySelector("#atelier-music-prev").addEventListener("click", function () {
+      prevTrack();
+    });
+    dock.querySelector("#atelier-music-next").addEventListener("click", function () {
+      nextTrack();
     });
     dock.querySelector("#atelier-music-expand").addEventListener("click", function () {
       toggleExpand();
@@ -795,18 +841,12 @@
         setMode(btn.getAttribute("data-music-mode"));
       });
     });
-    dock.querySelector("#atelier-music-url-form").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var input = dock.querySelector("#atelier-music-url-input");
-      if (setVideoUrl(input.value)) {
-        input.value = "";
-      }
-    });
-    dock.querySelector("#atelier-music-reset").addEventListener("click", function () {
-      setVideoUrl("https://youtu.be/" + DEFAULT_TRACK.videoId);
+    dock.querySelector("#atelier-music-list").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-track-id]");
+      if (!btn) return;
+      selectTrack(btn.getAttribute("data-track-id"), true);
     });
 
-    // Resume interrupted WebAudio / YouTube playback seamlessly on first user interaction
     var handleFirstGesture = function () {
       if (!prefs.playing || !runtime.needsGestureResume) return;
       runtime.needsGestureResume = false;
@@ -840,7 +880,9 @@
     var stageHint = dock.querySelector("#atelier-music-stage-hint");
     var synthCard = dock.querySelector("#atelier-music-synth-card");
     var extLink = dock.querySelector("#atelier-music-ext-link");
+    var listEl = dock.querySelector("#atelier-music-list");
 
+    var track = getCurrentTrack();
     var active = runtime.isPlayingNow;
     dock.classList.toggle("is-playing", active);
     dock.classList.toggle("is-expanded", prefs.expanded);
@@ -856,31 +898,34 @@
     var effectiveMode = prefs.mode === "synth" || (runtime.isPlayingNow && runtime.activeEngine === "synth")
       ? "synth"
       : "youtube";
-    var shortTitle = effectiveMode === "synth"
-      ? "Cổ Tranh Ngũ Cung (Ngoại tuyến)"
-      : prefs.title.split("—")[0].trim();
 
-    pillName.textContent = shortTitle;
-    titleEl.textContent = effectiveMode === "synth" ? "Hòa tấu Đàn Tranh & Sáo Trúc" : prefs.title;
-    artistEl.textContent = effectiveMode === "synth" ? "ArtCanvas Web Audio Studio" : prefs.artist;
+    pillName.textContent = effectiveMode === "synth" ? "Piano Ngũ Cung (Offline)" : track.title;
+    titleEl.textContent = effectiveMode === "synth" ? "Hòa tấu Piano Ngũ Cung" : track.title;
+    artistEl.textContent = effectiveMode === "synth" ? "ArtCanvas Web Audio Studio" : track.artist;
 
     if (runtime.needsGestureResume) {
-      pillSub.textContent = "Nhấn ▶ để phát tiếp nhạc nền";
+      pillSub.textContent = "Nhấn ▶ để phát nhạc nền";
     } else if (active) {
-      pillSub.textContent = effectiveMode === "synth" ? "Đang hòa tấu ngũ cung..." : "Đang phát • Cổ Tranh YouTube";
+      pillSub.textContent = effectiveMode === "synth"
+        ? "Đang hòa tấu lặp lại..."
+        : "🔁 Đang lặp · Chọn để đổi bài";
     } else if (runtime.ytLoading) {
       pillSub.textContent = "Đang kết nối YouTube...";
     } else {
-      pillSub.textContent = "Nhạc nền nhẹ • Nhấn ▶ để phát";
+      pillSub.textContent = "Playlist 5 bài • Nhấn chọn để nghe";
     }
 
-    statusEl.textContent = runtime.statusNote || (active ? "Đang phát" : "Sẵn sàng");
+    statusEl.textContent = runtime.statusNote || (active ? ("Đang lặp: " + track.title) : "Sẵn sàng • Không tự chuyển bài");
 
     dock.querySelectorAll("[data-music-mode]").forEach(function (btn) {
       var m = btn.getAttribute("data-music-mode");
       btn.classList.toggle("is-active", m === effectiveMode);
       btn.setAttribute("aria-selected", m === effectiveMode ? "true" : "false");
     });
+
+    if (listEl) {
+      listEl.innerHTML = renderPlaylistRows();
+    }
 
     var isSynth = effectiveMode === "synth";
     stageWrap.hidden = isSynth;
@@ -889,12 +934,12 @@
       stageHint.hidden = Boolean(runtime.ytReady);
     }
 
-    extLink.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(prefs.videoId);
+    extLink.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(track.id);
   }
 
   function init() {
     renderDock();
-    if (prefs.playing) {
+    if (prefs.playing && ALLOWED_ROLES[runtime.currentRole]) {
       if (prefs.mode === "synth") {
         startSynth();
       } else {
@@ -911,23 +956,28 @@
   }
 
   window.ArtMusic = {
-    DEFAULT_VIDEO_ID: DEFAULT_TRACK.videoId,
+    PLAYLIST: PLAYLIST.slice(),
+    DEFAULT_VIDEO_ID: PLAYLIST[0].id,
     getState: function () {
       return Object.assign({}, prefs, {
+        track: getCurrentTrack(),
+        currentRole: runtime.currentRole,
         activeEngine: runtime.activeEngine,
         isPlayingNow: runtime.isPlayingNow,
         needsGestureResume: runtime.needsGestureResume,
         ytReady: runtime.ytReady
       });
     },
-    parseYouTubeId: parseYouTubeId,
     play: startPlayback,
     pause: pausePlayback,
     togglePlay: togglePlay,
+    selectTrack: selectTrack,
+    prevTrack: prevTrack,
+    nextTrack: nextTrack,
     setMode: setMode,
     setVolume: setVolume,
     toggleMute: toggleMute,
     toggleExpand: toggleExpand,
-    setVideoUrl: setVideoUrl
+    setContextRole: setContextRole
   };
 })();
