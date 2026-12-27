@@ -171,7 +171,10 @@
         return invalid("Mật khẩu mới cần tối thiểu 4 ký tự.", fields.password);
       }
       const payload = { hoTen, email, role, [roles[role].field]: fields.meta.value.trim() };
-      if (password.length >= 4) payload.password = password;
+      if (password.length >= 4) {
+        payload.password = password;
+        payload.passwordHash = null;
+      }
       const submit = form.querySelector('[type="submit"]');
       const current = editing;
       saving = true;
