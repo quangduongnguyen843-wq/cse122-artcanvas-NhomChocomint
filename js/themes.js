@@ -585,7 +585,7 @@
     if (window.ArtMusic) return;
     if (document.querySelector('script[src$="js/music.js"], script[src*="js/music.js?"]')) return;
     var s = document.createElement("script");
-    s.src = "js/music.js";
+    s.src = "js/music.js?v=2";
     s.defer = true;
     document.head.appendChild(s);
   }
