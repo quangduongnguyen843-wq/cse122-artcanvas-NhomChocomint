@@ -229,20 +229,23 @@
   async function galleryData() {
     const items = await getFeatured();
     if (!items.length) return [];
-    const authors = new Map();
+    const [genres, assignments, palettes, users] = await Promise.all([
+      apiGet("genres"),
+      apiGet("assignments"),
+      apiGet("colorPalettes"),
+      apiGet("users").catch(() => [])
+    ]);
     const readAuthor = (id) => {
-      if (id == null) return Promise.resolve(null);
-      if (!authors.has(id)) {
-        authors.set(id, apiGet(`users/${encodeURIComponent(id)}`).then((user) => user.hoTen).catch(() => null));
-      }
-      return authors.get(id);
+      if (id == null) return null;
+      const found = (users || []).find((user) => sameId(user.id, id));
+      return found ? found.hoTen : null;
     };
-    const [genres, assignments, palettes] = await Promise.all([apiGet("genres"), apiGet("assignments"), apiGet("colorPalettes")]);
     return Promise.all(items.map(async (item) => {
       const assignment = assignments.find((entry) => sameId(entry.id, item.assignmentId));
-      const [student, reviews] = await Promise.all([readAuthor(item.studentId), apiGet("reviews", { artworkId: item.id })]);
+      const reviews = await apiGet("reviews", { artworkId: item.id });
       const review = reviews.filter((entry) => entry.status !== "archived" && entry.status !== "disabled").sort(newest)[0];
-      const teacher = review ? await readAuthor(review.teacherId) : null;
+      const student = readAuthor(item.studentId);
+      const teacher = review ? readAuthor(review.teacherId) : null;
       return { item, assignment, student, review, teacher,
         genre: genres.find((entry) => sameId(entry.id, assignment?.genreId)),
         palette: palettes.find((entry) => sameId(entry.id, item.paletteId)) };
