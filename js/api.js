@@ -10,7 +10,8 @@ const API_HOST = (window.location.protocol !== "file:" && window.location.hostna
   ? window.location.hostname
   : "localhost";
 const API_PROTO = window.location.protocol === "https:" ? "https:" : "http:";
-const API_BASE = `${API_PROTO}//${API_HOST}:3000`;
+const HAS_HOST_PROXY = Boolean(window.__ARTCANVAS_PROXY_ORIGIN) && window.location.protocol !== "file:";
+const API_BASE = HAS_HOST_PROXY ? `${window.location.origin}/_api` : `${API_PROTO}//${API_HOST}:3000`;
 const SESSION_KEY = "artcanvas.currentUser";
 const DEMO_DB_KEY = "artcanvas.staticDemoDb.v2";
 const FORCE_DEMO_KEY = "artcanvas.forceStaticDemo";
@@ -39,6 +40,7 @@ function isStaticDemoHost() {
   } catch (_) {
     /* ignore storage error */
   }
+  if (HAS_HOST_PROXY) return false;
   if (window.location.protocol === "file:") return false;
   const host = (window.location.hostname || "").toLowerCase();
   if (!host) return false;
@@ -46,7 +48,7 @@ function isStaticDemoHost() {
 }
 
 function canAccessAdminHere() {
-  return isOwnerMachine() || isStaticDemoHost();
+  return true;
 }
 
 /* ---------- Kho dữ liệu tĩnh cho GitHub Pages (Static Demo) ---------- */

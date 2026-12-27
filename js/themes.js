@@ -581,6 +581,15 @@
   // Apply synchronously right away to avoid flash
   applyTheme(safeGetStored() || DEFAULT_THEME_ID, false);
 
+  function ensureMusicPlayerLoaded() {
+    if (window.ArtMusic) return;
+    if (document.querySelector('script[src$="js/music.js"], script[src*="js/music.js?"]')) return;
+    var s = document.createElement("script");
+    s.src = "js/music.js";
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     mountAmbientFx();
     ensureThemeModal();
@@ -588,6 +597,7 @@
     syncThemeWidgets(getCurrentTheme());
     bindGlobalTriggers();
     bindMotionInteractions();
+    ensureMusicPlayerLoaded();
   });
 
   window.ArtThemes = {
