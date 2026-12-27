@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<rect width="800" height="600" fill="#FFFFFF"/>
+
+<rect x="170" y="130" width="460" height="410" rx="230" fill="#FFF" stroke="#111" stroke-width="6"/>
+<rect x="210" y="170" width="380" height="370" rx="190" fill="#FFF" stroke="#111" stroke-width="5"/>
+<path d="M210 470 Q400 365 590 470" fill="none" stroke="#111" stroke-width="5"/>
+<circle cx="400" cy="250" r="52" fill="#FFF" stroke="#111" stroke-width="5"/>
+<path d="M423.2,243.9 Q453.1,240.7 474.0,250.0 Q453.1,259.3 423.2,256.1 Z" fill="#FFF" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<path d="M422.4,258.7 Q448.4,273.7 459.9,293.5 Q437.5,288.7 415.2,268.6 Z" fill="#FFF" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<path d="M413.0,270.2 Q425.2,297.6 422.9,320.4 Q407.6,303.4 401.4,274.0 Z" fill="#FFF" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<path d="M398.6,274.0 Q392.4,303.4 377.1,320.4 Q374.8,297.6 387.0,270.2 Z" fill="#FFF" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<path d="M384.8,268.6 Q362.5,288.7 340.1,293.5 Q351.6,273.7 377.6,258.7 Z" fill="#FFF" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<path d="M376.8,256.1 Q346.9,259.3 326.0,250.0 Q346.9,240.7 376.8,243.9 Z" fill="#FFF" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<path d="M377.6,241.3 Q351.6,226.3 340.1,206.5 Q362.5,211.3 384.8,231.4 Z" fill="#FFF" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<path d="M387.0,229.8 Q374.8,202.4 377.1,179.6 Q392.4,196.6 398.6,226.0 Z" fill="#FFF" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<path d="M401.4,226.0 Q407.6,196.6 422.9,179.6 Q425.2,202.4 413.0,229.8 Z" fill="#FFF" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<path d="M415.2,231.4 Q437.5,211.3 459.9,206.5 Q448.4,226.3 422.4,241.3 Z" fill="#FFF" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="416.0" cy="250.0" r="5" fill="#FFF" stroke="#111" stroke-width="3"/>
+<circle cx="412.9" cy="259.4" r="5" fill="#FFF" stroke="#111" stroke-width="3"/>
+<circle cx="404.9" cy="265.2" r="5" fill="#FFF" stroke="#111" stroke-width="3"/>
+<circle cx="395.1" cy="265.2" r="5" fill="#FFF" stroke="#111" stroke-width="3"/>
+<circle cx="387.1" cy="259.4" r="5" fill="#FFF" stroke="#111" stroke-width="3"/>
+<circle cx="384.0" cy="250.0" r="5" fill="#FFF" stroke="#111" stroke-width="3"/>
+<circle cx="387.1" cy="240.6" r="5" fill="#FFF" stroke="#111" stroke-width="3"/>
+<circle cx="395.1" cy="234.8" r="5" fill="#FFF" stroke="#111" stroke-width="3"/>
+<circle cx="404.9" cy="234.8" r="5" fill="#FFF" stroke="#111" stroke-width="3"/>
+<circle cx="412.9" cy="240.6" r="5" fill="#FFF" stroke="#111" stroke-width="3"/>
+</svg>

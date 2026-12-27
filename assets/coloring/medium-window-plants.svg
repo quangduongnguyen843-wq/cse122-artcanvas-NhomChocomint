@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<rect width="800" height="600" fill="#FFFFFF"/>
+
+<rect x="140" y="75" width="520" height="420" rx="14" fill="#FFF" stroke="#111" stroke-width="6"/>
+<line x1="400" y1="75" x2="400" y2="495" stroke="#111" stroke-width="6"/>
+<line x1="140" y1="285" x2="660" y2="285" stroke="#111" stroke-width="6"/>
+<rect x="105" y="485" width="590" height="36" rx="8" fill="#FFF" stroke="#111" stroke-width="6"/>
+<path d="M225 405 L315 405 L302 485 L238 485 Z" fill="#FFF" stroke="#111" stroke-width="5"/>
+<path d="M270 405 C235 345 210 295 225 255 C255 275 270 335 270 405 Z" fill="#FFF" stroke="#111" stroke-width="4"/>
+<path d="M270 405 C305 345 330 295 315 255 C285 275 270 335 270 405 Z" fill="#FFF" stroke="#111" stroke-width="4"/>
+<path d="M475 390 L575 390 L558 485 L492 485 Z" fill="#FFF" stroke="#111" stroke-width="5"/>
+<circle cx="525" cy="315" r="46" fill="#FFF" stroke="#111" stroke-width="5"/>
+<circle cx="525" cy="315" r="24" fill="#FFF" stroke="#111" stroke-width="4"/>
+<circle cx="265" cy="170" r="34" fill="#FFF" stroke="#111" stroke-width="5"/>
+
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<rect width="800" height="600" fill="#FFFFFF"/>
+<path d="M0 420 Q100 402 200 420 T400 420 T600 420 T800 420" fill="none" stroke="#111" stroke-width="4"/><path d="M0 465 Q100 443 200 465 T400 465 T600 465 T800 465" fill="none" stroke="#111" stroke-width="4"/><path d="M0 515 Q100 491 200 515 T400 515 T600 515 T800 515" fill="none" stroke="#111" stroke-width="4"/><path d="M0 565 Q100 545 200 565 T400 565 T600 565 T800 565" fill="none" stroke="#111" stroke-width="4"/>
+<circle cx="645" cy="125" r="52" fill="#FFF" stroke="#111" stroke-width="5"/>
+<path d="M90 155 C90 128 118 112 146 116 C162 92 208 94 222 120 C248 122 264 140 258 162 L110 162 Z" fill="#FFF" stroke="#111" stroke-width="5"/>
+<path d="M190 385 L540 385 L495 452 L235 452 Z" fill="#FFF" stroke="#111" stroke-width="6"/>
+<line x1="365" y1="115" x2="365" y2="385" stroke="#111" stroke-width="7"/>
+<polygon points="365,125 195,355 365,355" fill="#FFF" stroke="#111" stroke-width="5"/>
+<polygon points="374,155 520,355 374,355" fill="#FFF" stroke="#111" stroke-width="5"/>
+<circle cx="295" cy="418" r="12" fill="#FFF" stroke="#111" stroke-width="4"/>
+<circle cx="365" cy="418" r="12" fill="#FFF" stroke="#111" stroke-width="4"/>
+<circle cx="435" cy="418" r="12" fill="#FFF" stroke="#111" stroke-width="4"/>
+<ellipse cx="125" cy="510" rx="26" ry="14" fill="#FFF" stroke="#111" stroke-width="3.2"/><polygon points="151,510 164.3,499.5 164.3,520.5" fill="#FFF" stroke="#111" stroke-width="3"/><line x1="119.8" y1="499.1" x2="119.8" y2="520.9" stroke="#111" stroke-width="2.2"/><line x1="128.9" y1="499.1" x2="128.9" y2="520.9" stroke="#111" stroke-width="2.2"/><line x1="138.0" y1="499.1" x2="138.0" y2="520.9" stroke="#111" stroke-width="2.2"/><circle cx="111.5" cy="507.2" r="2.5" fill="#111"/><ellipse cx="665" cy="495" rx="28" ry="15" fill="#FFF" stroke="#111" stroke-width="3.2"/><polygon points="637,495 622.75,483.75 622.75,506.25" fill="#FFF" stroke="#111" stroke-width="3"/><line x1="659.4" y1="483.3" x2="659.4" y2="506.7" stroke="#111" stroke-width="2.2"/><line x1="669.2" y1="483.3" x2="669.2" y2="506.7" stroke="#111" stroke-width="2.2"/><line x1="679.0" y1="483.3" x2="679.0" y2="506.7" stroke="#111" stroke-width="2.2"/><circle cx="679.6" cy="492.0" r="2.5" fill="#111"/>
+</svg>

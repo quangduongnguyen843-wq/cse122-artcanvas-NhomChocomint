@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<rect width="800" height="600" fill="#FFFFFF"/>
+
+<path d="M120 465 L680 465 L680 495 L120 495 Z" fill="#FFF" stroke="#111" stroke-width="7"/>
+<ellipse cx="400" cy="315" rx="145" ry="165" fill="#FFF" stroke="#111" stroke-width="7"/>
+<path d="M290 190 L265 110 L345 162 Z" fill="#FFF" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
+<path d="M510 190 L535 110 L455 162 Z" fill="#FFF" stroke="#111" stroke-width="7" stroke-linejoin="round"/>
+<ellipse cx="400" cy="378" rx="90" ry="82" fill="#FFF" stroke="#111" stroke-width="6"/>
+<circle cx="345" cy="242" r="46" fill="#FFF" stroke="#111" stroke-width="7"/>
+<circle cx="455" cy="242" r="46" fill="#FFF" stroke="#111" stroke-width="7"/>
+<circle cx="345" cy="242" r="18" fill="#111"/><circle cx="455" cy="242" r="18" fill="#111"/>
+<polygon points="400,262 378,298 422,298" fill="#FFF" stroke="#111" stroke-width="6" stroke-linejoin="round"/>
+<path d="M256 300 C210 340 218 415 278 418" fill="#FFF" stroke="#111" stroke-width="7"/>
+<path d="M544 300 C590 340 582 415 522 418" fill="#FFF" stroke="#111" stroke-width="7"/>
+<ellipse cx="362" cy="466" rx="22" ry="12" fill="#FFF" stroke="#111" stroke-width="6"/>
+<ellipse cx="438" cy="466" rx="22" ry="12" fill="#FFF" stroke="#111" stroke-width="6"/>
+
+</svg>

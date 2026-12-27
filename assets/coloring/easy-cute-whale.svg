@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#FFFFFF"/>
+  <!-- Water line -->
+  <path d="M0 445 Q100 415 200 445 T400 445 T600 445 T800 445 L800 600 L0 600 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <!-- Clouds -->
+  <path d="M85 135 C85 110 108 94 132 98 C146 76 184 78 198 102 C222 104 238 122 232 142 C226 156 212 162 196 162 L106 162 C92 162 85 150 85 135 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M565 125 C565 102 586 88 608 92 C620 72 654 74 666 96 C688 98 702 114 696 132 C692 146 678 150 664 150 L584 150 C572 150 565 140 565 125 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Whale water spout -->
+  <path d="M350 232 C345 180 315 150 282 145 C298 128 326 136 346 164 C354 138 380 120 402 132 C382 146 370 180 368 232 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Whale body -->
+  <path d="M180 365 C180 265 280 225 385 228 C475 230 538 282 558 352 C595 340 622 308 632 272 C652 278 656 322 630 356 C658 370 670 398 656 420 C628 408 598 394 568 384 C540 448 452 478 350 478 C245 478 180 432 180 365 Z" fill="#FFFFFF" stroke="#111111" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Whale belly stripes -->
+  <path d="M188 388 C255 415 390 422 490 385 C460 442 385 472 308 468 C238 462 195 432 188 388 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <path d="M242 406 L252 456 M298 412 L308 466 M358 412 L364 464 M416 406 L418 452" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+  <!-- Flipper -->
+  <path d="M368 370 C390 412 435 440 462 430 C448 400 425 372 396 356 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Eye & smile -->
+  <circle cx="288" cy="340" r="14" fill="#111111"/>
+  <circle cx="283" cy="335" r="4" fill="#FFFFFF"/>
+  <path d="M206 382 Q245 404 282 378" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round"/>
+  <!-- Bubbles -->
+  <circle cx="140" cy="310" r="22" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+  <circle cx="108" cy="260" r="14" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+  <circle cx="490" cy="182" r="18" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+  <circle cx="528" cy="212" r="12" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+</svg>

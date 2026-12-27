@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/common.css?v=5">
+  <link rel="stylesheet" href="css/common.css?v=16">
   <link rel="stylesheet" href="css/student.css">
 </head>
 <body data-role="student" data-page="student-submission" data-resource="assignments" data-query="status=active">
@@ -111,7 +111,7 @@
         </div>
         <button class="btn btn-primary" type="button" id="btn-ai-grade">Chấm điểm cùng Cô Lucy</button>
         <button class="btn btn-outline" type="button" id="btn-ai-save" hidden>Lưu điểm vào bảng</button>
-        <a class="btn btn-ghost" href="student-ai-chat.html">Hỏi bài Cô Lucy →</a>
+        <button class="btn btn-ghost" type="button" onclick="window.openArtCanvasAI && window.openArtCanvasAI()">Mở AI Art →</button>
         <a class="btn btn-outline btn-sm" href="student-dashboard.html#student-ai-advisor">AI-3 Gợi ý đề tài →</a>
       </div>
 
@@ -176,7 +176,7 @@
 
   <script src="js/api.js"></script>
   <script src="js/themes.js?v=3"></script>
-  <script src="js/layout.js?v=4"></script>
+  <script src="js/layout.js?v=13"></script>
   <script src="js/student-submission.js"></script>
 </body>
 </html>

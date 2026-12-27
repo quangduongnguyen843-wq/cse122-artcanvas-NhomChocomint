@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#FFFFFF"/>
+  <!-- Soft waves -->
+  <path d="M0 470 Q100 440 200 470 T400 470 T600 470 T800 470 L800 600 L0 600 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <!-- Seaweed left -->
+  <path d="M110 500 C85 430 135 370 100 290 C80 240 120 200 135 245 C155 310 125 360 145 430 C155 460 145 490 135 505 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M68 510 C40 460 80 410 58 355 C45 320 75 295 88 330 C100 370 78 415 95 465 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Seaweed right -->
+  <path d="M690 505 C715 435 665 375 700 295 C720 245 680 205 665 250 C645 315 675 365 655 435 C645 465 655 495 665 510 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Big friendly starfish -->
+  <path d="M400 120 C425 120 440 205 458 222 C475 238 565 225 572 252 C578 278 505 315 498 340 C490 365 530 445 506 462 C482 478 422 422 400 422 C378 422 318 478 294 462 C270 445 310 365 302 340 C295 315 222 278 228 252 C235 225 325 238 342 222 C360 205 375 120 400 120 Z" fill="#FFFFFF" stroke="#111111" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Starfish face -->
+  <circle cx="366" cy="295" r="14" fill="#111111"/>
+  <circle cx="362" cy="290" r="4" fill="#FFFFFF"/>
+  <circle cx="434" cy="295" r="14" fill="#111111"/>
+  <circle cx="430" cy="290" r="4" fill="#FFFFFF"/>
+  <path d="M378 332 Q400 356 422 332" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round"/>
+  <!-- Starfish dots -->
+  <circle cx="400" cy="175" r="10" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+  <circle cx="400" cy="212" r="7" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+  <circle cx="290" cy="268" r="9" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+  <circle cx="510" cy="268" r="9" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+  <circle cx="330" cy="408" r="9" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+  <circle cx="470" cy="408" r="9" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+  <!-- Bubbles -->
+  <circle cx="195" cy="145" r="32" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+  <circle cx="245" cy="95" r="18" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+  <circle cx="165" cy="215" r="15" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+  <circle cx="605" cy="140" r="30" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+  <circle cx="645" cy="92" r="16" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+  <circle cx="628" cy="208" r="14" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+  <!-- Shells on sand -->
+  <path d="M200 545 C200 495 290 495 290 545 Z" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+  <line x1="245" y1="505" x2="245" y2="545" stroke="#111111" stroke-width="4"/>
+  <line x1="222" y1="513" x2="233" y2="545" stroke="#111111" stroke-width="4"/>
+  <line x1="268" y1="513" x2="257" y2="545" stroke="#111111" stroke-width="4"/>
+  <circle cx="575" cy="542" r="22" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+</svg>
