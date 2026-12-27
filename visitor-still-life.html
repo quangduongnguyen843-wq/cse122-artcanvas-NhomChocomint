@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dạy vẽ tĩnh vật — ArtCanvas</title>
+  <meta name="description" content="Hướng dẫn vẽ tĩnh vật cho người mới: dựng khối cơ bản, xoay vật thể, phóng to, chọn góc nhìn và đọc ánh sáng — bóng đổ ngay trên trình duyệt.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/visitor.css">
+</head>
+<body data-role="visitor" data-page="visitor-still-life">
+  <main id="app-main" class="visitor-editorial">
+    <nav class="editorial-crumb" aria-label="Vị trí trang">
+      <a href="visitor-art-overview.html">Tổng quan</a>
+      <span aria-current="page">Dạy vẽ tĩnh vật</span>
+    </nav>
+
+    <header class="editorial-masthead gallery-masthead">
+      <div>
+        <p class="folio"><span>02c</span> Dạy vẽ tĩnh vật</p>
+        <h1>Một cái bình, <em>ba khối hình.</em></h1>
+        <p>Tĩnh vật không bắt đầu từ chi tiết. Nó bắt đầu từ chỗ bạn chọn nhìn vật thể ở góc nào, lại gần
+          đến đâu và ánh sáng tới từ hướng nào. Ba câu hỏi ấy đều có thể thử ngay dưới đây — không cần phần mềm.</p>
+        <div class="editorial-actions">
+          <a class="btn btn-primary" href="#sl-lab">Vào bàn xoay khối <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="visitor-gallery-3d.html">Xem phòng tranh 3D <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="gallery-masthead-art">
+        <img src="assets/visitor/ceramic.png" width="900" height="600" alt="Tĩnh vật bình gốm bên cửa sổ">
+        <figcaption>Bình gốm bên cửa sổ · dụ họa tĩnh vật của ArtCanvas</figcaption>
+      </figure>
+    </header>
+
+    <section class="editorial-section" aria-labelledby="sl-steps-title">
+      <div class="editorial-heading">
+        <div>
+          <p class="kicker">Quy trình</p>
+          <h2 id="sl-steps-title">Bốn bước dựng một tĩnh vật</h2>
+        </div>
+        <p>Làm theo thứ tự. Sau mỗi bước, xoay vật thể một góc nhỏ để kiểm tra hình còn đúng khi nhìn từ bên cạnh không.</p>
+      </div>
+      <div class="editorial-grid study-grid sl-steps">
+        <article class="study-card">
+          <p class="study-index">01</p>
+          <h3>Khung bao &amp; tỉ lệ</h3>
+          <p>Phác khối chữ nhật bao toàn bộ nhóm vật, đánh dấu chiều cao từng vật trước khi vẽ chi tiết. Sai tỉ lệ ở bước này
+            thì mọi nét sau đều phải tẩy.</p>
+        </article>
+        <article class="study-card">
+          <p class="study-index">02</p>
+          <h3>Trục &amp; đáy</h3>
+          <p>Kẻ trục đứng cho từng khối và elip đáy. Trục nghiêng là lỗi phổ biến nhất của bài dựng hình — nhìn ở góc
+            <em>Chính diện</em> sẽ thấy ngay.</p>
+        </article>
+        <article class="study-card">
+          <p class="study-index">03</p>
+          <h3>Ba bậc sáng tối</h3>
+          <p>Tách mặt sáng, nửa tối và tối, sau đó mới thêm sáng phản. Bật <em>Thang xám</em> bên dưới để chỉ đọc độ đậm nhạt,
+            bỏ qua màu.</p>
+        </article>
+        <article class="study-card">
+          <p class="study-index">04</p>
+          <h3>Bóng đổ</h3>
+          <p>Hạ đèn thấp xuống: bóng dài ra và rõ hướng hơn. Bóng luôn chạy ngược hướng sáng và bám theo mặt bàn.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="editorial-section" id="sl-lab" aria-labelledby="sl-lab-title">
+      <div class="editorial-heading">
+        <div>
+          <p class="kicker">Bàn xoay khối</p>
+          <h2 id="sl-lab-title">Xoay · phóng to · dời đèn</h2>
+        </div>
+        <p class="sl-readout" id="sl-readout" aria-live="polite">Đang dựng khối…</p>
+      </div>
+
+      <div class="sl-grid">
+        <div class="sl-stage-wrap">
+          <div class="sl-stage" id="sl-stage">
+            <div class="sl-floor" aria-hidden="true"></div>
+            <div class="sl-scene" id="sl-scene">
+              <div class="sl-shadow" id="sl-shadow" aria-hidden="true"></div>
+              <div class="sl-object" id="sl-object"></div>
+            </div>
+          </div>
+          <p class="rg-hint">Kéo chuột trên khối để xoay · lăn chuột để tới gần · bấm một góc nhìn để về đúng thế vẽ</p>
+        </div>
+
+        <div class="sl-panel">
+          <div class="sl-group">
+            <p class="sl-label">Vật thể</p>
+            <div class="sl-pills" id="sl-shapes" role="group" aria-label="Chọn khối tập vẽ"></div>
+          </div>
+
+          <div class="sl-group">
+            <p class="sl-label">Góc nhìn dựng sẵn</p>
+            <div class="sl-pills" id="sl-views" role="group" aria-label="Chọn góc nhìn tĩnh vật"></div>
+          </div>
+
+          <div class="sl-group">
+            <p class="sl-label">Đặt máy vẽ</p>
+            <label class="sl-range"><span>Ngang</span>
+              <input type="range" id="sl-yaw" min="-180" max="180" value="34" aria-label="Góc xoay ngang của vật thể">
+              <b class="sl-range-val" id="sl-yaw-val">34°</b>
+            </label>
+            <label class="sl-range"><span>Dọc</span>
+              <input type="range" id="sl-pitch" min="2" max="80" value="18" aria-label="Độ cao mắt nhìn">
+              <b class="sl-range-val" id="sl-pitch-val">18°</b>
+            </label>
+            <label class="sl-range"><span>Phóng to</span>
+              <input type="range" id="sl-zoom" min="65" max="165" value="100" aria-label="Tỉ lệ phóng to">
+              <b class="sl-range-val" id="sl-zoom-val">100%</b>
+            </label>
+            <div class="sl-tool-row">
+              <button type="button" class="btn btn-outline btn-sm" data-sl-cmd="turn-l" title="Xoay trái 15°">⟲ 15°</button>
+              <button type="button" class="btn btn-outline btn-sm" data-sl-cmd="turn-r" title="Xoay phải 15°">⟳ 15°</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-sl-cmd="reset">Đặt lại</button>
+            </div>
+          </div>
+
+          <div class="sl-group">
+            <p class="sl-label">Ánh sáng</p>
+            <label class="sl-range"><span>Hướng đèn</span>
+              <input type="range" id="sl-light-az" min="0" max="359" value="315" aria-label="Hướng chiếu sáng">
+              <b class="sl-range-val" id="sl-light-az-val">315°</b>
+            </label>
+            <label class="sl-range"><span>Đèn cao</span>
+              <input type="range" id="sl-light-el" min="8" max="78" value="42" aria-label="Độ cao nguồn sáng">
+              <b class="sl-range-val" id="sl-light-el-val">42°</b>
+            </label>
+            <div class="sl-tool-row">
+              <button type="button" class="btn btn-outline btn-sm" data-sl-cmd="shadow" aria-pressed="true">Bóng đổ</button>
+              <button type="button" class="btn btn-outline btn-sm" data-sl-cmd="gray" aria-pressed="false">Thang xám</button>
+              <button type="button" class="btn btn-outline btn-sm" data-sl-cmd="wire" aria-pressed="true">Nét khối</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="editorial-section" aria-labelledby="sl-light-title">
+      <div class="editorial-heading">
+        <div>
+          <p class="kicker">Đọc sáng tối</p>
+          <h2 id="sl-light-title">Năm bậc trên một khối cầu</h2>
+        </div>
+        <p>Quan sát độ đậm nhạt trước khi cầm bút chì tô. Kéo <em>Hướng đèn</em> ở bàn xoay để thấy năm bậc này dịch theo.</p>
+      </div>
+      <div class="sl-tones" aria-label="Thang năm bậc sáng tối">
+        <div class="sl-tone"><span>01</span><p><strong>Điểm sáng</strong> Chỗ nhận sáng trực tiếp, thường để giấy trắng.</p></div>
+        <div class="sl-tone"><span>02</span><p><strong>Sáng rõ</strong> Diện tích lớn nhất của mặt được chiếu.</p></div>
+        <div class="sl-tone"><span>03</span><p><strong>Nửa tối</strong> Nơi mặt khối bắt đầu quay khỏi nguồn sáng.</p></div>
+        <div class="sl-tone"><span>04</span><p><strong>Tối</strong> Dải đậm nhất, nằm sát ranh giới sáng tối.</p></div>
+        <div class="sl-tone"><span>05</span><p><strong>Phản quang</strong> Sáng hắt từ mặt bàn lên phần tối.</p></div>
+      </div>
+      <div class="editorial-grid art-grid sl-notes">
+        <article class="exhibit-card">
+          <h3>Bóng đổ nói gì</h3>
+          <blockquote>Bóng chạy ngược hướng sáng, dài khi đèn thấp và ngắn khi đèn cao; càng xa chân vật thể bóng càng mềm.</blockquote>
+          <p>Đèn cao 70° cho bóng gọn, hợp bài vẽ ký họa nhanh. Đèn cao 15° cho bóng dài kịch tính, hợp bài hình họa có mẫu.</p>
+        </article>
+        <article class="exhibit-card">
+          <h3>Chọn góc trước khi vẽ</h3>
+          <blockquote>Góc 3/4 cho thấy hai mặt khối cùng lúc, nên hình có chiều sâu. Góc chính diện dễ làm vật thể bị "dẹt".</blockquote>
+          <p>Bài dựng khối cơ bản nên bắt đầu ở <em>3/4 phải</em>, cao độ mắt 18–22°: đủ thấy elip đáy mà không bóp méo tỉ lệ.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="editorial-invitation" aria-labelledby="sl-invitation">
+      <div>
+        <p class="kicker">Đi tiếp</p>
+        <h2 id="sl-invitation">Thích thì vẽ, nhưng cần phòng luyện riêng?</h2>
+        <p>Học sinh vào trang <em>Luyện vẽ tĩnh vật</em> để có bàn xoay canvas đầy đủ với trục vẽ và bài nộp.
+          Mọi người đều xem được phòng tranh 3D.</p>
+      </div>
+      <div class="editorial-actions" style="margin-top:0">
+        <a class="btn btn-primary" href="student-practice.html">Mở phòng luyện vẽ <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-outline" href="visitor-gallery-3d.html">Phòng tranh 3D <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/visitor.js"></script>
+</body>
+</html>

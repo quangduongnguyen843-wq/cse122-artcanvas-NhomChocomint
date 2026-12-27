@@ -965,7 +965,15 @@
       "diem": 8.5,
       "status": "graded",
       "createdAt": "2026-12-14T10:00:00.000Z",
-      "updatedAt": "2026-12-18T15:00:00.000Z"
+      "updatedAt": "2026-12-18T15:00:00.000Z",
+      "exhibit": {
+        "active": true,
+        "wall": "back",
+        "order": 1,
+        "note": "Bố cục chặt, khoảng thở bên cửa sổ rất đắt.",
+        "spotlight": true,
+        "updatedAt": "2026-12-24T09:30:00.000Z"
+      }
     },
     {
       "id": "2",
@@ -999,7 +1007,15 @@
       "diem": null,
       "status": "submitted",
       "createdAt": "2026-12-17T13:00:00.000Z",
-      "updatedAt": "2026-12-21T08:00:00.000Z"
+      "updatedAt": "2026-12-21T08:00:00.000Z",
+      "exhibit": {
+        "active": true,
+        "wall": "left",
+        "order": 1,
+        "note": "Màu phản chiếu trên mặt nước tốt, giữ được không khí sớm mai.",
+        "spotlight": false,
+        "updatedAt": "2026-12-24T09:34:00.000Z"
+      }
     },
     {
       "id": "4",
