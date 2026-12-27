@@ -23,6 +23,7 @@ const ROLE_NAV = {
     items: [
       { page: "student-dashboard", href: "student-dashboard.html", label: "Góc học tập", icon: "book" },
       { page: "student-canvas", href: "student-canvas.html", label: "Xưởng vẽ Canvas", icon: "brush" },
+      { page: "student-coloring", href: "student-coloring.html", label: "Tô màu theo mẫu", icon: "palette" },
       { page: "student-gallery", href: "student-gallery.html", label: "Phòng tranh của tôi", icon: "gallery" },
       { page: "student-submission", href: "student-submission.html", label: "Nộp bài & Chấm điểm", icon: "check" }
     ]
@@ -457,7 +458,8 @@ const ROLE_DRAWER = {
         caption: "Không gian học tập",
         items: [
           { page: "student-dashboard", href: "student-dashboard.html", label: "Góc học tập", icon: "book" },
-          { page: "student-canvas", href: "student-canvas.html", label: "Xưởng vẽ Canvas", icon: "brush", badge: "MỚI" },
+          { page: "student-canvas", href: "student-canvas.html", label: "Xưởng vẽ Canvas", icon: "brush" },
+          { page: "student-coloring", href: "student-coloring.html", label: "Tô màu theo mẫu", icon: "palette", badge: "MỚI" },
           { page: "student-gallery", href: "student-gallery.html", label: "Phòng tranh của tôi", icon: "gallery" },
           { page: "student-submission", href: "student-submission.html", label: "Nộp bài & Chấm điểm", icon: "check" }
         ]
@@ -1189,4 +1191,18 @@ document.addEventListener("DOMContentLoaded", () => {
   bindDemoSwitcher();
   bindModalGlobal();
   bootApiStatus();
+
+  // Chuyển mục mượt mà (cross-fade nhẹ trước khi sang trang mới, tránh nháy)
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("a[href]");
+    if (!link) return;
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const href = link.getAttribute("href") || "";
+    if (!href || href.startsWith("#") || href.startsWith("http") || href.startsWith("mailto:") || link.target === "_blank") return;
+    if (link.hasAttribute("download")) return;
+    if (window.location.pathname.endsWith("/" + href) || window.location.pathname === href) return;
+    e.preventDefault();
+    document.body.classList.add("ac-navigating");
+    setTimeout(() => { window.location.href = href; }, 95);
+  });
 });

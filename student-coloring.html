@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tô màu theo mẫu — ArtCanvas</title>
+  <meta name="description" content="Không gian tô màu theo mẫu có sẵn dành cho Học sinh: phân cấp Dễ, Bình thường, Khó; hỗ trợ đổ màu thông minh, cọ vẽ, hút màu, hoàn tác và tải PNG chất lượng cao.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css?v=15">
+  <link rel="stylesheet" href="css/student.css?v=4">
+</head>
+<body data-role="student" data-page="student-coloring">
+
+  <main id="app-main">
+    <header class="page-head">
+      <p class="kicker">ArtCanvas · Học sinh</p>
+      <h1 class="page-title">Tô màu theo mẫu</h1>
+      <p class="page-desc">
+        Chọn mẫu tranh theo cấp độ từ <strong>Dễ</strong>, <strong>Bình thường</strong> đến <strong>Khó</strong>.
+        Công cụ đổ màu thông minh giúp tô gọn trong đường viền đen, kết hợp cọ vẽ, bảng màu chuẩn Xưởng vẽ Canvas và xuất PNG sắc nét.
+      </p>
+    </header>
+
+    <!-- Bộ lọc cấp độ & Thư viện mẫu tranh -->
+    <section class="cl-gallery-section" id="cl-gallery-view" aria-label="Chọn mẫu tranh tô màu">
+      <div class="cl-filter-bar" role="tablist" aria-label="Lọc theo cấp độ">
+        <button class="cl-filter-btn is-active" type="button" data-level="all" role="tab" aria-selected="true">Tất cả</button>
+        <button class="cl-filter-btn" type="button" data-level="easy" role="tab" aria-selected="false">Dễ</button>
+        <button class="cl-filter-btn" type="button" data-level="medium" role="tab" aria-selected="false">Bình thường</button>
+        <button class="cl-filter-btn" type="button" data-level="hard" role="tab" aria-selected="false">Khó</button>
+      </div>
+
+      <div class="cl-template-grid" id="cl-template-grid"></div>
+    </section>
+
+    <!-- Bàn tô màu 2 lớp (đồng bộ Xưởng vẽ Canvas) -->
+    <section class="cl-studio" id="cl-studio-view" hidden aria-label="Không gian tô màu">
+      <div class="sv-canvas-topbar cl-studio-topbar">
+        <div class="cl-current-meta">
+          <button class="btn btn-outline btn-sm" type="button" id="cl-back-btn">← Đổi mẫu khác</button>
+          <div>
+            <p class="cl-current-title" id="cl-current-title">Chưa chọn mẫu</p>
+            <span class="badge" id="cl-current-level">—</span>
+          </div>
+        </div>
+        <div class="cl-top-actions">
+          <div class="form-group" style="margin:0;">
+            <label for="cl-zoom-select" class="sr-only">Thu phóng</label>
+            <select class="form-control" id="cl-zoom-select" style="width:auto;min-width:96px;">
+              <option value="0.6">60%</option>
+              <option value="0.8">80%</option>
+              <option value="1" selected>100%</option>
+              <option value="1.25">125%</option>
+              <option value="1.5">150%</option>
+              <option value="2">200%</option>
+              <option value="2.5">250%</option>
+              <option value="3">300%</option>
+              <option value="4">400%</option>
+            </select>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" id="cl-fullscreen-btn">Toàn màn hình</button>
+          <button class="btn btn-primary btn-sm" type="button" id="cl-download-btn">Tải ảnh PNG</button>
+        </div>
+      </div>
+
+      <div class="sv-canvas-workspace cl-workspace" id="cl-workspace">
+        <!-- Thanh công cụ giống Xưởng vẽ Canvas -->
+        <div class="sv-toolbar" role="toolbar" aria-label="Công cụ tô màu">
+          <div class="sv-tool-group">
+            <p class="sv-tool-group-label">Công cụ tô màu</p>
+            <div class="sv-tool-grid sv-icon-grid">
+              <button class="sv-tool-btn sv-icon-btn is-active" type="button" data-cl-tool="fill" aria-pressed="true" aria-label="Đổ màu thông minh (G)" title="Đổ màu thông minh (G)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
+              </button>
+              <button class="sv-tool-btn sv-icon-btn" type="button" data-cl-tool="brush" aria-pressed="false" aria-label="Cọ tô (B)" title="Cọ tô (B)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/></svg>
+              </button>
+              <button class="sv-tool-btn sv-icon-btn" type="button" data-cl-tool="marker" aria-pressed="false" aria-label="Bút dạ màu trong (M)" title="Bút dạ màu trong (M)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+              </button>
+              <button class="sv-tool-btn sv-icon-btn" type="button" data-cl-tool="eraser" aria-pressed="false" aria-label="Tẩy màu (E)" title="Tẩy màu (E) — không xóa nét đen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+              </button>
+              <button class="sv-tool-btn sv-icon-btn" type="button" data-cl-tool="eyedropper" aria-pressed="false" aria-label="Hút màu (I)" title="Hút màu (I)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="sv-tool-group">
+            <p class="sv-tool-group-label">Màu hiện tại &amp; màu vừa dùng</p>
+            <div class="sv-color-row">
+              <div class="sv-color-current">
+                <input type="color" id="cl-color-picker" value="#2B6CB0" aria-label="Chọn màu tô" style="width:36px;height:34px;padding:0;border:1px solid var(--line-strong);border-radius:var(--radius-sm);cursor:pointer;background:transparent">
+                <span id="cl-color-hex" class="small-caps" style="margin:0">#2B6CB0</span>
+              </div>
+              <div class="sv-recent-colors" id="cl-recent-colors" aria-label="Màu vừa dùng"></div>
+            </div>
+          </div>
+
+          <div class="sv-tool-group">
+            <p class="sv-tool-group-label">Thông số cọ</p>
+            <div class="sv-range-row">
+              <label for="cl-brush-size">Cỡ nét</label>
+              <input type="range" id="cl-brush-size" min="2" max="60" value="18">
+              <span class="sv-range-val" id="cl-brush-size-val">18px</span>
+            </div>
+            <div class="sv-range-row">
+              <label for="cl-brush-opacity">Độ đậm</label>
+              <input type="range" id="cl-brush-opacity" min="15" max="100" value="100">
+              <span class="sv-range-val" id="cl-brush-opacity-val">100%</span>
+            </div>
+          </div>
+
+          <div class="sv-tool-group">
+            <p class="sv-tool-group-label">Lịch sử</p>
+            <div class="sv-guide-grid sv-icon-grid">
+              <button class="sv-tool-btn sv-icon-btn" type="button" id="cl-undo-btn" aria-label="Hoàn tác (Ctrl+Z)" title="Hoàn tác (Ctrl+Z)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+              </button>
+              <button class="sv-tool-btn sv-icon-btn" type="button" id="cl-redo-btn" aria-label="Làm lại (Ctrl+Y)" title="Làm lại (Ctrl+Y)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+              </button>
+              <button class="sv-tool-btn sv-icon-btn" type="button" id="cl-clear-btn" aria-label="Xóa toàn bộ màu đã tô" title="Xóa toàn bộ màu đã tô">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bảng màu nhanh phong cách Xưởng vẽ -->
+        <div class="cl-palette-bar" id="cl-palette-bar" aria-label="Bộ màu gợi ý"></div>
+
+        <!-- Khung giấy vẽ 2 lớp -->
+        <div class="cl-stage-wrap" id="cl-stage-wrap">
+          <div class="cl-canvas-stack" id="cl-canvas-stack">
+            <canvas id="cl-color-canvas" width="900" height="720"></canvas>
+            <canvas id="cl-line-canvas" width="900" height="720" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <p class="cl-hint" id="cl-hint">Mẹo: Nhấn <strong>Đổ màu (G)</strong> để tô gọn trong nét đen. <strong>Lăn chuột</strong> để phóng to / thu nhỏ (đặc biệt tiện khi ở Toàn màn hình). Dùng <strong>Ctrl+Z</strong> để hoàn tác.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/layout.js?v=12"></script>
+  <script src="js/student-coloring.js?v=6"></script>
+</body>
+</html>

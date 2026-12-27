@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#FFFFFF"/>
+  <!-- Rolling hill -->
+  <path d="M0 475 Q200 425 400 465 T800 465 L800 600 L0 600 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <!-- Path -->
+  <path d="M350 510 Q320 555 290 600 L485 600 Q460 555 440 510 Z" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+  <!-- House body -->
+  <path d="M268 320 L532 320 L506 512 L294 512 Z" fill="#FFFFFF" stroke="#111111" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Mushroom roof -->
+  <path d="M168 328 C180 185 278 108 400 108 C522 108 620 185 632 328 C588 354 212 354 168 328 Z" fill="#FFFFFF" stroke="#111111" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Roof spots -->
+  <circle cx="290" cy="240" r="34" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <circle cx="400" cy="176" r="42" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <circle cx="514" cy="248" r="30" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <ellipse cx="222" cy="300" rx="22" ry="18" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+  <ellipse cx="578" cy="302" rx="20" ry="16" fill="#FFFFFF" stroke="#111111" stroke-width="5"/>
+  <!-- Door -->
+  <path d="M352 512 L352 418 C352 385 448 385 448 418 L448 512 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <circle cx="428" cy="460" r="7" fill="#111111"/>
+  <!-- Windows -->
+  <circle cx="315" cy="382" r="24" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <line x1="315" y1="358" x2="315" y2="406" stroke="#111111" stroke-width="4"/>
+  <line x1="291" y1="382" x2="339" y2="382" stroke="#111111" stroke-width="4"/>
+  <circle cx="485" cy="382" r="24" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <line x1="485" y1="358" x2="485" y2="406" stroke="#111111" stroke-width="4"/>
+  <line x1="461" y1="382" x2="509" y2="382" stroke="#111111" stroke-width="4"/>
+  <!-- Bushes & flowers -->
+  <circle cx="152" cy="492" r="36" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <circle cx="195" cy="500" r="28" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <circle cx="638" cy="492" r="36" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <circle cx="598" cy="502" r="26" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <!-- Sun -->
+  <circle cx="122" cy="112" r="40" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <path d="M635 122 C635 100 656 86 678 90 C690 70 724 72 736 94 C758 96 772 112 766 130 C762 144 748 148 734 148 L654 148 C642 148 635 138 635 122 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+</svg>

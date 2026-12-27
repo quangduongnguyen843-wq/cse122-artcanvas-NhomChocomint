@@ -3935,3 +3935,47 @@ html[data-color-mode="dark"] .ac-account-field input[readonly] {
   opacity: 1;
   color: var(--chrome-accent, #e6c793);
 }
+
+/* Chuyển trang mượt mà, hạn chế nháy trắng/nháy layout khi đổi mục */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.16s;
+  animation-timing-function: ease-out;
+}
+
+@keyframes acMainEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app-main,
+.visitor-main {
+  animation: acMainEnter 0.18s ease-out both;
+}
+
+body.ac-navigating .app-main,
+body.ac-navigating .visitor-main {
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-main,
+  .visitor-main {
+    animation: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

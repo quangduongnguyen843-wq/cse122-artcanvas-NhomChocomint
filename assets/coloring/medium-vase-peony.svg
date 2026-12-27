@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<rect width="800" height="600" fill="#FFFFFF"/>
+
+<line x1="80" y1="530" x2="720" y2="530" stroke="#111" stroke-width="6"/>
+<path d="M330 295 L470 295 L490 425 C495 485 452 530 400 530 C348 530 305 485 310 425 Z" fill="#FFF" stroke="#111" stroke-width="6"/>
+<rect x="315" y="275" width="170" height="28" rx="12" fill="#FFF" stroke="#111" stroke-width="6"/>
+<path d="M446.9,184.8 Q484.9,182.7 508.0,195.0 Q484.9,207.3 446.9,205.2 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M445.7,209.6 Q479.7,226.8 493.5,249.0 Q467.4,248.1 435.5,227.3 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M432.3,230.5 Q453.1,262.4 454.0,288.5 Q431.8,274.7 414.6,240.7 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M410.2,241.9 Q412.3,279.9 400.0,303.0 Q387.7,279.9 389.8,241.9 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M385.4,240.7 Q368.2,274.7 346.0,288.5 Q346.9,262.4 367.7,230.5 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M364.5,227.3 Q332.6,248.1 306.5,249.0 Q320.3,226.8 354.3,209.6 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M353.1,205.2 Q315.1,207.3 292.0,195.0 Q315.1,182.7 353.1,184.8 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M354.3,180.4 Q320.3,163.2 306.5,141.0 Q332.6,141.9 364.5,162.7 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M367.7,159.5 Q346.9,127.6 346.0,101.5 Q368.2,115.3 385.4,149.3 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M389.8,148.1 Q387.7,110.1 400.0,87.0 Q412.3,110.1 410.2,148.1 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M414.6,149.3 Q431.8,115.3 454.0,101.5 Q453.1,127.6 432.3,159.5 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M435.5,162.7 Q467.4,141.9 493.5,141.0 Q479.7,163.2 445.7,180.4 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M423.7,187.1 Q450.0,184.0 468.0,195.0 Q450.0,206.0 423.7,202.9 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M422.4,206.2 Q443.1,222.6 448.1,243.1 Q427.6,238.1 411.2,217.4 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M407.9,218.7 Q411.0,245.0 400.0,263.0 Q389.0,245.0 392.1,218.7 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M388.8,217.4 Q372.4,238.1 351.9,243.1 Q356.9,222.6 377.6,206.2 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M376.3,202.9 Q350.0,206.0 332.0,195.0 Q350.0,184.0 376.3,187.1 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M377.6,183.8 Q356.9,167.4 351.9,146.9 Q372.4,151.9 388.8,172.6 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M392.1,171.3 Q389.0,145.0 400.0,127.0 Q411.0,145.0 407.9,171.3 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<path d="M411.2,172.6 Q427.6,151.9 448.1,146.9 Q443.1,167.4 422.4,183.8 Z" fill="#FFF" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="400" cy="195" r="25" fill="none" stroke="#111" stroke-width="4"/><ellipse cx="400" cy="425" rx="58" ry="38" fill="#FFF" stroke="#111" stroke-width="4"/>
+</svg>

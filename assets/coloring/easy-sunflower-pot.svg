@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#FFFFFF"/>
+  <!-- Table / Ground -->
+  <line x1="60" y1="525" x2="740" y2="525" stroke="#111111" stroke-width="6" stroke-linecap="round"/>
+  <!-- Stem -->
+  <path d="M388 300 L412 300 L414 405 L386 405 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Leaves -->
+  <path d="M388 355 C320 345 275 305 268 275 C325 270 368 300 388 338 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M412 355 C480 345 525 305 532 275 C475 270 432 300 412 338 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Petals -->
+  <g fill="#FFFFFF" stroke="#111111" stroke-width="6" stroke-linejoin="round">
+    <ellipse cx="400" cy="112" rx="28" ry="56"/>
+    <ellipse cx="400" cy="276" rx="28" ry="56"/>
+    <ellipse cx="318" cy="194" rx="56" ry="28"/>
+    <ellipse cx="482" cy="194" rx="56" ry="28"/>
+    <ellipse cx="342" cy="136" rx="28" ry="54" transform="rotate(-45 342 136)"/>
+    <ellipse cx="458" cy="252" rx="28" ry="54" transform="rotate(-45 458 252)"/>
+    <ellipse cx="458" cy="136" rx="28" ry="54" transform="rotate(45 458 136)"/>
+    <ellipse cx="342" cy="252" rx="28" ry="54" transform="rotate(45 342 252)"/>
+  </g>
+  <!-- Sunflower center -->
+  <circle cx="400" cy="194" r="64" fill="#FFFFFF" stroke="#111111" stroke-width="7"/>
+  <!-- Happy face -->
+  <circle cx="378" cy="184" r="8" fill="#111111"/>
+  <circle cx="422" cy="184" r="8" fill="#111111"/>
+  <path d="M380 212 Q400 230 420 212" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+  <!-- Pot body -->
+  <path d="M300 418 L500 418 L472 525 L328 525 Z" fill="#FFFFFF" stroke="#111111" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Pot rim -->
+  <rect x="282" y="388" width="236" height="34" rx="12" fill="#FFFFFF" stroke="#111111" stroke-width="7"/>
+  <!-- Stripe on pot -->
+  <line x1="316" y1="472" x2="484" y2="472" stroke="#111111" stroke-width="5"/>
+  <!-- Sun & Cloud decor -->
+  <circle cx="145" cy="115" r="40" fill="#FFFFFF" stroke="#111111" stroke-width="6"/>
+  <path d="M580 120 C580 95 602 80 625 84 C638 64 676 64 690 88 C714 88 730 106 724 126 C720 140 706 146 692 146 L598 146 C586 146 580 134 580 120 Z" fill="#FFFFFF" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+</svg>
