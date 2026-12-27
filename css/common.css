@@ -482,8 +482,8 @@ html[data-art-theme="atelier-classic"] {
   --moss-tint: #EDF3E2;
   --amber: #B45309;
   --amber-tint: #FBF0DF;
-  --chrome-bg: rgba(250, 248, 245, 0.94);
-  --chrome-foot-bg: #FAF8F5;
+  --chrome-bg: rgba(250, 248, 245, 0.74);
+  --chrome-foot-bg: rgba(250, 248, 245, 0.78);
   --chrome-ink: #1C1917;
   --chrome-muted: #57534E;
   --chrome-border: #292524;
@@ -1512,8 +1512,16 @@ select.form-control {
   font-family: var(--font-display);
   font-weight: 900;
   font-size: 19px;
-  border-radius: var(--radius-sm);
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+}
+
+.brand-mark-glyph {
+  width: 88%;
+  height: 88%;
+  display: block;
+  transform: translate(0, 0);
 }
 
 .brand-name {
@@ -3709,4 +3717,77 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
   .atelier-music-dock.is-playing .atelier-music-wave span {
     animation: none !important;
   }
+}
+
+/* ---------- Nền kính mờ trong suốt toàn hệ thống (Visitor / Student / Teacher / Admin) ---------- */
+html:not([data-art-theme="atelier-classic"]) .app-sidebar,
+html:not([data-art-theme="atelier-classic"]) .app-header,
+html:not([data-art-theme="atelier-classic"]) .card,
+html:not([data-art-theme="atelier-classic"]) .kpi-card,
+html:not([data-art-theme="atelier-classic"]) .stat-card,
+html:not([data-art-theme="atelier-classic"]) .sv-assignment-card,
+html:not([data-art-theme="atelier-classic"]) .sv-lesson-card,
+html:not([data-art-theme="atelier-classic"]) .sv-lucy-chat,
+html:not([data-art-theme="atelier-classic"]) .sv-chat-messages,
+html:not([data-art-theme="atelier-classic"]) .editorial-cover,
+html:not([data-art-theme="atelier-classic"]) .editorial-masthead,
+html:not([data-art-theme="atelier-classic"]) .visitor-dialog,
+html:not([data-art-theme="atelier-classic"]) .modal,
+html:not([data-art-theme="atelier-classic"]) .table-wrap,
+html:not([data-art-theme="atelier-classic"]) .theme-pill-btn,
+html:not([data-art-theme="atelier-classic"]) .theme-card {
+  -webkit-backdrop-filter: blur(10px) saturate(118%);
+  backdrop-filter: blur(10px) saturate(118%);
+}
+
+html:not([data-art-theme="atelier-classic"]) .editorial-cover,
+html:not([data-art-theme="atelier-classic"]) .editorial-masthead {
+  background: color-mix(in srgb, var(--cover-bg) 62%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .visitor-dialog,
+html:not([data-art-theme="atelier-classic"]) .sv-chat-messages,
+html:not([data-art-theme="atelier-classic"]) .sv-lucy-chat,
+html:not([data-art-theme="atelier-classic"]) .sv-lucy-settings,
+html:not([data-art-theme="atelier-classic"]) .sv-assignment-card,
+html:not([data-art-theme="atelier-classic"]) .sv-lesson-card {
+  background: color-mix(in srgb, var(--paper) 64%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .sv-chat-msg.is-lucy .sv-chat-bubble {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+html:not([data-art-theme="atelier-classic"]) .card,
+html:not([data-art-theme="atelier-classic"]) .kpi-card,
+html:not([data-art-theme="atelier-classic"]) .stat-card,
+html:not([data-art-theme="atelier-classic"]) .table-wrap,
+html:not([data-art-theme="atelier-classic"]) .panel {
+  background: var(--surface);
+}
+
+html:not([data-art-theme="atelier-classic"]) table thead th {
+  background: color-mix(in srgb, var(--paper) 58%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .form-control,
+html:not([data-art-theme="atelier-classic"]) input[type="text"],
+html:not([data-art-theme="atelier-classic"]) input[type="email"],
+html:not([data-art-theme="atelier-classic"]) input[type="password"],
+html:not([data-art-theme="atelier-classic"]) input[type="search"],
+html:not([data-art-theme="atelier-classic"]) input[type="number"],
+html:not([data-art-theme="atelier-classic"]) select,
+html:not([data-art-theme="atelier-classic"]) textarea {
+  background: color-mix(in srgb, #ffffff 72%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .data-table tbody tr:hover {
+  background: color-mix(in srgb, var(--indigo-tint) 58%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .badge,
+html:not([data-art-theme="atelier-classic"]) .sv-countdown,
+html:not([data-art-theme="atelier-classic"]) .status-pill {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
