@@ -1,13 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
 <rect width="800" height="600" fill="#FFFFFF"/>
 
-<circle cx="635" cy="120" r="46" fill="#FFF" stroke="#111" stroke-width="5"/>
-<path d="M0 440 L180 265 L350 440 Z" fill="#FFF" stroke="#111" stroke-width="5"/>
-<path d="M440 440 L635 235 L800 440 Z" fill="#FFF" stroke="#111" stroke-width="5"/>
-<path d="M0 440 Q400 400 800 440 L800 600 L0 600 Z" fill="#FFF" stroke="#111" stroke-width="5"/>
-<polygon points="400,295 255,515 545,515" fill="#FFF" stroke="#111" stroke-width="6" stroke-linejoin="round"/>
-<polygon points="400,360 355,515 445,515" fill="#FFF" stroke="#111" stroke-width="5"/>
-<polygon points="130,365 82,465 178,465" fill="#FFF" stroke="#111" stroke-width="5"/>
-<polygon points="660,355 608,465 712,465" fill="#FFF" stroke="#111" stroke-width="5"/>
+<path d="M135 110 A38 38 0 1,0 175 155 A28 28 0 1,1 135 110 Z" fill="#FFF" stroke="#111" stroke-width="3.5"/>
+<path d="M0 390 L185 175 L370 390 Z" fill="#FFF" stroke="#111" stroke-width="4"/>
+<path d="M126 245 L160 220 L185 245 L210 220 L244 245" fill="none" stroke="#111" stroke-width="3"/>
+<path d="M265 390 L485 135 L705 390 Z" fill="#FFF" stroke="#111" stroke-width="4"/>
+<path d="M402 232 L445 198 L485 232 L525 198 L568 232" fill="none" stroke="#111" stroke-width="3"/>
+<path d="M565 390 L735 205 L800 285 L800 390 Z" fill="#FFF" stroke="#111" stroke-width="4"/>
+<path d="M0 390 Q200 355 400 390 T800 390 L800 600 L0 600 Z" fill="#FFF" stroke="#111" stroke-width="4"/>
+<polygon points="335,285 175,505 495,505" fill="#FFF" stroke="#111" stroke-width="4.5"/>
+<polygon points="335,345 275,505 395,505" fill="#FFF" stroke="#111" stroke-width="3.5"/>
+<path d="M210 460 L460 460 M235 425 L435 425 M262 390 L408 390" stroke="#111" stroke-width="2.2"/>
+<path d="M495 505 L615 470 L535 340 L455 305" fill="none" stroke="#111" stroke-width="3"/>
+<ellipse cx="595" cy="515" rx="56" ry="22" fill="#FFF" stroke="#111" stroke-width="3.5"/>
+<path d="M568 510 C562 475 585 450 595 430 C608 450 628 475 622 510 Z" fill="#FFF" stroke="#111" stroke-width="3.5"/>
+<polygon points="95,335 35,495 155,495" fill="#FFF" stroke="#111" stroke-width="3.8"/>
+<polygon points="95,270 50,395 140,395" fill="#FFF" stroke="#111" stroke-width="3.8"/>
+<polygon points="715,320 658,495 772,495" fill="#FFF" stroke="#111" stroke-width="3.8"/>
+<polygon points="715,250 672,385 758,385" fill="#FFF" stroke="#111" stroke-width="3.8"/>
 
 </svg>
