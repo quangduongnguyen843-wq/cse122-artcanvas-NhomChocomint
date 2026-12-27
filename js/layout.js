@@ -12,39 +12,39 @@ const ROLE_NAV = {
     label: "Khách",
     home: "visitor-art-overview.html",
     items: [
-      { page: "visitor-art-overview", href: "visitor-art-overview.html", label: "Tổng quan Mỹ thuật" },
-      { page: "visitor-gallery-preview", href: "visitor-gallery-preview.html", label: "Triển lãm Tiêu biểu" },
-      { page: "visitor-art-feedback", href: "visitor-art-feedback.html", label: "Góp ý & Cảm nhận" }
+      { page: "visitor-art-overview", href: "visitor-art-overview.html", label: "Tổng quan Mỹ thuật", icon: "compass" },
+      { page: "visitor-gallery-preview", href: "visitor-gallery-preview.html", label: "Triển lãm Tiêu biểu", icon: "gallery" },
+      { page: "visitor-art-feedback", href: "visitor-art-feedback.html", label: "Góp ý & Cảm nhận", icon: "chat" }
     ]
   },
   student: {
     label: "Học sinh",
     home: "student-dashboard.html",
     items: [
-      { page: "student-dashboard", href: "student-dashboard.html", label: "Góc học tập" },
-      { page: "student-canvas", href: "student-canvas.html", label: "Xưởng vẽ Canvas" },
-      { page: "student-gallery", href: "student-gallery.html", label: "Phòng tranh của tôi" },
-      { page: "student-submission", href: "student-submission.html", label: "Nộp bài & Chấm điểm" }
+      { page: "student-dashboard", href: "student-dashboard.html", label: "Góc học tập", icon: "book" },
+      { page: "student-canvas", href: "student-canvas.html", label: "Xưởng vẽ Canvas", icon: "brush" },
+      { page: "student-gallery", href: "student-gallery.html", label: "Phòng tranh của tôi", icon: "gallery" },
+      { page: "student-submission", href: "student-submission.html", label: "Nộp bài & Chấm điểm", icon: "check" }
     ]
   },
   teacher: {
     label: "Giáo viên",
     home: "teacher-dashboard.html",
     items: [
-      { page: "teacher-dashboard", href: "teacher-dashboard.html", label: "Bảng điều khiển" },
-      { page: "teacher-theory-manage", href: "teacher-theory-manage.html", label: "Quản lý Lý thuyết" },
-      { page: "teacher-assignment", href: "teacher-assignment.html", label: "Ra bài tập" },
-      { page: "teacher-grading", href: "teacher-grading.html", label: "Chấm điểm & Nhận xét" },
-      { page: "teacher-class-analysis", href: "teacher-class-analysis.html", label: "Phân tích Lớp học" }
+      { page: "teacher-dashboard", href: "teacher-dashboard.html", label: "Bảng điều khiển", icon: "grid" },
+      { page: "teacher-theory-manage", href: "teacher-theory-manage.html", label: "Quản lý Lý thuyết", icon: "book" },
+      { page: "teacher-assignment", href: "teacher-assignment.html", label: "Ra bài tập", icon: "file" },
+      { page: "teacher-grading", href: "teacher-grading.html", label: "Chấm điểm & Nhận xét", icon: "check" },
+      { page: "teacher-class-analysis", href: "teacher-class-analysis.html", label: "Phân tích Lớp học", icon: "chart" }
     ]
   },
   admin: {
     label: "Quản trị viên",
     home: "admin-dashboard.html",
     items: [
-      { page: "admin-dashboard", href: "admin-dashboard.html", label: "Bảng điều khiển" },
-      { page: "admin-user-management", href: "admin-user-management.html", label: "Quản lý Người dùng" },
-      { page: "admin-catalog-config", href: "admin-catalog-config.html", label: "Cấu hình Danh mục" }
+      { page: "admin-dashboard", href: "admin-dashboard.html", label: "Bảng điều khiển", icon: "grid" },
+      { page: "admin-user-management", href: "admin-user-management.html", label: "Quản lý Người dùng", icon: "users" },
+      { page: "admin-catalog-config", href: "admin-catalog-config.html", label: "Cấu hình Danh mục", icon: "layers" }
     ]
   }
 };
@@ -221,6 +221,7 @@ function renderVisitorLayout(cfg, page, user) {
       </div>
       <div class="topbar-actions">
         ${themePickerHtml}
+        ${colorModeBtnHtml()}
         ${switcherHtml("visitor", true)}
         ${userChipHtml(user && user.role === "visitor" ? user : null, "Khách tham quan")}
       </div>
@@ -274,12 +275,12 @@ function renderAppLayout(cfg, role, page, user) {
   const currentLabel = currentItem ? currentItem.label : "Trang";
 
   const navLinks = cfg.items
-    .map((item, index) => {
+    .map((item) => {
       const active = item.page === page ? " active" : "";
-      const num = String(index + 1).padStart(2, "0");
+      const iconSvg = (typeof DRAWER_ICONS !== "undefined" && DRAWER_ICONS[item.icon]) || DRAWER_ICONS.compass;
       return `
         <a class="side-link${active}" href="${item.href}">
-          <span class="side-num">${num}</span>
+          <span class="side-icon" aria-hidden="true">${iconSvg}</span>
           <span>${escapeHtml(item.label)}</span>
         </a>`;
     })
@@ -324,6 +325,7 @@ function renderAppLayout(cfg, role, page, user) {
         ${escapeHtml(cfg.label)}<span class="crumb-sep">/</span><strong>${escapeHtml(currentLabel)}</strong>
       </div>
       ${window.ArtThemes ? window.ArtThemes.pillButtonHtml(true) : ""}
+      ${colorModeBtnHtml()}
       ${userChipHtml(shownUser, cfg.label)}
     </header>`);
 
@@ -1116,6 +1118,52 @@ function mountAccountModal(cfg, role, user) {
   });
 }
 
+/* ---------- Chế độ Sáng / Tối (Áp dụng cho cả 4 vai trò) ---------- */
+
+const COLOR_MODE_KEY = "artcanvas.colorMode.v1";
+
+const SUN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+const MOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+function getColorMode() {
+  try {
+    return localStorage.getItem(COLOR_MODE_KEY) === "dark" ? "dark" : "light";
+  } catch (e) {
+    return "light";
+  }
+}
+
+function applyColorMode(mode) {
+  const next = mode === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-color-mode", next);
+  try {
+    localStorage.setItem(COLOR_MODE_KEY, next);
+  } catch (e) {}
+  document.querySelectorAll("[data-color-mode-toggle]").forEach((btn) => {
+    const isDark = next === "dark";
+    btn.innerHTML = isDark ? SUN_ICON : MOON_ICON;
+    btn.setAttribute("aria-label", isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối");
+    btn.setAttribute("title", isDark ? "Giao diện sáng" : "Giao diện tối");
+    btn.setAttribute("aria-pressed", String(isDark));
+  });
+}
+
+function colorModeBtnHtml() {
+  const isDark = getColorMode() === "dark";
+  return `<button class="ac-theme-mode-btn" type="button" data-color-mode-toggle aria-pressed="${isDark}" aria-label="${isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}" title="${isDark ? "Giao diện sáng" : "Giao diện tối"}">${isDark ? SUN_ICON : MOON_ICON}</button>`;
+}
+
+// Áp dụng ngay để hạn chế chớp sáng khi tải trang
+document.documentElement.setAttribute("data-color-mode", getColorMode());
+
+function bindColorModeToggles() {
+  document.querySelectorAll("[data-color-mode-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyColorMode(getColorMode() === "dark" ? "light" : "dark");
+    });
+  });
+}
+
 /* ---------- Khởi động ---------- */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -1132,6 +1180,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderAppendixDrawer(cfg, role, page);
   mountAccountModal(cfg, role, user);
+  bindColorModeToggles();
+  applyColorMode(getColorMode());
   if (role === "student") {
     mountStudentAiWidget(page);
   }
