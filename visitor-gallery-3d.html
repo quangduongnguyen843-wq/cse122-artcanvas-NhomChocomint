@@ -3,77 +3,140 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Phòng tranh 3D — ArtCanvas</title>
-  <meta name="description" content="Đi bộ trong phòng tranh: kéo chuột để nhìn quanh, lăn chuột để tới gần tác phẩm, bấm vào tranh để đọc phân tích bố cục và nhận xét của giáo viên.">
+  <title>Phòng triển lãm 3D — ArtCanvas</title>
+  <meta name="description" content="Bước qua cánh cửa triển lãm 3D góc nhìn thứ nhất dưới ánh đèn rọi bảo tàng, tự do dạo bước và nhấn vào từng tác phẩm để thưởng lãm cận cảnh.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/common.css?v=4">
-  <link rel="stylesheet" href="css/visitor.css">
+  <link rel="stylesheet" href="css/common.css?v=16">
+  <link rel="stylesheet" href="css/gallery-3d.css">
 </head>
-<body data-role="visitor" data-page="visitor-gallery-3d">
-  <main id="app-main" class="visitor-editorial">
-    <nav class="editorial-crumb" aria-label="Vị trí trang">
-      <a href="visitor-art-overview.html">Tổng quan</a>
-      <a href="visitor-gallery-preview.html">Triển lãm</a>
-      <span aria-current="page">Phòng tranh 3D</span>
-    </nav>
+<body class="g3d-body" data-role="visitor" data-page="visitor-gallery-3d">
+  <div id="g3d-root">
+    <div id="g3d-canvas-host" tabindex="0" role="application" aria-label="Phòng triển lãm 3D góc nhìn thứ nhất"></div>
+    <div class="g3d-door-flash" id="g3d-door-flash" aria-hidden="true"></div>
+    <div class="g3d-reticle" id="g3d-reticle" aria-hidden="true"></div>
 
-    <header class="editorial-masthead gallery-masthead">
-      <div>
-        <p class="folio"><span>02b</span> Phòng tranh 3D</p>
-        <h1>Đi bộ giữa <em>phòng tranh.</em></h1>
-        <p>Cùng bộ sưu tập của Triển lãm Tiêu biểu, nhưng dựng trong một không gian có tường, sàn và ánh sáng.
-          Bạn tự chọn: xem lướt trên lưới ảnh, hoặc bước vào phòng và ngắm từng bức như ngoài đời.</p>
-        <div class="rg-viewswitch" role="group" aria-label="Chọn cách xem phòng tranh">
-          <a class="rg-viewopt" href="visitor-gallery-preview.html">Xem lướt</a>
-          <span class="rg-viewopt is-active" aria-current="page">Xem 3D</span>
-        </div>
+    <!-- Thanh điều hướng kính mờ -->
+    <header class="g3d-topbar">
+      <div class="g3d-brand-group">
+        <a class="g3d-brand-link" href="visitor-art-overview.html" title="Quay về Tổng quan Mỹ thuật">
+          <span class="g3d-brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 100 100" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg">
+              <path d="M85.5,17.8 L86.8,18.1 L91.0,22.1 L93.7,23.1 L94.0,24.1 L86.1,36.2 L79.6,52.3 L77.6,62.5 L77.3,72.0 L77.6,73.0 L78.2,73.0 L77.6,75.9 L72.3,72.7 L67.4,71.0 L67.4,65.1 L71.0,52.3 L55.3,53.9 L45.4,64.1 L34.9,73.0 L27.7,77.9 L19.1,81.9 L16.2,81.9 L9.6,75.6 L6.0,73.6 L6.0,73.0 L8.3,72.0 L9.3,70.7 L9.9,70.7 L9.3,72.3 L9.6,74.6 L19.8,73.3 L32.3,68.1 L42.1,61.8 L47.0,57.9 L49.3,54.9 L40.5,56.9 L39.8,54.3 L37.9,51.3 L42.8,49.7 L45.4,47.0 L45.1,51.3 L53.9,50.7 Z M78.9,30.3 L63.5,44.7 L59.2,50.3 L72.3,49.7 L73.3,45.7 L79.2,31.3 Z"/>
+            </svg>
+          </span>
+          <span class="g3d-brand-text">
+            <span class="g3d-brand-title">ArtCanvas 3D</span>
+            <span class="g3d-zone-pill" id="g3d-zone-label">Hành lang lối vào</span>
+          </span>
+        </a>
       </div>
-      <figure class="gallery-masthead-art">
-        <img id="gallery-masthead-img" src="assets/themes/van-gogh-starry-night.jpg" width="1280" height="1014" alt="Kiệt tác chủ đề triển lãm">
-        <figcaption id="gallery-masthead-caption">Vincent van Gogh · Đêm đầy sao (1889)</figcaption>
-      </figure>
+
+      <nav class="g3d-nav-pills" aria-label="Chuyển nhanh trang Khách">
+        <a class="g3d-nav-link" href="visitor-art-overview.html">Tổng quan</a>
+        <a class="g3d-nav-link" href="visitor-gallery-preview.html">Triển lãm 2D</a>
+        <span class="g3d-nav-link is-active" aria-current="page">Phòng 3D</span>
+        <a class="g3d-nav-link" href="visitor-still-life.html">Dạy vẽ</a>
+        <a class="g3d-nav-link" href="visitor-art-feedback.html">Góp ý</a>
+      </nav>
+
+      <div class="g3d-actions">
+        <button type="button" class="g3d-btn" id="g3d-btn-fps" title="Khóa chuột để xoay tự do kiểu góc nhìn thứ nhất">🎯 Góc nhìn FPS</button>
+        <button type="button" class="g3d-btn" id="g3d-btn-lighting" title="Đổi ánh sáng phòng triển lãm">🌙 Đèn rọi tối</button>
+        <button type="button" class="g3d-btn" id="g3d-btn-replay" title="Xem lại cảnh mở cửa bước vào">🚪 Mở cửa lại</button>
+        <button type="button" class="g3d-btn" id="g3d-btn-fs" title="Toàn màn hình (Phím F)">⛶</button>
+      </div>
     </header>
 
-    <section class="editorial-section" aria-labelledby="room-title">
-      <div class="editorial-heading">
-        <div>
-          <p class="kicker">Không gian trưng bày</p>
-          <h2 id="room-title">Ba tường tranh và một lối vào</h2>
+    <!-- Màn hình chờ trước cánh cửa mở -->
+    <section class="g3d-intro-overlay" id="g3d-intro-overlay" aria-label="Lối vào phòng triển lãm 3D">
+      <div class="g3d-intro-card">
+        <p class="g3d-intro-kicker">ARTCANVAS GRAND EXHIBITION · FIRST-PERSON 3D</p>
+        <h1 class="g3d-intro-title">Bước qua cánh cửa Triển lãm</h1>
+        <p class="g3d-intro-desc">
+          Hòa mình trong không gian bảo tàng rộng rãi dưới hệ thống đèn rọi nghệ thuật.
+          Tự do dạo bước, xoay nhìn mọi hướng và bấm vào bất kỳ bức tranh nào để thưởng lãm cận cảnh.
+        </p>
+        <button type="button" class="g3d-btn g3d-btn-gold g3d-intro-cta" id="g3d-btn-enter">
+          🚪 Mở cửa bước vào phòng tranh
+        </button>
+        <p class="g3d-intro-sub">Bạn cũng có thể bấm trực tiếp lên cánh cửa hoặc nhấn phím Enter / Space</p>
+      </div>
+    </section>
+
+    <!-- Thẻ tên tranh khi rê chuột / ngắm vào tranh -->
+    <div class="g3d-hover-badge" id="g3d-hover-badge" aria-live="polite">
+      <strong id="g3d-hover-title"></strong>
+      <span id="g3d-hover-sub">Bấm vào tranh để ngắm cận cảnh</span>
+    </div>
+
+    <!-- Bản đồ mini + hướng dẫn điều khiển (góc dưới trái) -->
+    <div class="g3d-bottom-left" id="g3d-hud-bottom" hidden>
+      <div class="g3d-minimap-wrap">
+        <canvas id="g3d-minimap" width="136" height="148" aria-label="Bản đồ vị trí trong phòng tranh"></canvas>
+        <span class="g3d-minimap-label">Bản đồ phòng</span>
+      </div>
+      <div class="g3d-controls-hint">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hoặc <kbd>↑↓←→</kbd> đi bộ · <kbd>Shift</kbd> đi nhanh</div>
+        <div>Kéo chuột để xoay nhìn · Bấm sàn để bước tới · <strong>Bấm tranh</strong> để ngắm cận cảnh</div>
+      </div>
+    </div>
+
+    <!-- Dải chọn nhanh tới từng tác phẩm (giữa dưới — chừa góc phải cho Playlist nhạc) -->
+    <div class="g3d-catalog-drawer" id="g3d-catalog-drawer" hidden>
+      <div class="g3d-catalog-panel" id="g3d-catalog-panel" hidden></div>
+      <div class="g3d-pad-row">
+        <button type="button" class="g3d-btn" id="g3d-btn-prev-work" title="Bước tới bức trước">← Bức trước</button>
+        <button type="button" class="g3d-btn" id="g3d-btn-catalog">🖼 Danh sách tranh (<span id="g3d-work-count">0</span>)</button>
+        <button type="button" class="g3d-btn" id="g3d-btn-next-work" title="Bước tới bức tiếp theo">Bức tiếp →</button>
+      </div>
+    </div>
+
+    <!-- Lightbox Ngắm tranh Cận cảnh -->
+    <div class="g3d-lightbox" id="g3d-lightbox" role="dialog" aria-modal="true" aria-labelledby="g3d-lb-title">
+      <div class="g3d-lightbox-shell">
+        <div class="g3d-lightbox-stage" id="g3d-lb-stage">
+          <button type="button" class="g3d-lightbox-nav is-prev" id="g3d-lb-prev" aria-label="Tác phẩm trước">‹</button>
+          <figure class="g3d-lightbox-frame" id="g3d-lb-frame" style="margin:0">
+            <img id="g3d-lb-img" src="" alt="">
+          </figure>
+          <button type="button" class="g3d-lightbox-nav is-next" id="g3d-lb-next" aria-label="Tác phẩm tiếp theo">›</button>
+          <div class="g3d-lightbox-toolbar" aria-label="Phóng to tác phẩm">
+            <button type="button" class="g3d-btn" id="g3d-zoom-out" title="Thu nhỏ">−</button>
+            <span id="g3d-zoom-val">100%</span>
+            <button type="button" class="g3d-btn" id="g3d-zoom-in" title="Phóng to">+</button>
+            <button type="button" class="g3d-btn" id="g3d-zoom-reset" title="Vừa khung">Vừa khung</button>
+          </div>
         </div>
-        <p class="rg-readout" id="room-readout" aria-live="polite">Đang dựng phòng…</p>
+        <aside class="g3d-lightbox-info">
+          <div class="g3d-lb-head">
+            <div>
+              <p class="g3d-lb-kicker" id="g3d-lb-kicker"></p>
+              <h2 class="g3d-lb-title" id="g3d-lb-title"></h2>
+              <p class="g3d-lb-author" id="g3d-lb-author"></p>
+            </div>
+            <button type="button" class="g3d-lb-close" id="g3d-lb-close" aria-label="Đóng khung ngắm tranh">×</button>
+          </div>
+          <div id="g3d-lb-body" style="display:flex;flex-direction:column;gap:12px;"></div>
+          <div class="g3d-lb-foot" id="g3d-lb-foot"></div>
+        </aside>
       </div>
+    </div>
 
-      <div class="rg-controls" aria-label="Điều khiển phòng tranh">
-        <button type="button" class="btn btn-outline btn-sm" data-room-cmd="left" title="Quay nhìn sang trái">◀ Trái</button>
-        <button type="button" class="btn btn-outline btn-sm" data-room-cmd="right" title="Quay nhìn sang phải">Phải ▶</button>
-        <button type="button" class="btn btn-outline btn-sm" data-room-cmd="near" title="Bước tới gần">Đến gần</button>
-        <button type="button" class="btn btn-outline btn-sm" data-room-cmd="far" title="Lùi ra xa">Ra xa</button>
-        <button type="button" class="btn btn-outline btn-sm" data-room-cmd="prev" title="Bức trước">← Bức trước</button>
-        <button type="button" class="btn btn-primary btn-sm" data-room-cmd="next" title="Bức tiếp theo">Bức tiếp →</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-room-cmd="back" title="Về lối vào">Lối vào</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-room-cmd="fs" title="Chiếm trọn màn hình">⛶ Toàn màn hình</button>
+    <!-- Dự phòng nếu trình duyệt tắt WebGL -->
+    <div class="g3d-fallback" id="g3d-fallback" hidden>
+      <div class="g3d-fallback-card">
+        <h2 style="font-family:'Playfair Display',serif;margin-top:0">Trình duyệt chưa bật đồ họa 3D (WebGL)</h2>
+        <p style="font-size:14px;color:rgba(246,241,230,0.78)">Bạn vẫn có thể tham quan toàn bộ bộ sưu tập tác phẩm ở chế độ Triển lãm 2D.</p>
+        <a class="g3d-btn g3d-btn-gold" href="visitor-gallery-preview.html" style="text-decoration:none">Mở Triển lãm 2D ↗</a>
       </div>
+    </div>
+  </div>
 
-      <div class="room-stage" id="room-stage" aria-busy="true"></div>
-      <p class="rg-hint">Kéo chuột để nhìn quanh · Lăn chuột hoặc phím ↑ ↓ để bước tới · Phím ← → để quay · Bấm vào tranh để đọc chi tiết · Phím F để toàn màn hình, Esc để thoát</p>
-      <div class="rg-strip" id="room-strip" aria-label="Danh sách tác phẩm trong phòng"></div>
-    </section>
-
-    <section class="editorial-invitation" aria-labelledby="room-invitation">
-      <div><p class="kicker">Rời phòng tranh</p><h2 id="room-invitation">Thấy bức nào khiến bạn dừng lâu?</h2><p>Viết vài dòng cho người vẽ, giáo viên sẽ đọc trên bảng Chấm điểm.</p></div>
-      <a class="btn btn-outline" href="visitor-art-feedback.html">Viết cảm nhận <span aria-hidden="true">↗</span></a>
-    </section>
-
-    <dialog class="visitor-dialog" id="artwork-dialog" aria-labelledby="artwork-dialog-title">
-      <form method="dialog" class="dialog-toolbar"><button class="btn btn-outline btn-sm" autofocus>Đóng <span aria-hidden="true">×</span></button></form>
-      <div id="artwork-details"></div>
-    </dialog>
-  </main>
   <script src="js/api.js"></script>
-  <script src="js/themes.js?v=2"></script>
-  <script src="js/layout.js"></script>
-  <script src="js/visitor.js"></script>
+  <script src="js/themes.js?v=3"></script>
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/gallery-3d.js"></script>
 </body>
 </html>

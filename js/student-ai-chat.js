@@ -465,13 +465,24 @@
   ];
 
   /* ---------- Khởi tạo ---------- */
-  document.addEventListener("DOMContentLoaded", function () {
+  var lucyBooted = false;
+  function bootLucy() {
+    if (lucyBooted) return;
+    if (!document.getElementById("lucy-chat-form")) return;
+    lucyBooted = true;
     loadConfig();
     loadState();
     loadContextData();
     initLucyChat();
     initSettingsPanel();
-  });
+  }
+
+  window.ArtCanvasAIBoot = bootLucy;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootLucy);
+  } else {
+    bootLucy();
+  }
 
   function loadConfig() {
     try {
@@ -617,13 +628,14 @@
   }
 
   function renderSuggestionChips(list) {
-    var wrap = document.querySelector(".sv-chat-suggestions");
+    var wrap = document.querySelector(".sv-chat-suggestions") || document.querySelector(".ac-ai-suggestions");
     if (!wrap || !Array.isArray(list) || list.length === 0) return;
+    var isFloatingWidget = Boolean(wrap.closest(".ac-ai-panel"));
     wrap.innerHTML = "";
     list.slice(0, 6).forEach(function (q) {
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "sv-chat-chip";
+      btn.className = isFloatingWidget ? "ac-ai-chip" : "sv-chat-chip";
       btn.setAttribute("data-lucy-q", q);
       btn.textContent = q;
       btn.addEventListener("click", function () { sendLucyQuestion(q); });
@@ -1103,15 +1115,25 @@
   function renderLucyMessages() {
     var box = document.getElementById("lucy-chat-messages");
     if (!box) return;
+    var isFloatingWidget = Boolean(box.closest(".ac-ai-panel"));
     box.innerHTML = "";
     lucyChatHistory.forEach(function (msg) {
       var row = document.createElement("div");
-      row.className = "sv-chat-msg " + (msg.role === "student" ? "is-student" : "is-lucy");
-      var avatarHtml = msg.role === "lucy"
-        ? '<img class="sv-chat-msg-avatar" src="assets/student/teacher-lucy.png" alt="Cô Lucy">'
-        : "";
-      var html = msg.role === "lucy" ? formatRichText(msg.text) : escapeHtml(msg.text).replace(/\n/g, "<br>");
-      row.innerHTML = avatarHtml + '<div class="sv-chat-bubble">' + html + "</div>";
+      if (isFloatingWidget) {
+        row.className = "ac-ai-msg " + (msg.role === "student" ? "is-user" : "is-bot");
+        var speaker = msg.role === "student" ? "BẠN" : "TRỢ LÝ AI";
+        var bodyHtml = msg.role === "lucy" ? formatRichText(msg.text) : escapeHtml(msg.text).replace(/\n/g, "<br>");
+        row.innerHTML =
+          '<span class="ac-ai-speaker">' + speaker + "</span>" +
+          '<div class="ac-ai-msg-body">' + bodyHtml + "</div>";
+      } else {
+        row.className = "sv-chat-msg " + (msg.role === "student" ? "is-student" : "is-lucy");
+        var avatarHtml = msg.role === "lucy"
+          ? '<img class="sv-chat-msg-avatar" src="assets/student/teacher-lucy.png" alt="Cô Lucy">'
+          : "";
+        var html = msg.role === "lucy" ? formatRichText(msg.text) : escapeHtml(msg.text).replace(/\n/g, "<br>");
+        row.innerHTML = avatarHtml + '<div class="sv-chat-bubble">' + html + "</div>";
+      }
       box.appendChild(row);
     });
     box.scrollTop = box.scrollHeight;

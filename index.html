@@ -3,14 +3,97 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ArtCanvas — Nhật Ký Họa Sĩ & Triển Lãm Nhỏ</title>
+  <title>ArtCanvas — Nhật Ký Họa Sĩ &amp; Triển Lãm Nhỏ</title>
   <meta name="description" content="ArtCanvas — hệ thống hỗ trợ giảng dạy và học tập Mỹ thuật: bố cục, màu sắc, phối cảnh.">
-  <meta http-equiv="refresh" content="0; url=visitor-art-overview.html">
-  <script>
-    window.location.replace("visitor-art-overview.html");
-  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css?v=16">
 </head>
-<body>
-  <p>Đang chuyển tới <a href="visitor-art-overview.html">Tổng quan Mỹ thuật</a>…</p>
+<body data-shell="1">
+  <iframe
+    id="atelier-app-frame"
+    class="atelier-app-frame"
+    title="ArtCanvas — Không gian Mỹ thuật"
+    allow="fullscreen; autoplay"
+    allowfullscreen
+  ></iframe>
+
+  <script>
+    (function () {
+      if (window.location.protocol === "file:") {
+        window.location.replace("visitor-art-overview.html");
+        return;
+      }
+
+      window.__ARTCANVAS_SHELL_ACTIVE = true;
+      window.__ARTCANVAS_SHELL_ROLE = "visitor";
+
+      var frame = document.getElementById("atelier-app-frame");
+      var ALLOWED_ROUTE = /^[a-z0-9][a-z0-9_-]*\.html([?#][^\s<>"']*)?$/i;
+
+      function sanitizeTarget(raw) {
+        if (!raw) return "visitor-art-overview.html";
+        var cleaned = String(raw).trim();
+        if (!ALLOWED_ROUTE.test(cleaned)) return "visitor-art-overview.html";
+        if (/^index\.html([?#]|$)/i.test(cleaned)) return "visitor-art-overview.html";
+        return cleaned;
+      }
+
+      var params = new URLSearchParams(window.location.search || "");
+      var initialTarget = sanitizeTarget(params.get("page"));
+      frame.src = initialTarget;
+
+      function updateShellUrl(relTarget) {
+        try {
+          var u = new URL(window.location.href);
+          u.search = relTarget && relTarget !== "visitor-art-overview.html"
+            ? "?page=" + encodeURIComponent(relTarget)
+            : "";
+          u.hash = "";
+          var nextUrl = u.pathname + u.search;
+          if (window.location.pathname + window.location.search !== nextUrl) {
+            window.history.replaceState(null, "", nextUrl);
+          }
+        } catch (_) {}
+      }
+
+      function syncFromFrame() {
+        try {
+          var win = frame.contentWindow;
+          var doc = frame.contentDocument;
+          if (!win || !doc) return;
+
+          var parts = (win.location.pathname || "").split("/");
+          var file = parts[parts.length - 1] || "visitor-art-overview.html";
+          if (/^index\.html$/i.test(file)) {
+            frame.src = "visitor-art-overview.html";
+            return;
+          }
+          var rel = file + (win.location.search || "") + (win.location.hash || "");
+          updateShellUrl(rel);
+
+          if (doc.title) document.title = doc.title;
+
+          var role = doc.body ? (doc.body.getAttribute("data-role") || "") : "";
+          window.__ARTCANVAS_SHELL_ROLE = role;
+
+          if (window.ArtThemes && doc.documentElement) {
+            var childTheme = doc.documentElement.getAttribute("data-art-theme");
+            if (childTheme) window.ArtThemes.applyTheme(childTheme, false);
+          }
+
+          if (window.ArtMusic && typeof window.ArtMusic.setContextRole === "function") {
+            window.ArtMusic.setContextRole(role);
+          }
+        } catch (_) {
+          // Ignore cross-frame timing edge cases
+        }
+      }
+
+      frame.addEventListener("load", syncFromFrame);
+    })();
+  </script>
+  <script src="js/themes.js?v=3"></script>
 </body>
 </html>
