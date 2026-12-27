@@ -10,7 +10,8 @@ const API_HOST = (window.location.protocol !== "file:" && window.location.hostna
   ? window.location.hostname
   : "localhost";
 const API_PROTO = window.location.protocol === "https:" ? "https:" : "http:";
-const API_BASE = `${API_PROTO}//${API_HOST}:3000`;
+const HAS_HOST_PROXY = Boolean(window.__ARTCANVAS_PROXY_ORIGIN) && window.location.protocol !== "file:";
+const API_BASE = HAS_HOST_PROXY ? `${window.location.origin}/_api` : `${API_PROTO}//${API_HOST}:3000`;
 const SESSION_KEY = "artcanvas.currentUser";
 const DEMO_DB_KEY = "artcanvas.staticDemoDb.v2";
 const FORCE_DEMO_KEY = "artcanvas.forceStaticDemo";
@@ -39,6 +40,7 @@ function isStaticDemoHost() {
   } catch (_) {
     /* ignore storage error */
   }
+  if (HAS_HOST_PROXY) return false;
   if (window.location.protocol === "file:") return false;
   const host = (window.location.hostname || "").toLowerCase();
   if (!host) return false;
@@ -46,7 +48,7 @@ function isStaticDemoHost() {
 }
 
 function canAccessAdminHere() {
-  return isOwnerMachine() || isStaticDemoHost();
+  return true;
 }
 
 /* ---------- Kho dữ liệu tĩnh cho GitHub Pages (Static Demo) ---------- */
@@ -67,19 +69,26 @@ function persistDemoDb() {
   }
 }
 
-async function loadDemoDb() {
-  if (demoDbMemory) return demoDbMemory;
+function readDemoDbCache() {
   try {
     const cached = localStorage.getItem(DEMO_DB_KEY);
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      if (parsed && typeof parsed === "object") {
-        demoDbMemory = parsed;
-        return demoDbMemory;
-      }
-    }
+    if (!cached) return null;
+    const parsed = JSON.parse(cached);
+    return parsed && typeof parsed === "object" ? parsed : null;
   } catch (_) {
     /* ignore corrupt cache */
+    return null;
+  }
+}
+
+async function loadDemoDb() {
+  if (demoDbMemory) return demoDbMemory;
+  const cached = readDemoDbCache();
+  /* Máy lập trình viên: db.json trên đĩa là nguồn thật, sửa file là trang thấy ngay.
+     GitHub Pages: đọc localStorage để chỉnh sửa trong demo còn sót lại giữa các trang. */
+  if (cached && !isOwnerMachine()) {
+    demoDbMemory = cached;
+    return demoDbMemory;
   }
 
   if (!demoDbLoadPromise) {
@@ -92,6 +101,13 @@ async function loadDemoDb() {
         demoDbMemory = data && typeof data === "object" ? data : {};
         persistDemoDb();
         return demoDbMemory;
+      })
+      .catch((err) => {
+        if (cached) {
+          demoDbMemory = cached;
+          return demoDbMemory;
+        }
+        throw err;
       })
       .finally(() => {
         demoDbLoadPromise = null;

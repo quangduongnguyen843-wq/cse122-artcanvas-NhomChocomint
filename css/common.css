@@ -9,12 +9,12 @@
 html[data-art-theme="van-gogh-starry-night"] {
   /* Mặc định: Vincent van Gogh — Đêm đầy sao (1889) */
   --theme-bg-image: url("../assets/themes/van-gogh-starry-night.jpg");
-  --theme-bg-scrim: linear-gradient(150deg, rgba(11, 21, 46, 0.56) 0%, rgba(19, 36, 74, 0.44) 50%, rgba(10, 20, 42, 0.62) 100%);
+  --theme-bg-scrim: linear-gradient(150deg, rgba(11, 21, 46, 0.16) 0%, rgba(19, 36, 74, 0.08) 50%, rgba(10, 20, 42, 0.24) 100%);
 
   /* Giấy bảo tàng & mực */
   --paper: #F5F0E3;
-  --surface: rgba(254, 251, 243, 0.96);
-  --stage-bg: rgba(247, 241, 227, 0.90);
+  --surface: rgba(254, 251, 243, 0.91);
+  --stage-bg: rgba(247, 241, 227, 0.74);
   --stage-border: rgba(242, 193, 78, 0.36);
   --cover-bg: #EFE7D4;
   --cover-border: #D2C3A3;
@@ -43,8 +43,8 @@ html[data-art-theme="van-gogh-starry-night"] {
   --danger-tint: #FBE9E9;
 
   /* Thanh điều hướng kiểu phòng trưng bày */
-  --chrome-bg: rgba(15, 29, 60, 0.94);
-  --chrome-foot-bg: rgba(11, 22, 47, 0.96);
+  --chrome-bg: rgba(15, 29, 60, 0.86);
+  --chrome-foot-bg: rgba(11, 22, 47, 0.90);
   --chrome-ink: #FAF5E6;
   --chrome-muted: #B8C4DD;
   --chrome-border: rgba(242, 193, 78, 0.28);
@@ -73,10 +73,10 @@ html[data-art-theme="van-gogh-starry-night"] {
 
 html[data-art-theme="van-gogh-sunflowers"] {
   --theme-bg-image: url("../assets/themes/van-gogh-sunflowers.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(64, 46, 12, 0.56) 0%, rgba(118, 86, 16, 0.44) 52%, rgba(52, 38, 12, 0.62) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(64, 46, 12, 0.16) 0%, rgba(118, 86, 16, 0.08) 52%, rgba(52, 38, 12, 0.24) 100%);
   --paper: #FBF4DC;
-  --surface: rgba(255, 252, 240, 0.96);
-  --stage-bg: rgba(251, 244, 220, 0.91);
+  --surface: rgba(255, 252, 240, 0.91);
+  --stage-bg: rgba(251, 244, 220, 0.75);
   --stage-border: rgba(198, 139, 10, 0.38);
   --cover-bg: #F5E9C3;
   --cover-border: #D9C37E;
@@ -98,8 +98,8 @@ html[data-art-theme="van-gogh-sunflowers"] {
   --moss-tint: #EBF2DF;
   --amber: #A67306;
   --amber-tint: #FCF2CE;
-  --chrome-bg: rgba(58, 42, 14, 0.94);
-  --chrome-foot-bg: rgba(45, 32, 10, 0.96);
+  --chrome-bg: rgba(58, 42, 14, 0.86);
+  --chrome-foot-bg: rgba(45, 32, 10, 0.90);
   --chrome-ink: #FDF8E6;
   --chrome-muted: #DECFA7;
   --chrome-border: rgba(244, 196, 48, 0.30);
@@ -111,10 +111,10 @@ html[data-art-theme="van-gogh-sunflowers"] {
 
 html[data-art-theme="monet-sunrise"] {
   --theme-bg-image: url("../assets/themes/monet-sunrise.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(32, 48, 63, 0.56) 0%, rgba(56, 78, 97, 0.44) 50%, rgba(36, 48, 60, 0.62) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(32, 48, 63, 0.16) 0%, rgba(56, 78, 97, 0.08) 50%, rgba(36, 48, 60, 0.24) 100%);
   --paper: #F1F4F5;
-  --surface: rgba(251, 253, 253, 0.96);
-  --stage-bg: rgba(241, 244, 246, 0.90);
+  --surface: rgba(251, 253, 253, 0.91);
+  --stage-bg: rgba(241, 244, 246, 0.74);
   --stage-border: rgba(212, 85, 52, 0.30);
   --cover-bg: #E7ECEF;
   --cover-border: #C4CFD6;
@@ -136,8 +136,8 @@ html[data-art-theme="monet-sunrise"] {
   --moss-tint: #E6F1ED;
   --amber: #B26E24;
   --amber-tint: #FBF0E0;
-  --chrome-bg: rgba(34, 51, 66, 0.94);
-  --chrome-foot-bg: rgba(25, 39, 51, 0.96);
+  --chrome-bg: rgba(34, 51, 66, 0.86);
+  --chrome-foot-bg: rgba(25, 39, 51, 0.90);
   --chrome-ink: #F5F7F8;
   --chrome-muted: #B9C8D4;
   --chrome-border: rgba(232, 112, 80, 0.32);
@@ -149,10 +149,10 @@ html[data-art-theme="monet-sunrise"] {
 
 html[data-art-theme="monet-water-lilies"] {
   --theme-bg-image: url("../assets/themes/monet-water-lilies.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(24, 46, 42, 0.56) 0%, rgba(44, 75, 71, 0.44) 52%, rgba(28, 44, 46, 0.62) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(24, 46, 42, 0.16) 0%, rgba(44, 75, 71, 0.08) 52%, rgba(28, 44, 46, 0.24) 100%);
   --paper: #F1F5F2;
-  --surface: rgba(250, 253, 251, 0.96);
-  --stage-bg: rgba(240, 246, 242, 0.90);
+  --surface: rgba(250, 253, 251, 0.91);
+  --stage-bg: rgba(240, 246, 242, 0.74);
   --stage-border: rgba(79, 119, 90, 0.34);
   --cover-bg: #E6EFE9;
   --cover-border: #C1D2C7;
@@ -174,8 +174,8 @@ html[data-art-theme="monet-water-lilies"] {
   --moss-tint: #E6F2E8;
   --amber: #9E6E2B;
   --amber-tint: #F9EFE0;
-  --chrome-bg: rgba(29, 53, 49, 0.94);
-  --chrome-foot-bg: rgba(21, 40, 37, 0.96);
+  --chrome-bg: rgba(29, 53, 49, 0.86);
+  --chrome-foot-bg: rgba(21, 40, 37, 0.90);
   --chrome-ink: #F4F8F5;
   --chrome-muted: #B6CEC8;
   --chrome-border: rgba(229, 169, 180, 0.32);
@@ -187,10 +187,10 @@ html[data-art-theme="monet-water-lilies"] {
 
 html[data-art-theme="hokusai-great-wave"] {
   --theme-bg-image: url("../assets/themes/hokusai-great-wave.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(14, 38, 66, 0.56) 0%, rgba(25, 60, 98, 0.42) 52%, rgba(14, 34, 58, 0.62) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(14, 38, 66, 0.16) 0%, rgba(25, 60, 98, 0.08) 52%, rgba(14, 34, 58, 0.24) 100%);
   --paper: #F6EFE2;
-  --surface: rgba(254, 251, 244, 0.96);
-  --stage-bg: rgba(246, 239, 226, 0.91);
+  --surface: rgba(254, 251, 244, 0.91);
+  --stage-bg: rgba(246, 239, 226, 0.75);
   --stage-border: rgba(21, 66, 115, 0.30);
   --cover-bg: #EDE4D3;
   --cover-border: #CBBFA6;
@@ -212,8 +212,8 @@ html[data-art-theme="hokusai-great-wave"] {
   --moss-tint: #E6F0EE;
   --amber: #A66D1A;
   --amber-tint: #FAF0DC;
-  --chrome-bg: rgba(17, 45, 78, 0.94);
-  --chrome-foot-bg: rgba(12, 34, 60, 0.96);
+  --chrome-bg: rgba(17, 45, 78, 0.86);
+  --chrome-foot-bg: rgba(12, 34, 60, 0.90);
   --chrome-ink: #F8F3E8;
   --chrome-muted: #B6CAE0;
   --chrome-border: rgba(240, 217, 181, 0.28);
@@ -225,10 +225,10 @@ html[data-art-theme="hokusai-great-wave"] {
 
 html[data-art-theme="vermeer-pearl-earring"] {
   --theme-bg-image: url("../assets/themes/vermeer-pearl-earring.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(16, 15, 14, 0.62) 0%, rgba(28, 34, 48, 0.50) 52%, rgba(14, 13, 12, 0.68) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(16, 15, 14, 0.18) 0%, rgba(28, 34, 48, 0.10) 52%, rgba(14, 13, 12, 0.26) 100%);
   --paper: #F7F2E8;
-  --surface: rgba(254, 251, 245, 0.96);
-  --stage-bg: rgba(247, 242, 232, 0.91);
+  --surface: rgba(254, 251, 245, 0.91);
+  --stage-bg: rgba(247, 242, 232, 0.75);
   --stage-border: rgba(214, 162, 68, 0.36);
   --cover-bg: #EFE7D7;
   --cover-border: #D4C5A9;
@@ -250,8 +250,8 @@ html[data-art-theme="vermeer-pearl-earring"] {
   --moss-tint: #E9EFE6;
   --amber: #A86C14;
   --amber-tint: #FDF2DA;
-  --chrome-bg: rgba(22, 20, 19, 0.95);
-  --chrome-foot-bg: rgba(15, 14, 13, 0.97);
+  --chrome-bg: rgba(22, 20, 19, 0.87);
+  --chrome-foot-bg: rgba(15, 14, 13, 0.91);
   --chrome-ink: #FAF5EC;
   --chrome-muted: #C4BBA9;
   --chrome-border: rgba(230, 194, 122, 0.28);
@@ -263,10 +263,10 @@ html[data-art-theme="vermeer-pearl-earring"] {
 
 html[data-art-theme="klimt-the-kiss"] {
   --theme-bg-image: url("../assets/themes/klimt-the-kiss.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(36, 28, 17, 0.58) 0%, rgba(58, 45, 24, 0.46) 52%, rgba(28, 22, 14, 0.64) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(36, 28, 17, 0.16) 0%, rgba(58, 45, 24, 0.08) 52%, rgba(28, 22, 14, 0.24) 100%);
   --paper: #F9F4E8;
-  --surface: rgba(255, 252, 245, 0.96);
-  --stage-bg: rgba(249, 244, 232, 0.91);
+  --surface: rgba(255, 252, 245, 0.91);
+  --stage-bg: rgba(249, 244, 232, 0.75);
   --stage-border: rgba(198, 146, 20, 0.40);
   --cover-bg: #F3EAD3;
   --cover-border: #D9C38A;
@@ -288,8 +288,8 @@ html[data-art-theme="klimt-the-kiss"] {
   --moss-tint: #EBF2E6;
   --amber: #9E700D;
   --amber-tint: #FDF4D7;
-  --chrome-bg: rgba(38, 30, 20, 0.95);
-  --chrome-foot-bg: rgba(28, 21, 14, 0.97);
+  --chrome-bg: rgba(38, 30, 20, 0.87);
+  --chrome-foot-bg: rgba(28, 21, 14, 0.91);
   --chrome-ink: #FDF8EC;
   --chrome-muted: #D5C8AD;
   --chrome-border: rgba(229, 185, 59, 0.34);
@@ -302,10 +302,10 @@ html[data-art-theme="klimt-the-kiss"] {
 html[data-art-theme="vn-to-ngoc-van-hoa-hue"] {
   /* Tô Ngọc Vân — Thiếu nữ bên hoa huệ (1943) */
   --theme-bg-image: url("../assets/themes/vn-to-ngoc-van-hoa-hue.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(28, 41, 44, 0.56) 0%, rgba(56, 76, 72, 0.44) 52%, rgba(24, 34, 38, 0.62) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(28, 41, 44, 0.16) 0%, rgba(56, 76, 72, 0.08) 52%, rgba(24, 34, 38, 0.24) 100%);
   --paper: #F9F6EE;
-  --surface: rgba(255, 253, 248, 0.96);
-  --stage-bg: rgba(249, 246, 238, 0.91);
+  --surface: rgba(255, 253, 248, 0.91);
+  --stage-bg: rgba(249, 246, 238, 0.75);
   --stage-border: rgba(34, 75, 122, 0.30);
   --cover-bg: #F1EDE0;
   --cover-border: #D2CBB8;
@@ -327,8 +327,8 @@ html[data-art-theme="vn-to-ngoc-van-hoa-hue"] {
   --moss-tint: #E7F2EB;
   --amber: #A67518;
   --amber-tint: #FCF4DF;
-  --chrome-bg: rgba(29, 43, 45, 0.95);
-  --chrome-foot-bg: rgba(21, 32, 34, 0.97);
+  --chrome-bg: rgba(29, 43, 45, 0.87);
+  --chrome-foot-bg: rgba(21, 32, 34, 0.91);
   --chrome-ink: #FAF7EE;
   --chrome-muted: #C2CEC9;
   --chrome-border: rgba(226, 198, 133, 0.34);
@@ -341,10 +341,10 @@ html[data-art-theme="vn-to-ngoc-van-hoa-hue"] {
 html[data-art-theme="vn-to-ngoc-van-hai-thieu-nu"] {
   /* Tô Ngọc Vân — Hai thiếu nữ và em bé (1944) */
   --theme-bg-image: url("../assets/themes/vn-to-ngoc-van-hai-thieu-nu.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(52, 36, 20, 0.56) 0%, rgba(92, 65, 30, 0.44) 52%, rgba(44, 30, 16, 0.62) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(52, 36, 20, 0.16) 0%, rgba(92, 65, 30, 0.08) 52%, rgba(44, 30, 16, 0.24) 100%);
   --paper: #FAF3E3;
-  --surface: rgba(255, 252, 244, 0.96);
-  --stage-bg: rgba(250, 243, 227, 0.91);
+  --surface: rgba(255, 252, 244, 0.91);
+  --stage-bg: rgba(250, 243, 227, 0.75);
   --stage-border: rgba(182, 114, 24, 0.34);
   --cover-bg: #F3E7CB;
   --cover-border: #D9C395;
@@ -366,8 +366,8 @@ html[data-art-theme="vn-to-ngoc-van-hai-thieu-nu"] {
   --moss-tint: #E7F1EA;
   --amber: #A66B12;
   --amber-tint: #FDF2DA;
-  --chrome-bg: rgba(54, 37, 21, 0.95);
-  --chrome-foot-bg: rgba(41, 27, 14, 0.97);
+  --chrome-bg: rgba(54, 37, 21, 0.87);
+  --chrome-foot-bg: rgba(41, 27, 14, 0.91);
   --chrome-ink: #FDF7EA;
   --chrome-muted: #DECBB1;
   --chrome-border: rgba(235, 185, 79, 0.34);
@@ -380,10 +380,10 @@ html[data-art-theme="vn-to-ngoc-van-hai-thieu-nu"] {
 html[data-art-theme="vn-do-duc-thuan-song-hong"] {
   /* Đỗ Đức Thuận — Thuyền trên bến Sông Hồng */
   --theme-bg-image: url("../assets/themes/vn-do-duc-thuan-song-hong.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(44, 30, 19, 0.56) 0%, rgba(82, 56, 33, 0.44) 52%, rgba(36, 24, 15, 0.62) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(44, 30, 19, 0.16) 0%, rgba(82, 56, 33, 0.08) 52%, rgba(36, 24, 15, 0.24) 100%);
   --paper: #F7F0DF;
-  --surface: rgba(254, 250, 240, 0.96);
-  --stage-bg: rgba(247, 240, 223, 0.91);
+  --surface: rgba(254, 250, 240, 0.91);
+  --stage-bg: rgba(247, 240, 223, 0.75);
   --stage-border: rgba(162, 79, 34, 0.32);
   --cover-bg: #EFE2C7;
   --cover-border: #D2BA8F;
@@ -405,8 +405,8 @@ html[data-art-theme="vn-do-duc-thuan-song-hong"] {
   --moss-tint: #EDF2E5;
   --amber: #A6731E;
   --amber-tint: #FBF2DD;
-  --chrome-bg: rgba(45, 31, 20, 0.95);
-  --chrome-foot-bg: rgba(33, 22, 13, 0.97);
+  --chrome-bg: rgba(45, 31, 20, 0.87);
+  --chrome-foot-bg: rgba(33, 22, 13, 0.91);
   --chrome-ink: #FCF6E8;
   --chrome-muted: #D8C7AE;
   --chrome-border: rgba(227, 185, 106, 0.34);
@@ -419,10 +419,10 @@ html[data-art-theme="vn-do-duc-thuan-song-hong"] {
 html[data-art-theme="vn-dong-ho-dam-cuoi-chuot"] {
   /* Tranh dân gian Đông Hồ — Đám cưới chuột */
   --theme-bg-image: url("../assets/themes/vn-dong-ho-dam-cuoi-chuot.jpg");
-  --theme-bg-scrim: linear-gradient(155deg, rgba(35, 25, 20, 0.58) 0%, rgba(62, 43, 32, 0.46) 52%, rgba(28, 20, 16, 0.64) 100%);
+  --theme-bg-scrim: linear-gradient(155deg, rgba(35, 25, 20, 0.16) 0%, rgba(62, 43, 32, 0.08) 52%, rgba(28, 20, 16, 0.24) 100%);
   --paper: #F9F3E4;
-  --surface: rgba(255, 252, 244, 0.96);
-  --stage-bg: rgba(249, 243, 228, 0.91);
+  --surface: rgba(255, 252, 244, 0.91);
+  --stage-bg: rgba(249, 243, 228, 0.75);
   --stage-border: rgba(173, 47, 34, 0.34);
   --cover-bg: #F2E7CE;
   --cover-border: #D8C496;
@@ -444,8 +444,8 @@ html[data-art-theme="vn-dong-ho-dam-cuoi-chuot"] {
   --moss-tint: #E6F0EA;
   --amber: #AD720B;
   --amber-tint: #FDF3D9;
-  --chrome-bg: rgba(36, 26, 22, 0.95);
-  --chrome-foot-bg: rgba(26, 18, 15, 0.97);
+  --chrome-bg: rgba(36, 26, 22, 0.87);
+  --chrome-foot-bg: rgba(26, 18, 15, 0.91);
   --chrome-ink: #FCF7EA;
   --chrome-muted: #D7C8B5;
   --chrome-border: rgba(233, 180, 56, 0.34);
@@ -482,8 +482,8 @@ html[data-art-theme="atelier-classic"] {
   --moss-tint: #EDF3E2;
   --amber: #B45309;
   --amber-tint: #FBF0DF;
-  --chrome-bg: rgba(250, 248, 245, 0.94);
-  --chrome-foot-bg: #FAF8F5;
+  --chrome-bg: rgba(250, 248, 245, 0.74);
+  --chrome-foot-bg: rgba(250, 248, 245, 0.78);
   --chrome-ink: #1C1917;
   --chrome-muted: #57534E;
   --chrome-border: #292524;
@@ -532,9 +532,10 @@ body::before {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  filter: saturate(1.22) contrast(1.06) brightness(1.04);
   translate: var(--bg-px, 0px) var(--bg-py, 0px);
   animation: painter-drift 36s ease-in-out infinite alternate;
-  transition: background-image 0.45s ease, translate 0.2s ease-out;
+  transition: background-image 0.45s ease, translate 0.2s ease-out, filter 0.35s ease;
   will-change: transform, translate;
 }
 
@@ -545,13 +546,14 @@ body::after {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(520px circle at var(--cursor-x, 50%) var(--cursor-y, 35%), color-mix(in srgb, var(--chrome-accent) 16%, transparent), transparent 66%),
+    radial-gradient(560px circle at var(--cursor-x, 50%) var(--cursor-y, 35%), color-mix(in srgb, var(--chrome-accent) 22%, transparent), transparent 64%),
     var(--theme-bg-scrim);
   transition: background 0.35s ease;
 }
 
 html[data-art-theme="atelier-classic"] body::before {
   animation: none;
+  filter: none;
 }
 
 @keyframes painter-drift {
@@ -1510,8 +1512,16 @@ select.form-control {
   font-family: var(--font-display);
   font-weight: 900;
   font-size: 19px;
-  border-radius: var(--radius-sm);
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+}
+
+.brand-mark-glyph {
+  width: 88%;
+  height: 88%;
+  display: block;
+  transform: translate(0, 0);
 }
 
 .brand-name {
@@ -1571,12 +1581,13 @@ select.form-control {
 }
 
 html:not([data-art-theme="atelier-classic"]) .visitor-main {
-  margin: 24px auto 40px;
+  margin: 28px auto 48px;
+  width: calc(100% - clamp(28px, 6vw, 96px));
   background: var(--stage-bg);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--stage-border);
+  backdrop-filter: blur(8px) saturate(1.16);
+  border: 1px solid color-mix(in srgb, var(--chrome-accent) 42%, var(--stage-border));
   border-radius: var(--radius-lg);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 28px 68px -22px rgba(8, 15, 34, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 30px 76px -18px rgba(8, 15, 34, 0.54);
 }
 
 .visitor-footer {
@@ -1900,13 +1911,13 @@ html:not([data-art-theme="atelier-classic"]) .visitor-main {
 }
 
 html:not([data-art-theme="atelier-classic"]) .app-main {
-  margin: 22px auto 36px;
-  width: calc(100% - 36px);
+  margin: 28px auto 44px;
+  width: calc(100% - clamp(48px, 7vw, 120px));
   background: var(--stage-bg);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--stage-border);
+  backdrop-filter: blur(8px) saturate(1.16);
+  border: 1px solid color-mix(in srgb, var(--chrome-accent) 42%, var(--stage-border));
   border-radius: var(--radius-lg);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 28px 68px -22px rgba(8, 15, 34, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 30px 76px -18px rgba(8, 15, 34, 0.54);
 }
 
 .sidebar-overlay {
@@ -3280,4 +3291,503 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
   .ai3-stepper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* =========================================================
+   FLOATING ATELIER MUSIC PLAYER (YouTube + Pentatonic Synth)
+========================================================= */
+.atelier-music-dock {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 165;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+}
+
+.atelier-music-panel {
+  width: min(332px, calc(100vw - 24px));
+  background: var(--surface, rgba(251, 248, 243, 0.96));
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line, rgba(25, 29, 36, 0.14));
+  border-radius: 18px;
+  padding: 14px 15px;
+  box-shadow: var(--shadow-pop, 0 18px 40px rgba(17, 19, 25, 0.22));
+  color: var(--ink, #171a21);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+/* Keep non-zero painted box when collapsed so YouTube audio keeps playing smoothly */
+.atelier-music-panel.is-collapsed {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  width: 180px;
+  height: 102px;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  overflow: hidden;
+  opacity: 0.008;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.atelier-music-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.atelier-music-kicker {
+  margin: 0 0 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vermilion, #9c4a2b);
+}
+
+.atelier-music-title {
+  margin: 0;
+  font-family: var(--font-display, "Playfair Display", "Times New Roman", serif);
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink, #171a21);
+}
+
+.atelier-music-artist {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--stone, #616774);
+}
+
+.atelier-music-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--soft-border, rgba(25, 29, 36, 0.12));
+  background: var(--paper, #f4efe6);
+  color: var(--ink, #171a21);
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.atelier-music-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.atelier-music-mode-btn {
+  padding: 6px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--soft-border, rgba(25, 29, 36, 0.12));
+  background: var(--paper, #f4efe6);
+  color: var(--ink-soft, #3d434f);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.atelier-music-mode-btn.is-active {
+  background: var(--indigo, #24466b);
+  border-color: var(--indigo, #24466b);
+  color: #fff;
+}
+
+.atelier-music-stage-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #14171f;
+  margin-bottom: 10px;
+  border: 1px solid rgba(25, 29, 36, 0.14);
+}
+
+.atelier-music-stage-wrap[hidden],
+.atelier-music-synth-card[hidden] {
+  display: none;
+}
+
+.atelier-music-stage,
+.atelier-music-stage-wrap iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+}
+
+.atelier-music-stage-hint {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(251, 248, 243, 0.92);
+  background: radial-gradient(circle at center, rgba(36, 70, 107, 0.48), rgba(20, 23, 31, 0.92));
+  pointer-events: none;
+}
+
+.atelier-music-synth-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  background: linear-gradient(135deg, rgba(156, 74, 43, 0.08), rgba(36, 70, 107, 0.09));
+  border: 1px solid var(--soft-border, rgba(25, 29, 36, 0.1));
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.atelier-music-synth-card strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink, #171a21);
+}
+
+.atelier-music-synth-card p {
+  margin: 0;
+  color: var(--stone, #616774);
+  font-size: 11.5px;
+}
+
+.atelier-music-wave {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.atelier-music-wave span {
+  width: 3px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--vermilion, #9c4a2b);
+  transition: height 0.2s ease;
+}
+
+.atelier-music-dock.is-playing .atelier-music-wave span {
+  animation: atelierMusicBar 0.95s ease-in-out infinite alternate;
+}
+
+.atelier-music-dock.is-playing .atelier-music-wave span:nth-child(2) { animation-delay: 0.15s; }
+.atelier-music-dock.is-playing .atelier-music-wave span:nth-child(3) { animation-delay: 0.3s; }
+.atelier-music-dock.is-playing .atelier-music-wave span:nth-child(4) { animation-delay: 0.45s; }
+.atelier-music-dock.is-playing .atelier-music-wave span:nth-child(5) { animation-delay: 0.22s; }
+
+@keyframes atelierMusicBar {
+  from { height: 6px; }
+  to { height: 22px; }
+}
+
+.atelier-music-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.atelier-music-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--soft-border, rgba(25, 29, 36, 0.14));
+  background: var(--paper, #f4efe6);
+  color: var(--ink, #171a21);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.atelier-music-icon-btn:hover {
+  border-color: var(--vermilion, #9c4a2b);
+}
+
+.atelier-music-slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--vermilion, #9c4a2b);
+  cursor: pointer;
+}
+
+.atelier-music-vol-label {
+  width: 36px;
+  text-align: right;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--stone, #616774);
+}
+
+.atelier-music-url-form {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.atelier-music-url-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--soft-border, rgba(25, 29, 36, 0.16));
+  background: #fff;
+  color: var(--ink, #171a21);
+  font-size: 12px;
+}
+
+.atelier-music-url-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: none;
+  background: var(--vermilion, #9c4a2b);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.atelier-music-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--stone, #616774);
+}
+
+.atelier-music-status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.atelier-music-foot-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.atelier-music-reset-btn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--stone, #616774);
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.atelier-music-ext-link {
+  color: var(--indigo, #24466b);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.atelier-music-ext-link:hover {
+  text-decoration: underline;
+}
+
+.atelier-music-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  background: rgba(24, 27, 34, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 30px rgba(13, 16, 22, 0.28);
+  color: #fbf8f3;
+}
+
+.atelier-music-disc-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(212, 175, 112, 0.7);
+  background: #1a1e26;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.atelier-music-disc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+}
+
+.atelier-music-dock.is-playing .atelier-music-disc-img {
+  animation: atelierMusicSpin 9s linear infinite;
+}
+
+@keyframes atelierMusicSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.atelier-music-play-badge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(17, 20, 26, 0.36);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.atelier-music-pill-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  color: inherit;
+  cursor: pointer;
+  max-width: 185px;
+}
+
+.atelier-music-pill-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fbf8f3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.atelier-music-pill-sub {
+  font-size: 10.5px;
+  line-height: 1.25;
+  color: rgba(251, 248, 243, 0.74);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  .atelier-music-dock {
+    right: 12px;
+    bottom: 12px;
+  }
+  .atelier-music-pill-meta {
+    max-width: 138px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atelier-music-dock.is-playing .atelier-music-disc-img,
+  .atelier-music-dock.is-playing .atelier-music-wave span {
+    animation: none !important;
+  }
+}
+
+/* ---------- Nền kính mờ trong suốt toàn hệ thống (Visitor / Student / Teacher / Admin) ---------- */
+html:not([data-art-theme="atelier-classic"]) .app-sidebar,
+html:not([data-art-theme="atelier-classic"]) .app-header,
+html:not([data-art-theme="atelier-classic"]) .card,
+html:not([data-art-theme="atelier-classic"]) .kpi-card,
+html:not([data-art-theme="atelier-classic"]) .stat-card,
+html:not([data-art-theme="atelier-classic"]) .sv-assignment-card,
+html:not([data-art-theme="atelier-classic"]) .sv-lesson-card,
+html:not([data-art-theme="atelier-classic"]) .sv-lucy-chat,
+html:not([data-art-theme="atelier-classic"]) .sv-chat-messages,
+html:not([data-art-theme="atelier-classic"]) .editorial-cover,
+html:not([data-art-theme="atelier-classic"]) .editorial-masthead,
+html:not([data-art-theme="atelier-classic"]) .visitor-dialog,
+html:not([data-art-theme="atelier-classic"]) .modal,
+html:not([data-art-theme="atelier-classic"]) .table-wrap,
+html:not([data-art-theme="atelier-classic"]) .theme-pill-btn,
+html:not([data-art-theme="atelier-classic"]) .theme-card {
+  -webkit-backdrop-filter: blur(10px) saturate(118%);
+  backdrop-filter: blur(10px) saturate(118%);
+}
+
+html:not([data-art-theme="atelier-classic"]) .editorial-cover,
+html:not([data-art-theme="atelier-classic"]) .editorial-masthead {
+  background: color-mix(in srgb, var(--cover-bg) 62%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .visitor-dialog,
+html:not([data-art-theme="atelier-classic"]) .sv-chat-messages,
+html:not([data-art-theme="atelier-classic"]) .sv-lucy-chat,
+html:not([data-art-theme="atelier-classic"]) .sv-lucy-settings,
+html:not([data-art-theme="atelier-classic"]) .sv-assignment-card,
+html:not([data-art-theme="atelier-classic"]) .sv-lesson-card {
+  background: color-mix(in srgb, var(--paper) 64%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .sv-chat-msg.is-lucy .sv-chat-bubble {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+html:not([data-art-theme="atelier-classic"]) .card,
+html:not([data-art-theme="atelier-classic"]) .kpi-card,
+html:not([data-art-theme="atelier-classic"]) .stat-card,
+html:not([data-art-theme="atelier-classic"]) .table-wrap,
+html:not([data-art-theme="atelier-classic"]) .panel {
+  background: var(--surface);
+}
+
+html:not([data-art-theme="atelier-classic"]) table thead th {
+  background: color-mix(in srgb, var(--paper) 58%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .form-control,
+html:not([data-art-theme="atelier-classic"]) input[type="text"],
+html:not([data-art-theme="atelier-classic"]) input[type="email"],
+html:not([data-art-theme="atelier-classic"]) input[type="password"],
+html:not([data-art-theme="atelier-classic"]) input[type="search"],
+html:not([data-art-theme="atelier-classic"]) input[type="number"],
+html:not([data-art-theme="atelier-classic"]) select,
+html:not([data-art-theme="atelier-classic"]) textarea {
+  background: color-mix(in srgb, #ffffff 72%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .data-table tbody tr:hover {
+  background: color-mix(in srgb, var(--indigo-tint) 58%, transparent);
+}
+
+html:not([data-art-theme="atelier-classic"]) .badge,
+html:not([data-art-theme="atelier-classic"]) .sv-countdown,
+html:not([data-art-theme="atelier-classic"]) .status-pill {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }

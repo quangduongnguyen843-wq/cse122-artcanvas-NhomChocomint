@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/common.css?v=4">
   <link rel="stylesheet" href="css/student.css">
 </head>
 <body data-role="student" data-page="student-gallery" data-resource="artworks">
@@ -21,6 +21,10 @@
         Không gian trưng bày riêng: chiêm ngưỡng tác phẩm dưới ánh đèn rọi bảo tàng, phóng to soi từng nét cọ
         và kéo thanh so sánh "Trước &amp; Sau sửa" theo nhận xét giáo viên.
       </p>
+      <div class="sg-viewswitch" role="group" aria-label="Chọn cách xem phòng tranh">
+        <span class="sg-viewopt is-active" aria-current="page">Xem lướt</span>
+        <a class="sg-viewopt" href="visitor-gallery-3d.html" title="Đi bộ trong phòng tranh 3D theo bố trí của giáo viên">Xem phòng tranh 3D</a>
+      </div>
     </header>
 
     <section id="api-status" class="api-status" aria-live="polite">
@@ -135,8 +139,8 @@
   </main>
 
   <script src="js/api.js"></script>
-  <script src="js/themes.js"></script>
-  <script src="js/layout.js"></script>
+  <script src="js/themes.js?v=2"></script>
+  <script src="js/layout.js?v=4"></script>
   <script src="js/student-gallery.js"></script>
 </body>
 </html>

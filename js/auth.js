@@ -217,24 +217,34 @@
       submitBtn.textContent = "Đang kiểm tra…";
 
       try {
-        var users = await apiGet("users");
-        var found = (users || []).find(function (u) {
-          return String(u.email || "").trim().toLowerCase() === email;
-        });
-
-        var okPwd = found ? await verifyAccountPassword(found, password) : false;
-        if (!okPwd) {
-          showFormError("login-error", "Email hoặc mật khẩu không chính xác.");
-          return;
-        }
-        if (found.status !== "active") {
-          showFormError("login-error", "Tài khoản này đang bị Quản trị viên khóa hoặc lưu trữ.");
-          return;
-        }
-        var adminAllowed = typeof canAccessAdminHere === "function" ? canAccessAdminHere() : isOwnerMachine();
-        if (found.role === "admin" && !adminAllowed) {
-          showFormError("login-error", "Quyền Quản trị viên chỉ được đăng nhập trên máy chủ Admin hoặc bản Demo trực tuyến.");
-          return;
+        var found = null;
+        if (typeof HAS_HOST_PROXY !== "undefined" && HAS_HOST_PROXY) {
+          try {
+            found = await apiPost("auth/login", { email: email, password: password });
+          } catch (loginErr) {
+            var msg = String(loginErr && loginErr.message || "");
+            var cleanMsg = msg.indexOf(" — ") !== -1 ? msg.split(" — ").slice(1).join(" — ") : msg;
+            try {
+              var parsedErr = JSON.parse(cleanMsg);
+              if (parsedErr && parsedErr.error) cleanMsg = parsedErr.error;
+            } catch (_) {}
+            showFormError("login-error", cleanMsg || "Email hoặc mật khẩu không chính xác.");
+            return;
+          }
+        } else {
+          var users = await apiGet("users");
+          found = (users || []).find(function (u) {
+            return String(u.email || "").trim().toLowerCase() === email;
+          });
+          var okPwd = found ? await verifyAccountPassword(found, password) : false;
+          if (!okPwd) {
+            showFormError("login-error", "Email hoặc mật khẩu không chính xác.");
+            return;
+          }
+          if (found.status !== "active") {
+            showFormError("login-error", "Tài khoản này đang bị Quản trị viên khóa hoặc lưu trữ.");
+            return;
+          }
         }
 
         setCurrentUser(found);
