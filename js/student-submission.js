@@ -136,12 +136,15 @@
 
     artworkSelect.innerHTML = '<option value="">— Chọn tác phẩm từ Xưởng —</option>';
     var selectable = allArtworks.filter(function (a) {
-      return a.status === "draft" || a.status === "revised" || a.status === "graded";
+      return a.status === "draft" || a.status === "revised" || a.status === "graded" || a.status === "submitted";
+    });
+    selectable.sort(function (a, b) {
+      return new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0);
     });
     selectable.forEach(function (a) {
       var opt = document.createElement("option");
       opt.value = String(a.id);
-      opt.textContent = a.tieuDe + " (v" + a.version + " — " + getStatusLabel(a.status) + ")";
+      opt.textContent = a.tieuDe + " (v" + (a.version || 1) + " — " + getStatusLabel(a.status) + ")";
       artworkSelect.appendChild(opt);
     });
 
