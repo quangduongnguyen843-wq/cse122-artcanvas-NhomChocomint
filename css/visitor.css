@@ -9,6 +9,76 @@
 .cover-copy > p:not(.folio), .editorial-masthead p:not(.folio) { color: var(--stone); max-width: 49ch; font-size: clamp(.98rem, 1.5vw, 1.12rem); }
 .editorial-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 24px; }
 .text-link { color: var(--indigo); font-weight: 700; text-decoration: underline; text-underline-offset: .28em; }
+
+/* Nút CTA "Xem toàn bộ triển lãm" cỡ lớn trang trọng, nổi bật, mở thẳng cửa Bảo tàng 3D */
+.btn-grand-exhibition {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 28px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 226, 154, 0.78);
+  background: linear-gradient(135deg, #c2410c 0%, #9a2f0c 46%, #d49428 100%);
+  color: #fffdf7 !important;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.85vw, 1.38rem);
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  line-height: 1.15;
+  text-decoration: none;
+  box-shadow:
+    0 14px 32px -8px rgba(164, 48, 14, 0.56),
+    0 0 0 4px rgba(212, 148, 40, 0.18),
+    inset 0 1px 0 rgba(255, 248, 224, 0.45);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.2s ease;
+}
+
+.btn-grand-exhibition::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 22%, rgba(255, 248, 220, 0.36) 48%, transparent 74%);
+  transform: translateX(-125%);
+  animation: grand-cta-shine 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.btn-grand-exhibition:hover {
+  transform: translateY(-3px) scale(1.025);
+  filter: brightness(1.06);
+  box-shadow:
+    0 20px 40px -10px rgba(164, 48, 14, 0.68),
+    0 0 0 6px rgba(212, 148, 40, 0.28),
+    inset 0 1px 0 rgba(255, 250, 232, 0.65);
+}
+
+.btn-grand-exhibition:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+.btn-grand-exhibition .g-exh-icon {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.btn-grand-exhibition .g-exh-arrow {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-weight: 800;
+  transition: transform 0.22s ease;
+}
+
+.btn-grand-exhibition:hover .g-exh-arrow {
+  transform: translateX(5px);
+}
+
+@keyframes grand-cta-shine {
+  0%, 62% { transform: translateX(-125%); }
+  100% { transform: translateX(135%); }
+}
 .cover-art, .guestbook-aside figure { margin: 0; perspective: 1000px; position: relative; }
 .cover-art { overflow: hidden; border-radius: var(--radius-md); }
 .cover-art img { width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; border: 8px solid var(--surface); border-radius: var(--radius-md); box-shadow: 0 0 0 1px var(--soft-border), 0 22px 40px -16px rgba(18, 25, 38, 0.42); transition: transform 0.25s ease-out, opacity 0.25s ease, box-shadow 0.3s ease; transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); will-change: transform; }
