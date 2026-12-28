@@ -1748,7 +1748,10 @@ html:not([data-art-theme="atelier-classic"]) .visitor-main {
   border-top: 1px solid var(--chrome-border);
   padding: 14px 16px 16px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  min-width: 0;
+  overflow: hidden;
   background: var(--chrome-foot-bg);
 }
 
@@ -2471,7 +2474,9 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
   cursor: pointer;
   text-align: left;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  min-width: 0;
   max-width: 100%;
+  overflow: hidden;
 }
 
 .theme-pill-btn:hover {
@@ -2499,6 +2504,7 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
   flex-direction: column;
   min-width: 0;
   flex: 1;
+  overflow: hidden;
 }
 
 .theme-pill-kicker {
@@ -2524,6 +2530,7 @@ body[data-role="admin"] .card { min-width: 0; overflow-wrap: anywhere; }
   font-size: 11px;
   color: var(--chrome-muted);
   margin-left: 2px;
+  flex: none;
 }
 
 /* Dải danh họa thu gọn trên đầu trang nội bộ */
