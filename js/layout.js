@@ -14,7 +14,7 @@ const ROLE_NAV = {
     items: [
       { page: "visitor-art-overview", href: "visitor-art-overview.html", label: "Tổng quan Mỹ thuật", icon: "compass" },
       { page: "visitor-gallery-preview", href: "visitor-gallery-preview.html", label: "Triển lãm Tiêu biểu", icon: "gallery" },
-      { page: "visitor-gallery-3d", href: "visitor-gallery-3d.html", label: "Phòng tranh 3D", icon: "gallery" },
+      { page: "visitor-gallery-3d", href: "visitor-gallery-3d.html?enter=1", label: "Phòng tranh 3D", icon: "gallery" },
       { page: "visitor-still-life", href: "visitor-still-life.html", label: "Dạy vẽ tĩnh vật", icon: "brush" },
       { page: "visitor-art-feedback", href: "visitor-art-feedback.html", label: "Góp ý & Cảm nhận", icon: "chat" }
     ]

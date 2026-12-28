@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Phòng triển lãm 3D — ArtCanvas</title>
-  <meta name="description" content="Bước qua cánh cửa triển lãm 3D góc nhìn thứ nhất dưới ánh đèn rọi bảo tàng, tự do dạo bước và nhấn vào từng tác phẩm để thưởng lãm cận cảnh.">
+  <title>Bảo tàng Triển lãm 3D — ArtCanvas</title>
+  <meta name="description" content="Bước qua cánh cửa Bảo tàng 3D ArtCanvas gồm 3 khu trưng bày: Kiệt tác Thế giới (tâm điểm Nàng Mona Lisa), Mỹ thuật Hiện đại Việt Nam và Tác phẩm Học sinh.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/common.css?v=17">
-  <link rel="stylesheet" href="css/gallery-3d.css">
+  <link rel="stylesheet" href="css/gallery-3d.css?v=3">
 </head>
 <body class="g3d-body" data-role="visitor" data-page="visitor-gallery-3d">
   <div id="g3d-root">
-    <div id="g3d-canvas-host" tabindex="0" role="application" aria-label="Phòng triển lãm 3D góc nhìn thứ nhất"></div>
+    <div id="g3d-canvas-host" tabindex="0" role="application" aria-label="Bảo tàng Triển lãm 3D góc nhìn thứ nhất gồm 3 khu trưng bày"></div>
     <div class="g3d-door-flash" id="g3d-door-flash" aria-hidden="true"></div>
     <div class="g3d-reticle" id="g3d-reticle" aria-hidden="true"></div>
 
-    <!-- Thanh điều hướng kính mờ -->
+    <!-- Thanh điều hướng kính mờ trang trọng -->
     <header class="g3d-topbar">
       <div class="g3d-brand-group">
         <a class="g3d-brand-link" href="visitor-art-overview.html" title="Quay về Tổng quan Mỹ thuật">
@@ -27,7 +27,7 @@
             </svg>
           </span>
           <span class="g3d-brand-text">
-            <span class="g3d-brand-title">ArtCanvas 3D</span>
+            <span class="g3d-brand-title">Bảo tàng ArtCanvas 3D</span>
             <span class="g3d-zone-pill" id="g3d-zone-label">Hành lang lối vào</span>
           </span>
         </a>
@@ -36,32 +36,50 @@
       <nav class="g3d-nav-pills" aria-label="Chuyển nhanh trang Khách">
         <a class="g3d-nav-link" href="visitor-art-overview.html">Tổng quan</a>
         <a class="g3d-nav-link" href="visitor-gallery-preview.html">Triển lãm 2D</a>
-        <span class="g3d-nav-link is-active" aria-current="page">Phòng 3D</span>
+        <span class="g3d-nav-link is-active" aria-current="page">Bảo tàng 3D</span>
         <a class="g3d-nav-link" href="visitor-still-life.html">Dạy vẽ</a>
         <a class="g3d-nav-link" href="visitor-art-feedback.html">Góp ý</a>
       </nav>
 
       <div class="g3d-actions">
-        <button type="button" class="g3d-btn" id="g3d-btn-fps" title="Khóa chuột để xoay tự do kiểu góc nhìn thứ nhất">🎯 Góc nhìn FPS</button>
-        <button type="button" class="g3d-btn" id="g3d-btn-lighting" title="Đổi ánh sáng phòng triển lãm">🌙 Đèn rọi tối</button>
-        <button type="button" class="g3d-btn" id="g3d-btn-replay" title="Xem lại cảnh mở cửa bước vào">🚪 Mở cửa lại</button>
+        <button type="button" class="g3d-btn" id="g3d-btn-fps" title="Khóa chuột xoay tự do kiểu góc nhìn thứ nhất">🎯 FPS</button>
+        <button type="button" class="g3d-btn" id="g3d-btn-lighting" title="Đổi ánh sáng bảo tàng">🌙 Đèn rọi trang trọng</button>
+        <button type="button" class="g3d-btn" id="g3d-btn-quality" title="Chuyển chất lượng đồ họa Cao / Thấp để tối ưu FPS">⚙ Cao</button>
+        <button type="button" class="g3d-btn" id="g3d-btn-replay" title="Xem lại cảnh mở cửa bước vào bảo tàng">🚪 Mở cửa lại</button>
         <button type="button" class="g3d-btn" id="g3d-btn-fs" title="Toàn màn hình (Phím F)">⛶</button>
       </div>
     </header>
 
-    <!-- Màn hình chờ trước cánh cửa mở -->
-    <section class="g3d-intro-overlay" id="g3d-intro-overlay" aria-label="Lối vào phòng triển lãm 3D">
+    <!-- Thanh chuyển nhanh 3 Khu trưng bày (hiện khi đã vào phòng) -->
+    <nav class="g3d-wing-bar" id="g3d-wing-bar" aria-label="Chuyển nhanh 3 khu triển lãm" hidden>
+      <button type="button" class="g3d-wing-btn is-world is-active" data-g3d-wing="world">
+        <span class="g3d-wing-dot"></span>Khu I · Kiệt tác Thế giới
+      </button>
+      <button type="button" class="g3d-wing-btn is-vn" data-g3d-wing="vn">
+        <span class="g3d-wing-dot"></span>Khu II · Mỹ thuật Việt Nam
+      </button>
+      <button type="button" class="g3d-wing-btn is-student" data-g3d-wing="student">
+        <span class="g3d-wing-dot"></span>Khu III · Tác phẩm Học sinh
+      </button>
+      <button type="button" class="g3d-wing-btn is-mona" data-g3d-wing="mona" title="Bước thẳng tới chính giữa đại sảnh ngắm Nàng Mona Lisa">
+        👑 Nàng Mona Lisa
+      </button>
+    </nav>
+
+    <!-- Màn hình chờ trước cánh cửa mở (tự ẩn khi vào bằng nút "Xem toàn bộ triển lãm") -->
+    <section class="g3d-intro-overlay" id="g3d-intro-overlay" aria-label="Lối vào Bảo tàng Triển lãm 3D">
       <div class="g3d-intro-card">
-        <p class="g3d-intro-kicker">ARTCANVAS GRAND EXHIBITION · FIRST-PERSON 3D</p>
+        <p class="g3d-intro-kicker">ARTCANVAS GRAND MUSEUM · 3 KHU TRƯNG BÀY 3D</p>
         <h1 class="g3d-intro-title">Bước qua cánh cửa Triển lãm</h1>
         <p class="g3d-intro-desc">
-          Hòa mình trong không gian bảo tàng rộng rãi dưới hệ thống đèn rọi nghệ thuật.
-          Tự do dạo bước, xoay nhìn mọi hướng và bấm vào bất kỳ bức tranh nào để thưởng lãm cận cảnh.
+          Khám phá đại sảnh bảo tàng 3 khu trang trọng dưới ánh đèn rọi kiến trúc sắc nét:
+          <strong>Kiệt tác Thế giới</strong> với tâm điểm <em>Nàng Mona Lisa</em> giữa phòng,
+          <strong>Mỹ thuật Hiện đại Việt Nam</strong> và <strong>Tác phẩm Học sinh</strong>.
         </p>
         <button type="button" class="g3d-btn g3d-btn-gold g3d-intro-cta" id="g3d-btn-enter">
-          🚪 Mở cửa bước vào phòng tranh
+          🚪 Mở cửa bước vào Bảo tàng
         </button>
-        <p class="g3d-intro-sub">Bạn cũng có thể bấm trực tiếp lên cánh cửa hoặc nhấn phím Enter / Space</p>
+        <p class="g3d-intro-sub">Bấm trực tiếp lên cánh cửa hoặc nhấn Enter / Space để mở cửa</p>
       </div>
     </section>
 
@@ -71,15 +89,19 @@
       <span id="g3d-hover-sub">Bấm vào tranh để ngắm cận cảnh</span>
     </div>
 
-    <!-- Bản đồ mini + hướng dẫn điều khiển (góc dưới trái) -->
+    <!-- Bản đồ mini 3 khu + hướng dẫn điều khiển (góc dưới trái) -->
     <div class="g3d-bottom-left" id="g3d-hud-bottom" hidden>
       <div class="g3d-minimap-wrap">
-        <canvas id="g3d-minimap" width="136" height="148" aria-label="Bản đồ vị trí trong phòng tranh"></canvas>
-        <span class="g3d-minimap-label">Bản đồ phòng</span>
+        <canvas id="g3d-minimap" width="168" height="134" aria-label="Sơ đồ 3 khu triển lãm"></canvas>
+        <div class="g3d-minimap-legend">
+          <span><i style="background:#e5534b"></i>Việt Nam</span>
+          <span><i style="background:#f2c14e"></i>Thế giới</span>
+          <span><i style="background:#38bdf8"></i>Học sinh</span>
+        </div>
       </div>
       <div class="g3d-controls-hint">
-        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hoặc <kbd>↑↓←→</kbd> đi bộ · <kbd>Shift</kbd> đi nhanh</div>
-        <div>Kéo chuột để xoay nhìn · Bấm sàn để bước tới · <strong>Bấm tranh</strong> để ngắm cận cảnh</div>
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑↓←→</kbd> đi bộ · <kbd>Shift</kbd> đi nhanh</div>
+        <div>Kéo chuột xoay nhìn · Bấm sàn bước tới · <strong>Bấm tranh</strong> để ngắm phóng to</div>
       </div>
     </div>
 
@@ -88,7 +110,7 @@
       <div class="g3d-catalog-panel" id="g3d-catalog-panel" hidden></div>
       <div class="g3d-pad-row">
         <button type="button" class="g3d-btn" id="g3d-btn-prev-work" title="Bước tới bức trước">← Bức trước</button>
-        <button type="button" class="g3d-btn" id="g3d-btn-catalog">🖼 Danh sách tranh (<span id="g3d-work-count">0</span>)</button>
+        <button type="button" class="g3d-btn" id="g3d-btn-catalog">🖼 Danh mục 3 khu (<span id="g3d-work-count">0</span>)</button>
         <button type="button" class="g3d-btn" id="g3d-btn-next-work" title="Bước tới bức tiếp theo">Bức tiếp →</button>
       </div>
     </div>
@@ -137,6 +159,10 @@
   <script src="js/api.js"></script>
   <script src="js/themes.js?v=4"></script>
   <script src="js/vendor/three.min.js"></script>
-  <script src="js/gallery-3d.js"></script>
+  <script src="js/vendor/DRACOLoader.js"></script>
+  <script src="js/vendor/GLTFLoader.js"></script>
+  <script src="js/vendor/SkeletonUtils.js"></script>
+  <script src="js/museum-visitors.js?v=5"></script>
+  <script src="js/gallery-3d.js?v=8"></script>
 </body>
 </html>

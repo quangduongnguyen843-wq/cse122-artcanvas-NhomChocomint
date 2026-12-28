@@ -1,0 +1,208 @@
+{
+  "note": "12 khach tham quan 3D GLB co khung xuong & animation (CC0 1.0 Public Domain · Quaternius / Poly Pizza). Toi uu dung luong bang cach loai bo animation chien dau khong dung.",
+  "license": "CC0 1.0 Universal (Public Domain)",
+  "source": "Quaternius (https://quaternius.com) via Poly Pizza (https://poly.pizza)",
+  "dracoDecoderPath": "https://www.gstatic.com/draco/versioned/decoders/1.5.6/",
+  "models": [
+    {
+      "id": "mona-visitor-1",
+      "file": "visitor-woman-dress.glb",
+      "role": "adult",
+      "heightMeters": 2.02,
+      "behavior": "mona",
+      "monaIndex": 0,
+      "enabled": true,
+      "palette": {
+        "LimeGreen": "#6b1f30",
+        "Red": "#2c1914",
+        "Gold": "#d4a852",
+        "Skin": "#dfb492"
+      }
+    },
+    {
+      "id": "mona-visitor-2",
+      "file": "visitor-businessman.glb",
+      "role": "adult",
+      "heightMeters": 2.16,
+      "behavior": "mona",
+      "monaIndex": 1,
+      "enabled": true,
+      "palette": {
+        "Suit": "#2b303b",
+        "White": "#f0ece4",
+        "Tie": "#6e2632",
+        "Hair": "#261b15",
+        "Skin": "#d9ad8a"
+      }
+    },
+    {
+      "id": "mona-visitor-3",
+      "file": "visitor-senior-suit.glb",
+      "role": "senior",
+      "heightMeters": 2.08,
+      "behavior": "mona",
+      "monaIndex": 2,
+      "enabled": true,
+      "palette": {
+        "Shirt": "#283548",
+        "Pants": "#222c3c",
+        "Details": "#ede9e1",
+        "TieTexture": "#7d2e38",
+        "Hair": "#d2d4da",
+        "Skin": "#d3a685"
+      }
+    },
+    {
+      "id": "tour-teacher",
+      "file": "visitor-woman-smart.glb",
+      "role": "teacher",
+      "heightMeters": 2.04,
+      "behavior": "tour_teacher",
+      "enabled": true,
+      "palette": {
+        "White": "#752b3b",
+        "Orange": "#252933",
+        "Hair_Blond": "#281c16",
+        "Hair_Brown": "#1d1410",
+        "Grey": "#242226",
+        "Skin": "#e0b695"
+      }
+    },
+    {
+      "id": "tour-student-1",
+      "file": "visitor-woman-smart.glb",
+      "role": "student",
+      "heightMeters": 1.84,
+      "behavior": "tour_student",
+      "studentSlot": -1,
+      "enabled": true,
+      "palette": {
+        "White": "#f2f3f6",
+        "Orange": "#1e2c46",
+        "Hair_Blond": "#1a1715",
+        "Hair_Brown": "#151210",
+        "Grey": "#26282e",
+        "Skin": "#dbb291"
+      }
+    },
+    {
+      "id": "tour-student-2",
+      "file": "visitor-casual-man.glb",
+      "role": "student",
+      "heightMeters": 1.88,
+      "behavior": "tour_student",
+      "studentSlot": 0,
+      "enabled": true,
+      "palette": {
+        "LightBrown": "#f0f2f6",
+        "LightBlue": "#1d2b45",
+        "Red_Dark": "#242730",
+        "Hair": "#1a1715",
+        "Skin": "#d4a684",
+        "Skin_Darker": "#c59775"
+      }
+    },
+    {
+      "id": "tour-student-3",
+      "file": "visitor-woman-smart.glb",
+      "role": "student",
+      "heightMeters": 1.80,
+      "behavior": "tour_student",
+      "studentSlot": 1,
+      "enabled": true,
+      "palette": {
+        "White": "#eff1f5",
+        "Orange": "#22304a",
+        "Hair_Blond": "#2f2018",
+        "Hair_Brown": "#211712",
+        "Grey": "#2b2c32",
+        "Skin": "#d8ae8d"
+      }
+    },
+    {
+      "id": "pair-visitor-1",
+      "file": "visitor-businessman.glb",
+      "role": "adult",
+      "heightMeters": 2.14,
+      "behavior": "pair_a",
+      "pairId": "pair-1",
+      "enabled": true,
+      "palette": {
+        "Suit": "#4a3c30",
+        "White": "#ede7dc",
+        "Tie": "#253447",
+        "Hair": "#35261c",
+        "Skin": "#cfa07d"
+      }
+    },
+    {
+      "id": "pair-visitor-2",
+      "file": "visitor-woman-dress.glb",
+      "role": "adult",
+      "heightMeters": 2.01,
+      "behavior": "pair_b",
+      "pairId": "pair-1",
+      "enabled": true,
+      "palette": {
+        "LimeGreen": "#1f3e3e",
+        "Red": "#1e1613",
+        "Gold": "#cda45a",
+        "Skin": "#dab08e"
+      }
+    },
+    {
+      "id": "bench-sitter-1",
+      "file": "visitor-senior-suit.glb",
+      "role": "senior",
+      "heightMeters": 2.08,
+      "behavior": "sit",
+      "seatIndex": 0,
+      "seatOffsetY": 0.03,
+      "kneeClearance": 0.12,
+      "enabled": true,
+      "palette": {
+        "Shirt": "#34302d",
+        "Pants": "#282524",
+        "Details": "#e7e1d6",
+        "TieTexture": "#3c4b5e",
+        "Hair": "#cbccd2",
+        "Skin": "#cfa282"
+      }
+    },
+    {
+      "id": "bench-sitter-2",
+      "file": "visitor-woman-seated.glb",
+      "role": "adult",
+      "heightMeters": 2.02,
+      "behavior": "sit",
+      "seatIndex": 1,
+      "seatOffsetY": 0.03,
+      "kneeClearance": 0.12,
+      "enabled": true,
+      "palette": {
+        "Dress": "#4b273b",
+        "Shoes": "#261d1c",
+        "Hair": "#2a1d17",
+        "Skin": "#d7ac8a"
+      }
+    },
+    {
+      "id": "stroller-1",
+      "file": "visitor-casual-man.glb",
+      "role": "adult",
+      "heightMeters": 2.12,
+      "behavior": "stroll",
+      "startStop": "student",
+      "startStopIndex": 1,
+      "enabled": true,
+      "palette": {
+        "LightBrown": "#3a4742",
+        "LightBlue": "#23262e",
+        "Red_Dark": "#3a271d",
+        "Hair": "#221a15",
+        "Skin": "#d1a380",
+        "Skin_Darker": "#c29472"
+      }
+    }
+  ]
+}
