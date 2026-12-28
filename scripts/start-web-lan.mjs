@@ -20,7 +20,10 @@ const MIME = {
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
   ".svg": "image/svg+xml",
-  ".ico": "image/x-icon"
+  ".ico": "image/x-icon",
+  ".glb": "model/gltf-binary",
+  ".gltf": "model/gltf+json",
+  ".wasm": "application/wasm"
 };
 
 function isDirectOwnerRequest(req) {
@@ -232,7 +235,7 @@ const server = http.createServer((req, res) => {
     const headers = { "Content-Type": MIME[ext] || "application/octet-stream" };
 
     if (ext === ".html") {
-      headers["Cache-Control"] = "no-cache";
+      headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
       const html = data.toString("utf8");
       const injected = html.includes("</head>")
         ? html.replace("</head>", '<script>window.__ARTCANVAS_PROXY_ORIGIN=true;</script>\n</head>')
@@ -240,6 +243,10 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, headers);
       res.end(injected, "utf8");
       return;
+    }
+
+    if (ext === ".js" || ext === ".css" || ext === ".json") {
+      headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
     }
 
     res.writeHead(200, headers);
