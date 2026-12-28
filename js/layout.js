@@ -224,7 +224,10 @@ function renderVisitorLayout(cfg, page, user) {
         ${themePickerHtml}
         ${colorModeBtnHtml()}
         ${switcherHtml("visitor", true)}
-        ${userChipHtml(user && user.role === "visitor" ? user : null, "Khách tham quan")}
+        <div class="visitor-auth-actions">
+          <a class="btn btn-outline btn-sm visitor-auth-login" href="login.html">Đăng nhập</a>
+          <a class="btn btn-primary btn-sm visitor-auth-register" href="register.html">Đăng ký</a>
+        </div>
       </div>
     </header>`);
   main.before(topbar);
@@ -438,9 +441,15 @@ const ROLE_DRAWER = {
         ]
       },
       {
+        caption: "Tài khoản",
+        items: [
+          { href: "login.html", label: "Đăng nhập", icon: "users" },
+          { href: "register.html", label: "Đăng ký tài khoản", icon: "file" }
+        ]
+      },
+      {
         caption: "Khu vực thành viên",
         items: [
-          { action: "open-account", label: "Tài khoản của bạn", icon: "users" },
           { href: "student-dashboard.html", label: "Khu Học sinh", icon: "brush" },
           { href: "teacher-dashboard.html", label: "Khu Giáo viên", icon: "book" },
           { href: "admin-dashboard.html", label: "Khu Quản trị viên", icon: "layers" }
@@ -1181,7 +1190,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   renderAppendixDrawer(cfg, role, page);
-  mountAccountModal(cfg, role, user);
+  if (role !== "visitor") {
+    mountAccountModal(cfg, role, user);
+  }
   bindColorModeToggles();
   applyColorMode(getColorMode());
   if (role === "student") {

@@ -3936,6 +3936,44 @@ html[data-color-mode="dark"] .ac-account-field input[readonly] {
   color: var(--chrome-accent, #e6c793);
 }
 
+/* Nút Đăng nhập / Đăng ký trên thanh tiêu đề giao diện Khách */
+.visitor-auth-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.visitor-topbar .visitor-auth-login {
+  color: var(--chrome-ink) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  white-space: nowrap;
+}
+
+.visitor-topbar .visitor-auth-login:hover {
+  border-color: var(--chrome-accent, #e6c793) !important;
+  color: var(--chrome-accent, #e6c793) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+.visitor-topbar .visitor-auth-register {
+  background: #e6c793 !important;
+  color: #14201e !important;
+  border-color: transparent !important;
+  white-space: nowrap;
+}
+
+.visitor-topbar .visitor-auth-register:hover {
+  background: #edd2a2 !important;
+}
+
+@media (max-width: 640px) {
+  .visitor-auth-register {
+    display: none;
+  }
+}
+
 /* Chuyển trang mượt mà, hạn chế nháy trắng/nháy layout khi đổi mục */
 @view-transition {
   navigation: auto;
