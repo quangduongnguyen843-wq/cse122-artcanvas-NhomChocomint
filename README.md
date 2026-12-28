@@ -12,8 +12,11 @@
 ## 1. Tính năng nổi bật
 
 - **Hệ thống Chủ đề Danh họa & Dark Mode kính mờ:** Chuyển đổi giao diện theo các kiệt tác hội họa thế giới và Việt Nam (Van Gogh, Monet, Da Vinci, danh họa Việt Nam...) kết hợp chế độ Dark Mode kính mờ mượt mà.
-- **Phòng triển lãm tranh 3D góc nhìn thứ nhất (WebGL):** Hành lang gạch đỏ với đuốc cháy, cánh cửa đôi mở vào trong kèm ánh sáng vàng, không gian bảo tàng rộng với 2 chế độ chiếu sáng (`Đèn rọi tối` / `Bảo tàng sáng`), di chuyển WASD/chuột/bản đồ mini và hộp ngắm tranh phóng to 100%–300%.
-- **Playlist 5 bản nhạc nền phát liên tục không ngắt trang:** Khung ứng dụng liên tục (`index.html` + `js/music.js`) dành cho Khách, Học sinh và Giáo viên; tự lặp lại bài đang chọn, không tự nhảy bài và giữ nhạc chạy xuyên suốt khi chuyển trang.
+- **Bảo tàng Triển lãm tranh 3D góc nhìn thứ nhất (WebGL · Three.js r147):**
+  - Hành lang vòm gạch đỏ với 4 ngọn đuốc lập lòe; bấm **"Xem toàn bộ triển lãm"** mở tung cánh cửa đôi bước thẳng vào **Đại sảnh 3 khu trưng bày (23 tác phẩm)**: *Khu I · Kiệt tác Hội họa Thế giới* (tâm điểm **Nàng Mona Lisa** giữa phòng kèm hàng rào cọc đồng dây nhung đỏ), *Khu II · Mỹ thuật Hiện đại Việt Nam* (*Bác Hồ ở chiến khu Việt Bắc, Kết nạp Đảng ở Điện Biên Phủ, Gióng, Ra đảo, Em Thúy...*) và *Khu III · Tác phẩm Học sinh*.
+  - Đồ họa **ACES Filmic + sRGB**, đèn rọi tranh ấm **3000K**, vật liệu **PBR** (sàn đá tối bóng mờ có vân, tường than phào chỉ nổi, khung mạ vàng nhiều cấp, cột đá cẩm thạch 24 rãnh, ghế gỗ óc chó, cọc đồng & dây nhung đỏ), 2 chế độ sáng/tối, nút tối ưu chất lượng **⚙ Cao / ⚙ Thấp**, di chuyển WASD/chuột/FPS/bản đồ mini và hộp ngắm tranh phóng to `100%–300%`.
+  - **12 khách tham quan 3D bằng model `.glb` có khung xương & animation thật (CC0 1.0 · Quaternius):** đa dạng độ tuổi và trang phục lịch sự (3 khách đứng ngắm Mona Lisa phía ngoài dây chắn, đoàn **1 cô giáo + 3 học sinh đồng phục**, cặp đôi trò chuyện, 2 khách ngồi nghỉ trên ghế gỗ óc chó, khách dạo chậm); tự tránh tường/vật thể/người khác và né góc nhìn khi người dùng ngắm tranh cận cảnh.
+- **Playlist 5 bản nhạc nền phát liên tục không ngắt trang:** Khung ứng dụng liên tục (`index.html` + `js/music.js`) dành cho Khách, Học sinh và Giáo viên; **tự động bật nhạc khi bước vào Bảo tàng 3D** (khách có thể bấm ⏸ dừng bất cứ lúc nào), tự lặp lại 1 bài đang chọn, không tự nhảy bài, có chế độ **Piano Offline** dự phòng và giữ nhạc chạy xuyên suốt khi chuyển trang.
 - **Không gian học & thực hành Mỹ thuật toàn diện:**
   - Flashcard lật 3D, bài giảng có video & trắc nghiệm kiểm tra kiến thức.
   - **Xưởng vẽ Canvas** tự do, **Xưởng tô màu theo mẫu 75 bức** (`Easy / Medium / Hard`), và **Luyện vẽ tĩnh vật 3D** có bảng gợi ý quan sát trực tiếp.
@@ -28,7 +31,7 @@
 |---|---|---|
 | **Nguyễn Minh Anh** *(Nhóm trưởng)* | **Giáo viên** | Hệ thống các trang Giáo viên (`teacher-*.html`, `js/teacher-*.js`, `css/teacher.css`), Luyện vẽ tĩnh vật 3D (`student-practice.html`, `visitor-still-life.html`), chấm điểm & bố trí triển lãm 3D |
 | **Ngô Phan Tuệ Minh** | **Học sinh** | Các trang Học sinh (`student-dashboard.html`, `student-canvas.html`, `student-coloring.html` với 75 mẫu tô màu, `student-gallery.html`, `student-submission.html`), trợ lý nổi AI Art / Cô Lucy, khung Dark Mode kính mờ & menu dùng chung, trang xác thực/lỗi phụ (`login/register/forgot-password/403/404.html`), tài liệu chuẩn hóa Git (`docs/git-workflow.md`) |
-| **Nguyễn Quang Dương** | **Khách & Quản trị viên** | Các trang Khách & Admin (`visitor-art-overview.html`, `visitor-gallery-preview.html`, `visitor-gallery-3d.html`, `visitor-art-feedback.html`, `admin-*.html`, `auth.html`), Bảo tàng 3D WebGL, Playlist 5 nhạc nền xuyên suốt (`index.html`, `js/music.js`), chủ đề danh họa (`js/themes.js`), mô hình AI-3 chu trình 7 bước (`js/ai-advisor.js`), phân quyền khóa vai trò, CSDL `db.json`, proxy máy chủ & triển khai bản Demo |
+| **Nguyễn Quang Dương** | **Khách & Quản trị viên** | Các trang Khách & Admin (`visitor-art-overview.html`, `visitor-gallery-preview.html`, `visitor-gallery-3d.html`, `visitor-art-feedback.html`, `admin-*.html`, `auth.html`), Bảo tàng 3D 3 khu PBR & 12 khách tham quan GLB (`js/gallery-3d.js`, `js/museum-visitors.js`), Playlist 5 nhạc nền xuyên suốt & tự động bật khi vào 3D (`index.html`, `js/music.js`), chủ đề danh họa (`js/themes.js`), mô hình AI-3 chu trình 7 bước (`js/ai-advisor.js`), phân quyền khóa vai trò, CSDL `db.json`, proxy máy chủ & triển khai bản Demo |
 
 ---
 
@@ -47,7 +50,10 @@ cse122-artcanvas-NhomChocomint/
 │   └── pull_request_template.md  # Mẫu Pull Request bắt buộc kiểm tra checklist
 ├── scripts/
 │   └── start-web-lan.mjs         # Máy chủ web + proxy /_api/* sang JSON Server (cổng 5500)
-├── assets/                       # Ảnh tranh mẫu, 75 mẫu tô màu (SVG/JPG), tư liệu mỹ thuật
+├── assets/
+│   ├── gallery/                  # 10 kiệt tác thế giới & bảo vật Mỹ thuật Việt Nam độ phân giải cao
+│   ├── models/visitors/          # 6 model người 3D GLB có khung xương (CC0 1.0 · Quaternius) + manifest 12 khách
+│   └── themes/ / coloring/ ...   # Ảnh chủ đề danh họa, 75 mẫu tô màu (SVG/JPG), tư liệu mỹ thuật
 ├── css/
 │   ├── common.css                # Design system, layout, Dark Mode, AI Art widget, nhạc nền
 │   ├── gallery-3d.css            # Giao diện Bảo tàng 3D góc nhìn thứ nhất & hộp ngắm tranh
@@ -57,10 +63,11 @@ cse122-artcanvas-NhomChocomint/
 │   ├── auth.js                   # Xác thực phân quyền (hỗ trợ băm SHA-256 cho Admin)
 │   ├── layout.js                 # Tự dựng Topbar/Sidebar, Dark Mode, cài đặt & AI Art nổi
 │   ├── themes.js                 # Chủ đề danh họa thế giới & Việt Nam, vỏ shell liên tục
-│   ├── music.js                  # Trình phát Playlist 5 bản nhạc lặp 1 bài xuyên suốt
-│   ├── gallery-3d.js             # Engine Bảo tàng 3D WebGL (Three.js r147 nội bộ)
+│   ├── music.js                  # Trình phát Playlist 5 bản nhạc lặp 1 bài, tự bật khi vào Bảo tàng 3D
+│   ├── gallery-3d.js             # Engine Bảo tàng 3D 3 khu PBR & ánh sáng 3000K (Three.js r147)
+│   ├── museum-visitors.js        # Hệ thống 12 khách tham quan 3D GLB (AI di chuyển, ngồi ghế, né góc nhìn)
 │   ├── ai-advisor.js             # Mô hình AI-3 gợi ý đề tài tự luyện theo chu trình 7 bước
-│   ├── vendor/three.min.js       # Three.js r147 đóng gói nội bộ (chạy ổn định không cần CDN)
+│   ├── vendor/                   # Three.js r147 + GLTFLoader, DRACOLoader, SkeletonUtils đóng gói nội bộ
 │   ├── visitor.js                # Nghiệp vụ giao diện Khách & hiệu ứng parallax nền
 │   ├── student-*.js              # Nghiệp vụ Học sinh (dashboard, canvas, coloring, practice, gallery, submission, ai-chat)
 │   ├── teacher-*.js              # Nghiệp vụ Giáo viên (dashboard, theory, assignment, grading, analysis, ...)
@@ -156,7 +163,7 @@ Nhóm tuân thủ quy trình chi tiết tại [docs/git-workflow.md](docs/git-wo
 
 ## 7. Kịch bản demo nghiệm thu
 
-1. **Khách tham quan:** Mở `index.html` → trải nghiệm **Tổng quan Mỹ thuật**, bật **Playlist 5 nhạc nền** ở góc phải dưới và kiểm tra nhạc phát liên tục khi chuyển sang **Triển lãm Tiêu biểu** và **Phòng triển lãm 3D** (mở cánh cửa đôi bước vào phòng, đổi chế độ sáng/tối, bấm tranh phóng to).
+1. **Khách tham quan:** Mở `index.html` → trải nghiệm **Tổng quan Mỹ thuật** → bấm **"Xem toàn bộ triển lãm"** để cánh cửa đôi tự động mở bước vào **Bảo tàng 3D 3 khu** (nhạc nền tự động phát, khách có thể bấm ⏸ dừng nếu muốn) → ngắm **Nàng Mona Lisa**, 12 khách tham quan 3D, đổi chế độ sáng/tối, chuyển chất lượng **⚙ Cao / ⚙ Thấp** và bấm tranh phóng to `100%–300%`.
 2. **Học sinh:** Đăng nhập hoặc đăng ký tài khoản tại `auth.html` → xem bài giảng, lật **Flashcard 3D**, làm **Trắc nghiệm**, dùng **AI-3 (chu trình 7 bước)**, vẽ tự do trên **Xưởng vẽ Canvas**, thử **Xưởng tô màu 75 mẫu**, xoay vật thể ở **Luyện vẽ tĩnh vật 3D** và hỏi trợ lý nổi **AI Art**.
 3. **Giáo viên:** Đăng nhập tài khoản giáo viên → quản lý lý thuyết, tạo bài tập, chấm điểm bài nộp `submitted`, bật **Bố trí Phòng tranh 3D** rồi kiểm tra tranh xuất hiện trong phòng 3D.
 4. **Quản trị viên:** Đăng nhập quyền Admin → kiểm tra thống kê hệ thống, quản lý người dùng (thêm/sửa/khóa mềm) và cấu hình thể loại, bảng màu, nét cọ.
