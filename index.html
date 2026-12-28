@@ -58,6 +58,8 @@
         } catch (_) {}
       }
 
+      var lastFrameFile = "";
+
       function syncFromFrame() {
         try {
           var win = frame.contentWindow;
@@ -86,6 +88,17 @@
           if (window.ArtMusic && typeof window.ArtMusic.setContextRole === "function") {
             window.ArtMusic.setContextRole(role);
           }
+
+          // Tự động bật nhạc nền khi vừa bước vào Phòng triển lãm 3D (chỉ kích hoạt khi mới vào trang, tôn trọng nút dừng)
+          var isGallery3D = /^visitor-gallery-3d\.html$/i.test(file);
+          if (isGallery3D && lastFrameFile !== file) {
+            if (window.ArtMusic && typeof window.ArtMusic.autoStartForGallery === "function") {
+              window.ArtMusic.autoStartForGallery({ fromEntryClick: Boolean(lastFrameFile) });
+            } else {
+              window.__ARTCANVAS_PENDING_GALLERY_MUSIC = true;
+            }
+          }
+          lastFrameFile = file;
         } catch (_) {
           // Ignore cross-frame timing edge cases
         }
@@ -94,6 +107,6 @@
       frame.addEventListener("load", syncFromFrame);
     })();
   </script>
-  <script src="js/themes.js?v=4"></script>
+  <script src="js/themes.js?v=5"></script>
 </body>
 </html>
