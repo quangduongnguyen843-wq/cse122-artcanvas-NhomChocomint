@@ -84,6 +84,7 @@
     activeThumbId: "",
     statusNote: "",
     isPlayingNow: false,
+    userPausedManually: false,
     currentRole: detectInitialRole()
   };
 
@@ -566,9 +567,11 @@
   }
 
   // ---- Controls & Public API ----
-  function startPlayback() {
+  function startPlayback(customStatus) {
+    runtime.userPausedManually = false;
     prefs.playing = true;
     savePrefs();
+    if (customStatus) runtime.statusNote = customStatus;
     if (prefs.mode === "synth") {
       startSynth();
     } else {
@@ -578,7 +581,37 @@
     updateUI();
   }
 
+  function autoStartForGallery(opts) {
+    var fromEntryClick = Boolean(opts && opts.fromEntryClick);
+    if (!ALLOWED_ROLES[runtime.currentRole]) return false;
+    // Nếu nhạc đang phát sẵn (chuyển từ trang khác sang) thì giữ phát liên tục, không bật lại từ đầu
+    if (runtime.isPlayingNow || (prefs.playing && !runtime.needsGestureResume)) {
+      return true;
+    }
+    // Nếu khách đã chủ động bấm dừng trong lúc đang ở trong phòng thì tôn trọng, không ép bật lại
+    if (runtime.userPausedManually && !fromEntryClick) {
+      return false;
+    }
+    runtime.userPausedManually = false;
+    startPlayback("Đang bật nhạc nền triển lãm · Bấm ⏸ để dừng");
+    return true;
+  }
+
+  function notifyUserGesture() {
+    if (!prefs.playing || !runtime.needsGestureResume) return false;
+    runtime.needsGestureResume = false;
+    if (prefs.mode === "synth") {
+      startSynth();
+    } else if (runtime.ytPlayer && runtime.ytReady) {
+      tryPlayYouTube();
+    } else {
+      ensureYouTubeApiAndPlay();
+    }
+    return true;
+  }
+
   function pausePlayback() {
+    runtime.userPausedManually = true;
     prefs.playing = false;
     runtime.isPlayingNow = false;
     runtime.needsGestureResume = false;
@@ -848,13 +881,7 @@
     });
 
     var handleFirstGesture = function () {
-      if (!prefs.playing || !runtime.needsGestureResume) return;
-      runtime.needsGestureResume = false;
-      if (prefs.mode === "synth") {
-        startSynth();
-      } else {
-        tryPlayYouTube();
-      }
+      notifyUserGesture();
     };
     document.addEventListener("pointerdown", handleFirstGesture, { passive: true });
     document.addEventListener("keydown", handleFirstGesture, { passive: true });
@@ -939,6 +966,14 @@
 
   function init() {
     renderDock();
+    var pendingGalleryAuto = Boolean(window.__ARTCANVAS_PENDING_GALLERY_MUSIC);
+    if (pendingGalleryAuto) {
+      window.__ARTCANVAS_PENDING_GALLERY_MUSIC = false;
+    }
+    if (pendingGalleryAuto && ALLOWED_ROLES[runtime.currentRole]) {
+      autoStartForGallery({ fromEntryClick: true });
+      return;
+    }
     if (prefs.playing && ALLOWED_ROLES[runtime.currentRole]) {
       if (prefs.mode === "synth") {
         startSynth();
@@ -969,6 +1004,8 @@
       });
     },
     play: startPlayback,
+    autoStartForGallery: autoStartForGallery,
+    notifyUserGesture: notifyUserGesture,
     pause: pausePlayback,
     togglePlay: togglePlay,
     selectTrack: selectTrack,

@@ -3024,7 +3024,21 @@
       }
     }
 
-    function startEntranceSequence() {
+    function requestGalleryMusicAutoStart(fromEntryClick) {
+      try {
+        var m = (window.parent && window.parent !== window && window.parent.ArtMusic)
+          ? window.parent.ArtMusic
+          : window.ArtMusic;
+        if (m && typeof m.autoStartForGallery === "function") {
+          m.autoStartForGallery({ fromEntryClick: Boolean(fromEntryClick) });
+          return;
+        }
+        if (window.top) window.top.__ARTCANVAS_PENDING_GALLERY_MUSIC = true;
+      } catch (_) {}
+      window.__ARTCANVAS_PENDING_GALLERY_MUSIC = true;
+    }
+
+    function startEntranceSequence(opts) {
       if (state.phase === "entering") return;
       state.phase = "entering";
       state.enterStart = performance.now();
@@ -3042,6 +3056,9 @@
       if (wingBar) wingBar.hidden = true;
       if (catalogDrawer) catalogDrawer.hidden = true;
       playDoorEntranceChime();
+      if (!(opts && opts.isReplay)) {
+        requestGalleryMusicAutoStart(Boolean(opts && opts.fromGesture));
+      }
       updateZoneLabel();
       host.focus({ preventScroll: true });
     }
@@ -3153,7 +3170,7 @@
 
     function jumpToWing(wingName) {
       if (state.phase === "intro") {
-        startEntranceSequence();
+        startEntranceSequence({ fromGesture: true });
         return;
       }
       if (wingName === "mona") {
@@ -3520,7 +3537,7 @@
     host.addEventListener("pointerdown", function (e) {
       if (state.lightboxOpen) return;
       if (state.phase === "intro") {
-        startEntranceSequence();
+        startEntranceSequence({ fromGesture: true });
         return;
       }
       if (state.phase !== "exploring") return;
@@ -3620,7 +3637,7 @@
 
       if (state.phase === "intro" && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
-        startEntranceSequence();
+        startEntranceSequence({ fromGesture: true });
         return;
       }
 
@@ -3643,10 +3660,12 @@
     });
 
     /* ---- 14. Nút HUD ---- */
-    document.getElementById("g3d-btn-enter").addEventListener("click", startEntranceSequence);
+    document.getElementById("g3d-btn-enter").addEventListener("click", function () {
+      startEntranceSequence({ fromGesture: true });
+    });
     document.getElementById("g3d-btn-replay").addEventListener("click", function () {
       resetToDoorIntro();
-      window.setTimeout(startEntranceSequence, 180);
+      window.setTimeout(function () { startEntranceSequence({ isReplay: true }); }, 180);
     });
     if (btnLighting) {
       btnLighting.addEventListener("click", function () {
@@ -3661,7 +3680,7 @@
     if (btnFps) {
       btnFps.addEventListener("click", function () {
         if (state.phase === "intro") {
-          startEntranceSequence();
+          startEntranceSequence({ fromGesture: true });
           return;
         }
         if (document.pointerLockElement) {

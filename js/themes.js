@@ -570,8 +570,33 @@
     notify();
   }
 
+  function getSharedMusicController() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.ArtMusic) {
+        return window.parent.ArtMusic;
+      }
+    } catch (_) {}
+    return window.ArtMusic || null;
+  }
+
+  function triggerGalleryEntryMusic() {
+    var m = getSharedMusicController();
+    if (m && typeof m.autoStartForGallery === "function") {
+      m.autoStartForGallery({ fromEntryClick: true });
+      return;
+    }
+    try {
+      if (window.top) window.top.__ARTCANVAS_PENDING_GALLERY_MUSIC = true;
+    } catch (_) {}
+    window.__ARTCANVAS_PENDING_GALLERY_MUSIC = true;
+  }
+
   function bindGlobalTriggers() {
     document.addEventListener("click", function (event) {
+      var galleryLink = event.target.closest('a[href*="visitor-gallery-3d.html"]');
+      if (galleryLink) {
+        triggerGalleryEntryMusic();
+      }
       var hexBtn = event.target.closest("[data-copy-hex]");
       if (hexBtn) {
         event.stopPropagation();
@@ -596,6 +621,17 @@
         openThemePicker();
       }
     });
+
+    // Nếu trình duyệt chặn autoplay trước khi chạm, thao tác đầu tiên trong iframe sẽ mở khóa nhạc nền ngay
+    var forwardGesture = function () {
+      var m = getSharedMusicController();
+      if (m && typeof m.notifyUserGesture === "function") {
+        m.notifyUserGesture();
+      }
+    };
+    document.addEventListener("pointerdown", forwardGesture, { passive: true });
+    document.addEventListener("keydown", forwardGesture, { passive: true });
+
     window.addEventListener("storage", function (event) {
       if (event.key === STORAGE_KEY && event.newValue) {
         applyTheme(event.newValue, false);
@@ -623,7 +659,7 @@
     if (window.ArtMusic) return;
     if (document.querySelector('script[src$="js/music.js"], script[src*="js/music.js?"]')) return;
     var s = document.createElement("script");
-    s.src = "js/music.js?v=3";
+    s.src = "js/music.js?v=4";
     s.defer = true;
     document.head.appendChild(s);
   }
