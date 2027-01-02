@@ -721,7 +721,7 @@
         handleReply({ text: aiReply, followUps: null });
       }).catch(function () {
         var fallback = generateSmartReply(text);
-        fallback.text = "*(Không gọi được Gemini API lúc này — cô trả lời bằng trí tuệ cục bộ nhé)*\n\n" + fallback.text;
+        fallback.text = "*(Không gọi được Gemini API lúc này, cô trả lời bằng bộ dữ liệu sẵn có nhé)*\n\n" + fallback.text;
         handleReply(fallback);
       });
       return;
@@ -887,7 +887,7 @@
         if (hasA && hasB) {
           lucyState.lastTopic = "color-mixing-general";
           return {
-            text: "🎨 Kết quả pha: " + rule.result + "\n**Mẹo từ Cô Lucy:** " + rule.tip,
+            text: "Kết quả pha: " + rule.result + "\n**Mẹo từ Cô Lucy:** " + rule.tip,
             followUps: ["Cách pha màu da người?", "Cách pha màu để giảm chói", "Quy tắc phối màu 60-30-10"]
           };
         }
@@ -927,7 +927,7 @@
 
       // Gắn thêm bài học thực tế từ db.json nếu liên quan
       if (matchedLesson) {
-        reply += "\n\n📚 *Bài giảng liên quan trên Dashboard:* **" + matchedLesson.tieuDe + "** (" + (matchedLesson.thoiLuong || "Lý thuyết") + ").";
+        reply += "\n\n*Bài giảng liên quan trên Dashboard:* **" + matchedLesson.tieuDe + "** (" + (matchedLesson.thoiLuong || "Lý thuyết") + ").";
       }
 
       return { text: reply, followUps: top.followUps };
@@ -938,7 +938,7 @@
       return createLessonReply(matchedLesson);
     }
 
-    // 12. Fallback thông minh: nhắc lại từ khóa học sinh hỏi & gợi ý linh hoạt
+    // Khi chưa khớp quy tắc nào: nhắc lại từ khóa và gợi ý câu hỏi gần nhất
     var topicHint = tokens.length > 0 ? "\"" + tokens.slice(0, 3).join(" ") + "\"" : "chủ đề này";
     return {
       text:
@@ -979,7 +979,7 @@
   }
 
   function createLessonReply(lesson) {
-    var lines = ["📚 **Bài giảng: " + lesson.tieuDe + "**", lesson.tomTat || ""];
+    var lines = ["**Bài giảng: " + lesson.tieuDe + "**", lesson.tomTat || ""];
     if (Array.isArray(lesson.mucTieu) && lesson.mucTieu.length) {
       lines.push("\n**Mục tiêu chính:**\n• " + lesson.mucTieu.slice(0, 3).join("\n• "));
     }
@@ -1071,7 +1071,7 @@
       }
     });
 
-    // Fallback câu hỏi tích hợp sẵn nếu JSON Server tắt
+    // Dùng câu hỏi mẫu tích hợp sẵn khi chưa chạy JSON Server
     if (pool.length === 0) {
       pool = [
         {

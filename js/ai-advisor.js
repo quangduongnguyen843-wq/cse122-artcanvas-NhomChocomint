@@ -10,13 +10,13 @@
 
 (function () {
   var STEPS = [
-    { key: "input", num: 1, label: "Input", sub: "Nhập mục tiêu" },
-    { key: "validation", num: 2, label: "Validation", sub: "Kiểm tra" },
-    { key: "processing", num: 3, label: "Processing", sub: "Phân tích" },
-    { key: "result", num: 4, label: "Result", sub: "3 gợi ý" },
-    { key: "explanation", num: 5, label: "Explanation", sub: "Lý giải" },
-    { key: "decision", num: 6, label: "Accept/Edit/Reject", sub: "Quyết định" },
-    { key: "save", num: 7, label: "Save", sub: "Lưu db.json" }
+    { key: "input", num: 1, label: "Mục tiêu", sub: "Nhập thông tin" },
+    { key: "validation", num: 2, label: "Kiểm tra", sub: "Dữ liệu đầu vào" },
+    { key: "processing", num: 3, label: "Phân tích", sub: "Lọc & đối chiếu" },
+    { key: "result", num: 4, label: "Gợi ý", sub: "3 đề tài" },
+    { key: "explanation", num: 5, label: "Lý do", sub: "Cơ sở đề xuất" },
+    { key: "decision", num: 6, label: "Chọn lọc", sub: "Chấp nhận / sửa" },
+    { key: "save", num: 7, label: "Lưu lại", sub: "Hoàn tất" }
   ];
 
   var LEVEL_LABELS = {
@@ -647,7 +647,7 @@
       if (state.step === "validation_error") {
         box.innerHTML =
           '<div class="ai3-validation-box is-error" role="alert">' +
-            '<p class="ai3-box-title">Bước 2 (Validation) — Đầu vào chưa hợp lệ</p>' +
+            '<p class="ai3-box-title">Thông tin chưa hợp lệ</p>' +
             "<ul>" + state.validationErrors.map(function (err) { return "<li>" + esc(err) + "</li>"; }).join("") + "</ul>" +
           "</div>";
         return;
@@ -657,8 +657,8 @@
         box.innerHTML =
           '<div class="ai3-processing-box" role="status" aria-live="polite">' +
             '<span class="spinner" aria-hidden="true"></span>' +
-            '<div><strong>Bước 2: Validation hợp lệ ✓ → Bước 3: Processing…</strong>' +
-            '<p class="muted small" style="margin:3px 0 0">Đang phân tích điểm lịch sử, lọc đề trùng và chấm điểm 14 mẫu đề tài…</p></div>' +
+            '<div><strong>Đang phân tích đề tài phù hợp...</strong>' +
+            '<p class="muted small" style="margin:3px 0 0">Đang đối chiếu lịch sử bài vẽ và loại bỏ các đề đã trùng.</p></div>' +
           "</div>";
         return;
       }
@@ -667,13 +667,13 @@
       if (!selected) return;
 
       var validationBanner =
-        '<div class="ai3-validation-ok">Bước 2 (Validation): Đầu vào hợp lệ ✓ · Đã xử lý bởi <strong>' +
+        '<div class="ai3-validation-ok">Đã xử lý bởi <strong>' +
         esc(selected.explanation.engine) + "</strong>" +
         (state.usedFallbackNotice ? " · " + esc(state.usedFallbackNotice) : "") +
         "</div>";
 
       var candidatesHtml =
-        '<div class="ai3-section-label">Bước 4 (Result) — Chọn 1 trong 3 đề tài AI đề xuất</div>' +
+        '<div class="ai3-section-label">Chọn 1 trong 3 đề tài gợi ý</div>' +
         '<div class="ai3-candidates-grid">' +
           state.candidates.map(function (c, i) {
             var active = i === state.selectedIndex;
@@ -694,7 +694,7 @@
       var exp = selected.explanation;
       var explainHtml =
         '<div class="ai3-explain-box">' +
-          '<div class="ai3-section-label" style="margin-bottom:8px">Bước 5 (Explanation) — Vì sao AI gợi ý "' + esc(selected.tieuDe) + '"?</div>' +
+          '<div class="ai3-section-label" style="margin-bottom:8px">Lý do gợi ý "' + esc(selected.tieuDe) + '"</div>' +
           '<p class="ai3-explain-stats">' + esc(exp.statsLine) + "</p>" +
           '<ul class="ai3-explain-list">' +
             exp.reasons.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") +
@@ -728,7 +728,7 @@
           : '<span class="badge badge-moss">Đã đồng bộ bảng assignments &amp; Lịch nộp bài</span>';
         return (
           '<div class="ai3-save-done" role="status">' +
-            '<p class="ai3-box-title" style="color:var(--moss)">Bước 7 (Save) — Đã lưu thành công vào db.json ✓</p>' +
+            '<p class="ai3-box-title" style="color:var(--moss)">Đã lưu đề tài thành công</p>' +
             '<p style="margin:4px 0 10px">Đề tài <strong>"' + esc(state.savedRecord.tieuDe) + '"</strong> (quyết định: <strong>' + esc(state.savedRecord._decisionLabel || state.decision) + "</strong>) đã được lưu vào hệ thống và ghi nhật ký AI.</p>" +
             '<div class="action-group">' +
               extraLink +
@@ -740,23 +740,23 @@
 
       var actionBtns =
         '<div class="ai3-decision-bar">' +
-          '<button type="button" class="btn btn-moss btn-sm' + (state.decision === "accepted" ? " is-chosen" : "") + '" data-ai3-decide="accepted">✓ Chấp nhận (Accept)</button>' +
-          '<button type="button" class="btn btn-indigo btn-sm' + (state.decision === "edited" ? " is-chosen" : "") + '" data-ai3-decide="edited">✎ Chỉnh sửa (Edit)</button>' +
-          '<button type="button" class="btn btn-outline btn-sm' + (state.decision === "rejected" ? " is-chosen" : "") + '" data-ai3-decide="rejected">✕ Từ chối (Reject)</button>' +
+          '<button type="button" class="btn btn-moss btn-sm' + (state.decision === "accepted" ? " is-chosen" : "") + '" data-ai3-decide="accepted">Chấp nhận</button>' +
+          '<button type="button" class="btn btn-indigo btn-sm' + (state.decision === "edited" ? " is-chosen" : "") + '" data-ai3-decide="edited">Chỉnh sửa</button>' +
+          '<button type="button" class="btn btn-outline btn-sm' + (state.decision === "rejected" ? " is-chosen" : "") + '" data-ai3-decide="rejected">Từ chối</button>' +
         "</div>";
 
       var body = "";
       if (state.decision === "accepted") {
         body =
           '<div class="ai3-confirm-box">' +
-            '<p style="margin:0 0 8px">Bạn đã <strong>Chấp nhận</strong> đề xuất <strong>"' + esc(selected.tieuDe) + '"</strong>. Bấm nút bên dưới để hoàn tất bước 7 (Save):</p>' +
+            '<p style="margin:0 0 8px">Bạn đã chọn đề xuất <strong>"' + esc(selected.tieuDe) + '"</strong>. Bấm nút bên dưới để lưu lại:</p>' +
             '<p class="small muted" style="margin:0 0 10px">Tiêu chí: ' + esc(selected.tieuChi.join(" · ")) + "</p>" +
-            '<button type="button" class="btn btn-primary btn-sm" id="' + esc(root.id) + '-save-btn">7. Lưu vào hệ thống (Save) ✓</button>' +
+            '<button type="button" class="btn btn-primary btn-sm" id="' + esc(root.id) + '-save-btn">Lưu vào hệ thống</button>' +
           "</div>";
       } else if (state.decision === "edited") {
         body =
           '<div class="ai3-edit-box">' +
-            '<p class="small-caps" style="margin:0 0 8px;color:var(--indigo)">Chỉnh sửa nội dung AI trước khi lưu</p>' +
+            '<p class="small-caps" style="margin:0 0 8px;color:var(--indigo)">Chỉnh sửa nội dung trước khi lưu</p>' +
             '<div class="form-group"><label for="' + esc(root.id) + '-edit-title">Tên đề tài *</label>' +
               '<input class="form-control" id="' + esc(root.id) + '-edit-title" value="' + esc(selected.tieuDe) + '"></div>' +
             '<div class="form-group"><label for="' + esc(root.id) + '-edit-req">Yêu cầu chi tiết *</label>' +
@@ -766,7 +766,7 @@
             (mode === "teacher"
               ? '<div class="form-group"><label for="' + esc(root.id) + '-edit-deadline">Hạn nộp</label><input class="form-control" type="date" id="' + esc(root.id) + '-edit-deadline" value="' + esc(state.lastInput.deadline) + '"></div>'
               : "") +
-            '<button type="button" class="btn btn-primary btn-sm" id="' + esc(root.id) + '-save-btn">7. Lưu bản đã chỉnh sửa (Save) ✓</button>' +
+            '<button type="button" class="btn btn-primary btn-sm" id="' + esc(root.id) + '-save-btn">Lưu bản đã chỉnh sửa</button>' +
           "</div>";
       } else if (state.decision === "rejected") {
         body =
@@ -777,14 +777,14 @@
                 return '<button type="button" class="ai3-chip" data-reject-chip="' + esc(r) + '">' + esc(r) + "</button>";
               }).join("") +
             "</div>" +
-            '<div class="form-group"><input class="form-control" id="' + esc(root.id) + '-reject-reason" value="' + esc(state.rejectReason) + '" placeholder="Nhập lý do từ chối (tùy chọn)…"></div>' +
-            '<button type="button" class="btn btn-danger btn-sm" id="' + esc(root.id) + '-confirm-reject">7. Xác nhận Từ chối &amp; Lưu phản hồi</button>' +
+            '<div class="form-group"><input class="form-control" id="' + esc(root.id) + '-reject-reason" value="' + esc(state.rejectReason) + '" placeholder="Nhập lý do từ chối (tùy chọn)"></div>' +
+            '<button type="button" class="btn btn-danger btn-sm" id="' + esc(root.id) + '-confirm-reject">Xác nhận từ chối</button>' +
           "</div>";
       }
 
       return (
         '<div class="ai3-decision-wrap">' +
-          '<div class="ai3-section-label">Bước 6 (Accept / Edit / Reject) &amp; Bước 7 (Save)</div>' +
+          '<div class="ai3-section-label">Quyết định &amp; lưu đề tài</div>' +
           actionBtns +
           body +
         "</div>"
@@ -919,7 +919,7 @@
         });
       }).catch(function (err) {
         btn.disabled = false;
-        btn.textContent = "7. Lưu vào hệ thống ✓";
+        btn.textContent = "Lưu vào hệ thống";
         if (typeof showToast === "function") showToast("Lỗi lưu dữ liệu: " + err.message, "error");
       });
     }
