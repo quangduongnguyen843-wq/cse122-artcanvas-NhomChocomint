@@ -727,3 +727,19 @@ a.tv-announcement-item:hover {
 .tg-table input:disabled, .tg-table select:disabled { opacity: .45; cursor: not-allowed; }
 .te-switch { display: inline-flex; align-items: center; gap: 7px; font-size: .82rem; cursor: pointer; white-space: nowrap; }
 .te-switch input { accent-color: var(--vermilion); width: 16px; height: 16px; }
+
+@media (max-width: 768px) {
+  .tv-split-grid,
+  .tv-rubric-grid,
+  .tv-score-grid {
+    grid-template-columns: 1fr;
+  }
+  .tv-calendar-head,
+  .tv-calendar-grid {
+    min-width: 560px;
+  }
+  .tg-table .tg-exhibit,
+  .tg-table .tg-plaque {
+    min-width: 150px;
+  }
+}

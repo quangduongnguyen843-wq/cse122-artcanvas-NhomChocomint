@@ -541,7 +541,7 @@
     if (typeof showToast === "function") showToast("Đã tải tranh tô màu PNG!", "success");
   }
 
-  // Bind events
+  // Gắn sự kiện cho bộ lọc và bàn tô màu
   colorCanvas.addEventListener("pointerdown", (e) => {
     const pos = getCanvasPos(e);
     if (activeTool === "fill") {

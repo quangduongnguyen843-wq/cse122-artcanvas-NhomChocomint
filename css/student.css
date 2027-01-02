@@ -1249,16 +1249,6 @@
   }
 }
 
-.sv-ai-chat-page {
-  padding: 0;
-  overflow: hidden;
-}
-
-.sv-lucy-chat-full {
-  margin-top: 0;
-  border: 0;
-}
-
 .sv-chat-head-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2953,18 +2943,6 @@ a.sg-viewopt:hover { color: var(--ink); background: var(--paper); }
 
 html[data-color-mode="dark"] .cl-filter-btn.is-active {
   color: #14201e;
-}
-
-.cl-count {
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  background: rgba(23, 33, 56, 0.1);
-}
-
-.cl-filter-btn.is-active .cl-count {
-  background: rgba(255, 255, 255, 0.24);
 }
 
 .cl-template-grid {
