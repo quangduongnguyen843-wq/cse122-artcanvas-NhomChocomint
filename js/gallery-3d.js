@@ -3423,7 +3423,7 @@
       if (themeBtn) {
         themeBtn.addEventListener("click", function () {
           window.ArtThemes.applyTheme(p.themeId, true);
-          themeBtn.textContent = "✓ Đã áp dụng chủ đề cho web";
+          themeBtn.textContent = "Đã áp dụng chủ đề cho web";
         });
       }
 
@@ -3620,7 +3620,7 @@
       if (reticleEl) reticleEl.classList.toggle("is-visible", state.pointerLocked);
       if (btnFps) {
         btnFps.classList.toggle("is-active", state.pointerLocked);
-        btnFps.textContent = state.pointerLocked ? "🎯 FPS (Esc)" : "🎯 FPS";
+        btnFps.textContent = state.pointerLocked ? "FPS (Esc)" : "FPS";
       }
     });
 

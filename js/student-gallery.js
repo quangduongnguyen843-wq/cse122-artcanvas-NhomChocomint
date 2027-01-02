@@ -92,7 +92,7 @@
       stage.classList.toggle("is-spotlight-room", spotlightRoom);
       spotBtn.classList.toggle("is-active", spotlightRoom);
       spotBtn.setAttribute("aria-pressed", String(spotlightRoom));
-      spotBtn.textContent = spotlightRoom ? "✦ Đèn rọi bảo tàng: Bật" : "✦ Đèn rọi bảo tàng: Tắt";
+      spotBtn.textContent = spotlightRoom ? "Đèn rọi bảo tàng: Bật" : "Đèn rọi bảo tàng: Tắt";
     });
   }
 

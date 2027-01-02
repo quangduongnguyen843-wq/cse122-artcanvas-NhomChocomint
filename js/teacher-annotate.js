@@ -117,22 +117,36 @@
     startPoint = getPos(e);
   }
 
+  var noteBar = document.createElement("div");
+  noteBar.className = "form-group";
+  noteBar.style.cssText = "display:flex;gap:8px;align-items:center;margin:8px 0 0;";
+  noteBar.innerHTML =
+    '<input type="text" id="annotate-note-input" class="form-control" placeholder="Nội dung ghi chú tùy chọn cho vòng tròn / mũi tên / chữ" style="flex:1;min-width:0">';
+  if (canvas.parentElement) canvas.parentElement.appendChild(noteBar);
+  var noteInput = noteBar.querySelector("#annotate-note-input");
+
   function onUp(e) {
     if (!isDrawing || !startPoint) return;
     isDrawing = false;
     var endPoint = getPos(e.changedTouches ? e : e);
+    var noteText = noteInput ? noteInput.value.trim() : "";
 
     if (currentTool === "circle") {
       var dx = endPoint.x - startPoint.x, dy = endPoint.y - startPoint.y;
       var r = Math.sqrt(dx * dx + dy * dy);
-      var label = prompt("Ghi chú cho vùng này (có thể để trống):", "");
-      shapes.push({ type: "circle", x: startPoint.x, y: startPoint.y, r: r, color: currentColor, label: label || "" });
+      shapes.push({ type: "circle", x: startPoint.x, y: startPoint.y, r: r, color: currentColor, label: noteText });
+      if (noteInput) noteInput.value = "";
     } else if (currentTool === "arrow") {
-      var label2 = prompt("Ghi chú cho mũi tên (có thể để trống):", "");
-      shapes.push({ type: "arrow", x1: startPoint.x, y1: startPoint.y, x2: endPoint.x, y2: endPoint.y, color: currentColor, label: label2 || "" });
+      shapes.push({ type: "arrow", x1: startPoint.x, y1: startPoint.y, x2: endPoint.x, y2: endPoint.y, color: currentColor, label: noteText });
+      if (noteInput) noteInput.value = "";
     } else if (currentTool === "text") {
-      var text = prompt("Nhập ghi chú:", "");
-      if (text) shapes.push({ type: "text", x: startPoint.x, y: startPoint.y, text: text, color: currentColor });
+      if (!noteText) {
+        if (typeof showToast === "function") showToast("Nhập nội dung ghi chú ở ô bên dưới trước khi đặt chữ.", "warning");
+        if (noteInput) noteInput.focus();
+      } else {
+        shapes.push({ type: "text", x: startPoint.x, y: startPoint.y, text: noteText, color: currentColor });
+        if (noteInput) noteInput.value = "";
+      }
     }
     redrawShapes();
     document.getElementById("btn-save-annotation").disabled = shapes.length === 0;

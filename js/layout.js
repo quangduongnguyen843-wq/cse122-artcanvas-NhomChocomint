@@ -379,7 +379,7 @@ function renderAppLayout(cfg, role, page, user) {
 
   const header = el(`
     <header class="app-header">
-      <button class="hamburger" type="button" data-sidebar-toggle aria-label="Mở/đóng menu">☰</button>
+      <button class="hamburger" type="button" data-sidebar-toggle aria-label="Mở/đóng menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <button class="ac-drawer-btn" type="button" data-drawer-open aria-label="Mở phụ lục điều hướng" title="Phụ lục nhanh">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
       </button>
@@ -1002,22 +1002,22 @@ function mountAccountModal(cfg, role, user) {
               <div class="ac-account-field is-full">
                 <label for="ac-pw-current">Mật khẩu hiện tại</label>
                 <div class="ac-account-pw-wrap">
-                  <input id="ac-pw-current" type="password" placeholder="Nhập mật khẩu hiện tại (demo: 123456)">
-                  <button class="ac-account-pw-toggle" type="button" data-pw-toggle="ac-pw-current" aria-label="Hiện/ẩn mật khẩu">👁</button>
+                  <input id="ac-pw-current" type="password" placeholder="Nhập mật khẩu hiện tại">
+                  <button class="ac-account-pw-toggle" type="button" data-pw-toggle="ac-pw-current" aria-label="Hiện/ẩn mật khẩu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
                 </div>
               </div>
               <div class="ac-account-field">
                 <label for="ac-pw-new">Mật khẩu mới</label>
                 <div class="ac-account-pw-wrap">
                   <input id="ac-pw-new" type="password" placeholder="Tối thiểu 6 ký tự">
-                  <button class="ac-account-pw-toggle" type="button" data-pw-toggle="ac-pw-new" aria-label="Hiện/ẩn mật khẩu">👁</button>
+                  <button class="ac-account-pw-toggle" type="button" data-pw-toggle="ac-pw-new" aria-label="Hiện/ẩn mật khẩu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
                 </div>
               </div>
               <div class="ac-account-field">
                 <label for="ac-pw-confirm">Xác nhận mật khẩu mới</label>
                 <div class="ac-account-pw-wrap">
                   <input id="ac-pw-confirm" type="password" placeholder="Nhập lại mật khẩu mới">
-                  <button class="ac-account-pw-toggle" type="button" data-pw-toggle="ac-pw-confirm" aria-label="Hiện/ẩn mật khẩu">👁</button>
+                  <button class="ac-account-pw-toggle" type="button" data-pw-toggle="ac-pw-confirm" aria-label="Hiện/ẩn mật khẩu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
                 </div>
               </div>
             </div>
